@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light"><script>(function(){var t="light";try{t=localStorage.getItem("giao-dien")||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t);if(t==="dark")document.querySelector('meta[name="color-scheme"]').content="dark"})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Nguyễn Thanh Lương – Trường THCS Nhơn Mỹ, Cần Thơ">
+<title>Thách thức, tác động và thiên vị của AI đối với xã hội · AI 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lexend:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../../chung/style.css?v=42">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Giáo dục AI lớp 9 · Tiết AI 1–2 · Tuần 12–13</div>
+    <div class="lesson-title"><div class="bai-badge" aria-hidden="true"><span>BÀI</span><b>1</b></div><h1><span class="sr-only">Bài 1. </span>Thách thức, tác động và thiên vị của AI đối với xã hội</h1></div>
+    <div class="goals">
+      <p class="goals-t">Sau bài học này em sẽ:</p>
+      <ul><li>Trình bày được ý kiến cá nhân về một thách thức mà xã hội đang đối mặt trong kỉ nguyên AI (ví dụ: hi sinh sự an toàn của người dùng để ưu tiên đổi mới và phát triển AI). <b>(9.A1.1)</b></li><li>Nêu được dẫn chứng để giải thích vì sao AI có tác động lớn đến xã hội. <b>(9.A2.1)</b></li><li>Giải thích được các vấn đề “thiên vị”, “thành kiến” mà AI có thể gây ra đối với xã hội. <b>(9.A2.2)</b></li></ul>
+    </div>
+    
+    <div class="panel">
+    <p class="lead">Nhập <b>tên nhóm</b> và <b>mã buổi học</b> thầy cô cho, rồi bấm <b>Vào buổi học</b>. Em đọc sách giáo khoa, trả lời từng câu hỏi và bấm <b>Nộp câu trả lời</b>. Sau khi các nhóm trình bày, thầy cô nhận xét và <b>chốt kiến thức</b>.</p>
+    <div class="groups" id="group-bar" hidden>
+      <span class="gl">Đang làm bài của nhóm (bấm để chuyển nhóm):</span>
+      <div class="gchips" id="gchips"></div>
+    </div>
+    <div class="who">
+      <label for="hs-name" id="name-label">Họ tên / Nhóm:</label>
+      <input id="hs-name" type="text" placeholder="Ví dụ: Nhóm 3 – 9A1" autocomplete="off">
+    </div>
+    <div class="join" id="join-box">
+      <label for="buoi">Mã buổi học:</label>
+      <input id="buoi" type="text" placeholder="Ví dụ: 9A1-T1" autocomplete="off" style="width:160px">
+      <button class="btn primary" id="join-go" type="button">Vào buổi học</button>
+      <span class="status bad" id="join-msg"></span>
+    </div>
+    <div class="join" id="join-info" hidden>
+      Buổi học: <b id="join-code"></b>
+      <button class="btn" id="leave" type="button">Rời buổi học</button>
+    </div>
+    <div class="mode" id="mode-bar">
+      <span class="pill" id="mode-pill">Học sinh</span>
+      <span id="mode-text">Bài làm được lưu trên máy này.</span>
+      <span class="sync" id="sync"></span>
+    </div>
+    <div class="tools">
+      <span id="pin-box" class="tools">
+        <label for="pin" class="status">Mã giáo viên</label>
+        <input id="pin" type="password" autocomplete="off" style="width:120px">
+        <button class="btn" id="pin-go" type="button">Vào chế độ GV</button>
+        <span class="status bad" id="pin-msg"></span>
+      </span>
+      <button class="btn" id="t-exit" type="button" hidden>Thoát chế độ GV</button>
+      <button class="btn keybtn" id="reveal-all" type="button" hidden>Chốt tất cả</button>
+      <button class="btn chieu-btn" id="chieu-all" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>Chiếu ghi bài</button>
+      <button class="btn keybtn" id="hide-all" type="button" hidden>Ẩn tất cả phần chốt</button>
+      <button class="btn" id="reset" type="button">Làm lại từ đầu</button>
+      <div class="confirm" id="reset-confirm" hidden>
+        <span id="reset-q">Xoá toàn bộ câu trả lời của em?</span>
+        <button class="btn" id="reset-yes" type="button">Xoá</button>
+        <button class="btn" id="reset-all" type="button" hidden>Xoá bài của tất cả nhóm</button>
+        <button class="btn" id="reset-no" type="button">Huỷ</button>
+      </div>
+    </div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Mục lục">
+  <div class="wrap">
+    <a href="#theo-doi" id="toc-dash" hidden>Theo dõi lớp</a>
+    <a href="#mo-dau" data-stage="mo-dau"><span class="sn">1</span> Khởi động</a>
+    <a href="#phan-1" data-stage="phan-1"><span class="sn">2.1</span> Vì sao tác động của AI lớn?</a>
+    <a href="#phan-x" data-stage="phan-x"><span class="sn">2.2</span> Thách thức khi phát triển AI</a>
+    <a href="#phan-2" data-stage="phan-2"><span class="sn">2.3</span> Thành kiến và thiên vị</a>
+    <a href="#luyen-tap" data-stage="luyen-tap"><span class="sn">3</span> Luyện tập</a>
+    <a href="#van-dung" data-stage="van-dung"><span class="sn">4</span> Vận dụng</a>
+    <span class="prog" id="prog"></span>
+  </div>
+</nav>
+
+<div class="layout">
+<aside class="outline" id="outline" aria-label="Tiến trình bài học"></aside>
+<main>
+  <div class="wrap">
+
+    <section class="part" id="theo-doi" hidden>
+      <div class="part-head"><div class="eyebrow">Dành cho giáo viên</div><h2>Theo dõi lớp</h2></div>
+      <div class="act">
+        <div class="dash-sum" id="dash-sum"></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Học sinh / Nhóm</th><th>Đã nộp</th><th>Cập nhật</th><th id="dash-open-h"></th></tr></thead><tbody id="dash-rows"></tbody></table></div>
+      </div>
+      <div class="act">
+        <div class="dash-q">
+          <label for="dash-select"><b>Xem câu trả lời của cả lớp:</b></label>
+          <select id="dash-select"></select>
+          <button class="btn keybtn" id="dash-reveal" type="button">GV chốt câu này</button>
+        </div>
+        <div class="ans-list" id="dash-answers"></div>
+      </div>
+    </section>
+
+    <style>.sgk-box{border-left:5px solid #26a69a;background:#e0f2f1;padding:8px 12px;border-radius:8px;margin:6px 0}.flow5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:8px 0}.flow5 span{background:#fff;border:2px solid #26a69a;border-radius:20px;padding:4px 10px;font-weight:600}.flow5 i{font-style:normal;color:#26a69a;font-weight:700}</style>
+    <section class="part" id="mo-dau">
+      <div class="part-head"><div class="eyebrow">Bước 1 · Tiết 1</div><h2><span class="sn">1</span> Khởi động</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Khởi động</b> Ra mắt sớm hay an toàn trước?</div>
+        <div class="reading">Công ty X (giả định) có chatbot tư vấn sức khoẻ cho tuổi teen, <b>chưa kiểm thử xong</b>. Đối thủ sắp ra mắt sản phẩm tương tự. Ban giám đốc muốn <b>ra mắt ngay</b> để chiếm thị trường.</div>
+        <div data-task="t1" data-n="1"></div>
+        <div data-task="t2" data-n="2"></div>
+      </div>
+    </section>
+    <section class="part" id="phan-1">
+      <div class="part-head"><div class="eyebrow">Bước 2 · Tiết 1</div><h2><span class="sn">2.1</span> Vì sao tác động của AI lớn?</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Hoạt động 1</b> Vì sao tác động của AI lớn?</div>
+        <div class="reading">Thẻ dẫn chứng: Hà Nội vận hành Trung tâm điều khiển giao thông thông minh, AI điều chỉnh đèn tín hiệu theo thời gian thực từ dữ liệu hàng nghìn camera.</div>
+        <div data-task="t3" data-n="1"></div>
+        <div data-task="t4" data-n="2"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Vì sao tác động của AI lớn?</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g1"></div></div>
+    </section>
+    <section class="part" id="phan-x">
+      <div class="part-head"><div class="eyebrow">Bước 2 · Tiết 1</div><h2><span class="sn">2.2</span> Thách thức khi phát triển AI</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Hoạt động 2</b> Đọc hiểu: Bốn thách thức</div>
+        <div class="reading">Phát triển AI gặp các thách thức: <b>tốc độ hay an toàn</b> (ra mắt nhanh nhưng chưa kiểm thử); <b>dữ liệu</b> (thiếu, lệch, xâm phạm riêng tư); <b>việc làm</b> (một số công việc thay đổi, mất đi); <b>trách nhiệm</b> (khi AI gây hại, ai chịu?).</div>
+        <div data-task="x1" data-n="1"></div>
+        <div data-task="x2" data-n="2"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Thách thức khi phát triển AI</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g2"></div></div>
+    </section>
+    <section class="part" id="phan-2">
+      <div class="part-head"><div class="eyebrow">Bước 2 · Tiết 2</div><h2><span class="sn">2.3</span> Thành kiến và thiên vị</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Hoạt động 3</b> Thành kiến và thiên vị</div>
+        <div class="reading">Mô phỏng một công cụ chấm hồ sơ xin việc học từ <b>dữ liệu tuyển dụng cũ</b> (đa số người được nhận là nam). 12 hồ sơ có kinh nghiệm gần như nhau.</div>
+        <figure class="fig simwrap"><div class="simslot" data-sim="hire"></div></figure>
+        <div data-task="t5" data-n="1"></div>
+        <div data-task="t6" data-n="2"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Thành kiến và thiên vị</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g3"></div></div>
+    </section>
+    <section class="part" id="luyen-tap">
+      <div class="part-head"><div class="eyebrow">Bước 3 · Tiết 2</div><h2><span class="sn">3</span> Luyện tập</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Luyện tập</b> Luyện tập – Vận dụng</div>
+        <div class="reading">Công cụ AI vẽ ảnh nghề nghiệp (mô phỏng): "kĩ sư", "bác sĩ" gần như toàn ảnh nam; "y tá", "giáo viên mầm non" gần như toàn ảnh nữ.</div>
+        <div data-task="t7" data-n="1"></div>
+        <div data-task="t8" data-n="2"></div>
+        <div class="reading sgk-box"><b>🎮 Phòng trải nghiệm (làm thêm):</b><p class="lab-card"><a class="btn primary" href="../../ai-may-tuyen-chon/" target="_blank" rel="noopener">⚖️ Máy Tuyển Chọn AI</a> <span>AI chọn đội tuyển từ hồ sơ các năm trước và bỏ sót bạn giỏi ở nông thôn. Tìm ra thiên vị, sửa dữ liệu, kiểm tra hồ sơ và giữ quyền quyết định.</span></p></div>
+      </div>
+      <div class="act">
+        <div class="act-tag"><b>Luyện tập</b> Nhận diện thiên vị</div>
+        <div data-task="x3" data-n="1"></div>
+        <div data-task="x4" data-n="2"></div>
+        <div data-task="x5" data-n="3"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Luyện tập</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g4"></div></div>
+    </section>
+    <section class="part" id="van-dung">
+      <div class="part-head"><div class="eyebrow">Bước 4 · Tiết 2</div><h2><span class="sn">4</span> Vận dụng</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Vận dụng</b> Tác động ở địa phương</div>
+        <div data-task="x6" data-n="1"></div>
+        <div data-task="x7" data-n="2"></div>
+        <div data-task="x8" data-n="3"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Vận dụng</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g5"></div></div>
+    </section>
+  </div>
+</main>
+</div>
+
+<footer class="foot"><div class="wrap"><a href="../?lop=9">← Danh mục bài học</a> · Giáo dục AI lớp 9 · <a href="giaovien.html">Trang giáo viên</a><p class="cr">© 2026 <b>Nguyễn Thanh Lương</b> – Giáo viên Trường THCS Nhơn Mỹ, xã Nhơn Mỹ, thành phố Cần Thơ · Zalo: <a href="https://zalo.me/0907654137" target="_blank" rel="noopener">0907 654 137</a></p></div></footer>
+<script src="../../chung/config.js?v=23"></script>
+<script src="../../chung/mo-trinh-duyet.js?v=1"></script>
+<script src="../../chung/giao-dien.js?v=1"></script>
+<script src="content.js?v=87075"></script>
+<script src="../../chung/outline.js?v=22"></script>
+<script src="../../chung/api.js?v=28"></script>
+<script src="../../chung/tuc-thi.js?v=2"></script>
+<script src="../../chung/chieu.js?v=31"></script>
+<script src="../../chung/chieu-hd.js?v=4"></script>
+<script src="../../chung/trungbay.js?v=6"></script>
+<script src="../../chung/goiten.js?v=2"></script>
+<script src="../../chung/luu-do.js?v=1"></script>
+<script src="../../chung/hinh-ve.js?v=3"></script>
+<script src="../../chung/khen.js?v=2"></script>
+<script src="../../chung/hs.js?v=43"></script>
+<script src="../../chung/doc-tieng-anh.js?v=2"></script>
+<script src="../../chung/sw-dk.js?v=1"></script>
+<script src="../../chung/len-xuong.js?v=1"></script>
+<link rel="stylesheet" href="../assets/sgk-sim.css?v=1"><script src="../assets/sgk-sim.js?v=1"></script><script src="mophong.js?v=87075"></script><script>mountSims(document)</script>
+</body>
+</html>

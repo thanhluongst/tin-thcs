@@ -1,0 +1,80 @@
+.simwrap{
+  --ink:#16233a; --ink2:#44526b; --mute:#6b778c; --line:#dfe4ec; --bg:#f4f6fa; --card:#fff;
+  --pri:#1d4e89; --pri2:#2f6fb5; --pri-soft:#e7eff9;
+  --acc:#e2932b; --acc-soft:#fdf2e3;
+  --ok:#1f8a5b; --ok-soft:#e5f5ed; --bad:#c2413b; --bad-soft:#fbe9e8;
+  --dev:#6a4bc4; --dev-soft:#efeafb; --user:#0e8a8a; --user-soft:#e2f4f4;
+  --r:14px; --sh:0 1px 2px rgba(22,35,58,.06),0 4px 16px rgba(22,35,58,.06);
+}
+.simwrap{text-align:left;font-size:15px;color:var(--ink)}
+@keyframes pl{50%{opacity:.4}}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.sim{border:2px solid #c9daf0;border-radius:16px;padding:16px 18px;background:linear-gradient(180deg,#f7faff,#fff);margin:6px 0}
+.sim-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.sim-tag{background:var(--pri);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+.sim-guide{color:var(--ink2);margin:8px 0 12px}
+.sim-note{font-size:12.5px;color:var(--mute);margin:10px 0 0;font-style:italic}
+.sim-ctl{display:flex;flex-wrap:wrap;gap:14px 22px;margin-bottom:10px}
+.sim-ctl label,.sim-role label{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin:6px 0 4px}
+.sseg{display:inline-flex;border:1.5px solid #c7d6ea;border-radius:10px;overflow:hidden;background:#fff}
+.sseg button{border:0;background:#fff;padding:7px 12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink2);border-right:1px solid #e3e9f2}
+.sseg button:last-child{border-right:0}
+.sseg button.on{background:var(--pri);color:#fff}
+.sim-svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}
+.sim-cnt{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.sim-cnt div{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--ink2)}
+.sim-cnt b{display:block;font-size:26px;color:var(--pri)}
+.sim-cnt .bad b{color:var(--bad)}
+.sim-hist{font-size:14px;margin-top:6px}
+.sim-hist td{text-align:center}
+.sim-hist .r{color:var(--bad);font-weight:800}
+.sim-hist .g{color:var(--ok);font-weight:800}
+.sim-hist tr.empty td{color:var(--mute);font-style:italic}
+.sim-role{border-radius:14px;padding:12px 14px}
+.sim-role.dev{background:var(--dev-soft)}
+.sim-role.user{background:var(--user-soft)}
+.sim-role h4{margin:0 0 4px}
+.simtabs button{font-size:14px}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes glow{50%{fill:#ffd36b}}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-25deg)}80%{transform:rotate(10deg)}}
+@keyframes popin{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.sim .run{animation:none}
+.sim .run:hover{transform:translateY(-1px)}
+.qsim{background:linear-gradient(180deg,var(--ph-s),#fff 120px)}
+.sim{position:relative;border:0;border-radius:22px;padding:0 0 14px;overflow:hidden;background:#fff;
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--ph,#2563eb) 30%,#fff),0 14px 34px rgba(30,41,90,.14)}
+.sim-h{padding:16px 20px 14px;background:linear-gradient(120deg,#0f1b4d,#1e3a8a 55%,color-mix(in srgb,var(--ph,#2563eb) 70%,#1e3a8a));color:#fff;position:relative}
+.sim-h::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff22 1.2px,transparent 1.3px);background-size:16px 16px;pointer-events:none}
+.sim-h h3{color:#fff;margin:0;font-size:22px;text-shadow:0 2px 10px #0006}
+.sim-tag{background:#ffffff1f;border:1px solid #ffffff44;color:#fff}
+.sim-tag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:7px;animation:simlive 1.6s infinite}
+@keyframes simlive{0%{box-shadow:0 0 0 0 #4ade80aa}70%,100%{box-shadow:0 0 0 8px #4ade8000}}
+.sim>:not(.sim-h){margin-left:18px;margin-right:18px}
+.sim-guide{background:#f5f8ff;border-left:4px solid var(--ph,#2563eb);border-radius:0 12px 12px 0;padding:10px 14px;margin-top:14px}
+.sim-ctl{background:linear-gradient(180deg,#f8faff,#eef3ff);border:1px solid #dfe7fb;border-radius:16px;padding:10px 14px 12px}
+.sseg button{border-radius:12px!important;border:1.5px solid #d5def3!important;background:#fff;box-shadow:0 2px 0 #d5def3;transition:transform .12s,box-shadow .12s}
+.sseg button:hover{transform:translateY(-1px)}
+.sseg button.on{background:linear-gradient(135deg,var(--ph,#2563eb),color-mix(in srgb,var(--ph,#2563eb) 60%,#7c3aed))!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 14px color-mix(in srgb,var(--ph,#2563eb) 45%,transparent)}
+.sim .btn.run,.sim .btn.acc{position:relative;overflow:hidden;font-size:17px;padding:12px 22px;border-radius:14px;box-shadow:0 6px 18px rgba(234,122,18,.35),inset 0 -3px 0 rgba(0,0,0,.12)}
+.sim .btn.run::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,#ffffff8c,transparent);transform:skewX(-20deg);animation:simshine 2.8s infinite}
+@keyframes simshine{0%,60%{left:-60%}100%{left:130%}}
+.sim-svg{border:0;border-radius:16px;background:radial-gradient(circle at 50% 30%,#fff,#f1f5ff);box-shadow:inset 0 0 0 1px #e1e8f7}
+.sim-cnt div{border:0;border-radius:16px;background:linear-gradient(160deg,#fff,#f3f6ff);box-shadow:0 4px 14px rgba(30,41,90,.08);position:relative;overflow:hidden}
+.sim-cnt div::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ph,#2563eb)}
+.sim-cnt .bad::before{background:var(--bad)}
+.sim-hist{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #e3e9f6}
+.sim-hist th{background:#0f1b4d;color:#fff}
+.sim-hist tr:nth-child(even) td{background:#f7f9ff}
+.sim-hist tr.fresh td{animation:simrow 1.2s ease}
+@keyframes simrow{0%{background:#fff6c2}}
+.sim.scan::before{content:"";position:absolute;left:0;right:0;height:90px;top:-90px;z-index:3;pointer-events:none;
+ background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ph,#2563eb) 22%,transparent),transparent);animation:simscan .9s ease-in-out}
+@keyframes simscan{100%{top:100%}}
+.sim.flash{animation:simflash .6s}
+@keyframes simflash{40%{box-shadow:0 0 0 4px #facc15,0 14px 34px rgba(30,41,90,.18)}}
+@keyframes labring{0%{transform:scale(.6);opacity:1}100%{transform:scale(3);opacity:0}}
+@keyframes labbob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.simwrap .btn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}.lab-card{margin:6px 0}.lab-card span{font-size:13px;color:#555}.sgk-box{border-left:5px solid #26a69a;background:#e0f2f1;padding:8px 12px;border-radius:8px}

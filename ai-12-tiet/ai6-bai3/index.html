@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light"><script>(function(){var t="light";try{t=localStorage.getItem("giao-dien")||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t);if(t==="dark")document.querySelector('meta[name="color-scheme"]').content="dark"})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Nguyễn Thanh Lương – Trường THCS Nhơn Mỹ, Cần Thơ">
+<title>Dữ liệu cá nhân, quyền riêng tư và an toàn AI · AI 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lexend:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../../chung/style.css?v=42">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Giáo dục AI lớp 6</div>
+    <div class="lesson-title"><div class="bai-badge" aria-hidden="true"><span>BÀI</span><b>3</b></div><h1><span class="sr-only">Bài 3. </span>Dữ liệu cá nhân, quyền riêng tư và an toàn AI</h1></div>
+    <div class="goals">
+      <p class="goals-t">Sau bài học này em sẽ:</p>
+      <ul><li>Giải thích được dữ liệu cá nhân (hình ảnh, giọng nói, họ tên, địa chỉ, thông tin học tập, thói quen sử dụng mạng,...) là tài sản của mỗi người; chỉ chủ sở hữu mới có quyền quyết định việc chia sẻ hoặc cho phép sử dụng dữ <b>(6.A3.3)</b></li><li>Trình bày được khái niệm quyền riêng tư ở mức đơn giản; nêu được tác hại khi dữ liệu cá nhân bị sử dụng sai mục đích và ý nghĩa của việc bảo vệ quyền riêng tư đối với sự an toàn, danh dự và tự do của con người trong môi  <b>(6.A3.4)</b></li><li>Đặt được một số câu hỏi đơn giản để kiểm tra tính an toàn và minh bạch của ứng dụng AI (ví dụ: “Công cụ này có an toàn không?”, “Công cụ này có thu thập thông tin cá nhân không?”, “Có thể tắt tính năng này không?”) và áp <b>(6.B2.1)</b></li></ul>
+    </div>
+    
+    <div class="panel">
+    <p class="lead">Nhập <b>tên nhóm</b> và <b>mã buổi học</b> thầy cô cho, rồi bấm <b>Vào buổi học</b>. Em đọc sách giáo khoa, trả lời từng câu hỏi và bấm <b>Nộp câu trả lời</b>. Sau khi các nhóm trình bày, thầy cô nhận xét và <b>chốt kiến thức</b>.</p>
+    <div class="groups" id="group-bar" hidden>
+      <span class="gl">Đang làm bài của nhóm (bấm để chuyển nhóm):</span>
+      <div class="gchips" id="gchips"></div>
+    </div>
+    <div class="who">
+      <label for="hs-name" id="name-label">Họ tên / Nhóm:</label>
+      <input id="hs-name" type="text" placeholder="Ví dụ: Nhóm 3 – 6A1" autocomplete="off">
+    </div>
+    <div class="join" id="join-box">
+      <label for="buoi">Mã buổi học:</label>
+      <input id="buoi" type="text" placeholder="Ví dụ: 6A1-T1" autocomplete="off" style="width:160px">
+      <button class="btn primary" id="join-go" type="button">Vào buổi học</button>
+      <span class="status bad" id="join-msg"></span>
+    </div>
+    <div class="join" id="join-info" hidden>
+      Buổi học: <b id="join-code"></b>
+      <button class="btn" id="leave" type="button">Rời buổi học</button>
+    </div>
+    <div class="mode" id="mode-bar">
+      <span class="pill" id="mode-pill">Học sinh</span>
+      <span id="mode-text">Bài làm được lưu trên máy này.</span>
+      <span class="sync" id="sync"></span>
+    </div>
+    <div class="tools">
+      <span id="pin-box" class="tools">
+        <label for="pin" class="status">Mã giáo viên</label>
+        <input id="pin" type="password" autocomplete="off" style="width:120px">
+        <button class="btn" id="pin-go" type="button">Vào chế độ GV</button>
+        <span class="status bad" id="pin-msg"></span>
+      </span>
+      <button class="btn" id="t-exit" type="button" hidden>Thoát chế độ GV</button>
+      <button class="btn keybtn" id="reveal-all" type="button" hidden>Chốt tất cả</button>
+      <button class="btn chieu-btn" id="chieu-all" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>Chiếu ghi bài</button>
+      <button class="btn keybtn" id="hide-all" type="button" hidden>Ẩn tất cả phần chốt</button>
+      <button class="btn" id="reset" type="button">Làm lại từ đầu</button>
+      <div class="confirm" id="reset-confirm" hidden>
+        <span id="reset-q">Xoá toàn bộ câu trả lời của em?</span>
+        <button class="btn" id="reset-yes" type="button">Xoá</button>
+        <button class="btn" id="reset-all" type="button" hidden>Xoá bài của tất cả nhóm</button>
+        <button class="btn" id="reset-no" type="button">Huỷ</button>
+      </div>
+    </div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Mục lục">
+  <div class="wrap">
+    <a href="#theo-doi" id="toc-dash" hidden>Theo dõi lớp</a>
+    <a href="#mo-dau" data-stage="mo-dau"><span class="sn">1</span> Khởi động</a>
+    <a href="#phan-1" data-stage="phan-1"><span class="sn">2.1</span> Dữ liệu cá nhân – ai quyết định?</a>
+    <a href="#phan-2" data-stage="phan-2"><span class="sn">2.2</span> Quyền riêng tư và ứng phó</a>
+    <a href="#phan-x" data-stage="phan-x"><span class="sn">2.3</span> Mật khẩu và quyền của ứng dụng</a>
+    <a href="#luyen-tap" data-stage="luyen-tap"><span class="sn">3</span> Luyện tập</a>
+    <a href="#van-dung" data-stage="van-dung"><span class="sn">4</span> Vận dụng</a>
+    <span class="prog" id="prog"></span>
+  </div>
+</nav>
+
+<div class="layout">
+<aside class="outline" id="outline" aria-label="Tiến trình bài học"></aside>
+<main>
+  <div class="wrap">
+
+    <section class="part" id="theo-doi" hidden>
+      <div class="part-head"><div class="eyebrow">Dành cho giáo viên</div><h2>Theo dõi lớp</h2></div>
+      <div class="act">
+        <div class="dash-sum" id="dash-sum"></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Học sinh / Nhóm</th><th>Đã nộp</th><th>Cập nhật</th><th id="dash-open-h"></th></tr></thead><tbody id="dash-rows"></tbody></table></div>
+      </div>
+      <div class="act">
+        <div class="dash-q">
+          <label for="dash-select"><b>Xem câu trả lời của cả lớp:</b></label>
+          <select id="dash-select"></select>
+          <button class="btn keybtn" id="dash-reveal" type="button">GV chốt câu này</button>
+        </div>
+        <div class="ans-list" id="dash-answers"></div>
+      </div>
+    </section>
+
+    <style>.sgk-box{border-left:5px solid #26a69a;background:#e0f2f1;padding:8px 12px;border-radius:8px;margin:6px 0}.flow5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:8px 0}.flow5 span{background:#fff;border:2px solid #26a69a;border-radius:20px;padding:4px 10px;font-weight:600}.flow5 i{font-style:normal;color:#26a69a;font-weight:700}</style>
+    <section class="part" id="mo-dau">
+      <div class="part-head"><div class="eyebrow">Bước 1 · Tiết 1</div><h2><span class="sn">1</span> Khởi động</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Khởi động</b> Một bức ảnh kể được gì?</div>
+        <div class="reading">Bạn Lan (giả định) chụp ảnh trước cổng trường và định đăng lên mạng. Em hãy "soi" xem bức ảnh làm lộ những thông tin gì.</div>
+        <figure class="fig simwrap"><div class="simslot" data-sim="photo"></div></figure>
+        <div data-task="t1" data-n="1"></div>
+      </div>
+      <div class="act">
+        <div class="act-tag"><b>Khởi động</b> Em để lại dấu vết gì?</div>
+        <div data-task="x1" data-n="1"></div>
+      </div>
+    </section>
+    <section class="part" id="phan-1">
+      <div class="part-head"><div class="eyebrow">Bước 2 · Tiết 1</div><h2><span class="sn">2.1</span> Dữ liệu cá nhân – ai quyết định?</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Hoạt động 1</b> Dữ liệu cá nhân – ai quyết định?</div>
+        <div class="reading">Phân loại 8 thẻ dữ liệu theo đèn: <b>🟢 Xanh</b> (chia sẻ được), <b>🟡 Vàng</b> (cân nhắc, tuỳ bối cảnh), <b>🔴 Đỏ</b> (không chia sẻ).</div>
+        <div data-task="t2" data-n="1"></div>
+        <div data-task="t3" data-n="2"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Dữ liệu cá nhân – ai quyết định?</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g1"></div></div>
+    </section>
+    <section class="part" id="phan-2">
+      <div class="part-head"><div class="eyebrow">Bước 2 · Tiết 1</div><h2><span class="sn">2.2</span> Quyền riêng tư và ứng phó</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Hoạt động 2</b> Quyền riêng tư và ứng phó</div>
+        <div class="reading">Ảnh của em bị một tài khoản lạ (giả định) dùng làm ảnh đại diện và nhắn tin xin tiền bạn bè.</div>
+        <div data-task="t4" data-n="1"></div>
+        <div data-task="t5" data-n="2"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Quyền riêng tư và ứng phó</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g2"></div></div>
+    </section>
+    <section class="part" id="phan-x">
+      <div class="part-head"><div class="eyebrow">Bước 2 · Tiết 1</div><h2><span class="sn">2.3</span> Mật khẩu và quyền của ứng dụng</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Hoạt động 3</b> Đọc hiểu: Bảo vệ tài khoản</div>
+        <div class="reading"><b>Mật khẩu mạnh</b>: dài (từ 8 kí tự), có chữ hoa, chữ thường, số, kí hiệu; <b>không</b> dùng ngày sinh, tên. <b>Không</b> cho ai biết mật khẩu, kể cả bạn thân. Ứng dụng chỉ nên được cấp <b>quyền cần thiết</b> (ví dụ: ứng dụng đèn pin không cần danh bạ).</div>
+        <div data-task="x2" data-n="1"></div>
+        <div data-task="x3" data-n="2"></div>
+        <div data-task="x4" data-n="3"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Mật khẩu và quyền của ứng dụng</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g3"></div></div>
+    </section>
+    <section class="part" id="luyen-tap">
+      <div class="part-head"><div class="eyebrow">Bước 3 · Tiết 2</div><h2><span class="sn">3</span> Luyện tập</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Luyện tập</b> Kiểm tra ứng dụng AI trước khi dùng</div>
+        <div class="reading">Ứng dụng "Đổi ảnh vui" (giả định) đòi nhiều quyền. Dùng mô phỏng để thử các câu hỏi trước khi cài.</div>
+        <figure class="fig simwrap"><div class="simslot" data-sim="app"></div></figure>
+        <div data-task="t6" data-n="1"></div>
+        <div class="reading sgk-box"><b>🎮 Phòng trải nghiệm (làm thêm):</b><p class="lab-card"><a class="btn primary" href="../../ai-canh-sat-mang/" target="_blank" rel="noopener">🚓 AI Cảnh Sát Mạng</a> <span>Huấn luyện AI phát hiện tin nhắn lừa đảo, xem AI dựa vào dấu hiệu nào và mắc bẫy ra sao.</span></p></div>
+      </div>
+      <div class="act">
+        <div class="act-tag"><b>Luyện tập</b> Xử lí tình huống</div>
+        <div data-task="x5" data-n="1"></div>
+        <div data-task="x6" data-n="2"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Luyện tập</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g4"></div></div>
+    </section>
+    <section class="part" id="van-dung">
+      <div class="part-head"><div class="eyebrow">Bước 4 · Tiết 2</div><h2><span class="sn">4</span> Vận dụng</h2></div>
+      <div class="act">
+        <div class="act-tag"><b>Vận dụng</b> Quy tắc 4 bước</div>
+        <div class="reading">Viết quy tắc bảo vệ dữ liệu của em khi gặp ứng dụng lạ.</div>
+        <div data-task="t7" data-n="1"></div>
+        <div data-task="t8" data-n="2"></div>
+      </div>
+      <div class="act">
+        <div class="act-tag"><b>Vận dụng</b> Chia sẻ với gia đình</div>
+        <div data-task="x7" data-n="1"></div>
+        <div data-task="x8" data-n="2"></div>
+      </div>
+      <div class="act act-ghi"><div class="act-tag"><b>Ghi bài</b> Vận dụng</div><div class="reading">Sau khi thầy cô chốt, em chép nội dung dưới đây vào vở.</div><div data-concept="g5"></div></div>
+    </section>
+  </div>
+</main>
+</div>
+
+<footer class="foot"><div class="wrap"><a href="../?lop=6">← Danh mục bài học</a> · Giáo dục AI lớp 6 · <a href="giaovien.html">Trang giáo viên</a><p class="cr">© 2026 <b>Nguyễn Thanh Lương</b> – Giáo viên Trường THCS Nhơn Mỹ, xã Nhơn Mỹ, thành phố Cần Thơ · Zalo: <a href="https://zalo.me/0907654137" target="_blank" rel="noopener">0907 654 137</a></p></div></footer>
+<script src="../../chung/config.js?v=23"></script>
+<script src="../../chung/mo-trinh-duyet.js?v=1"></script>
+<script src="../../chung/giao-dien.js?v=1"></script>
+<script src="content.js?v=87023"></script>
+<script src="../../chung/outline.js?v=22"></script>
+<script src="../../chung/api.js?v=28"></script>
+<script src="../../chung/tuc-thi.js?v=2"></script>
+<script src="../../chung/chieu.js?v=31"></script>
+<script src="../../chung/chieu-hd.js?v=4"></script>
+<script src="../../chung/trungbay.js?v=6"></script>
+<script src="../../chung/goiten.js?v=2"></script>
+<script src="../../chung/luu-do.js?v=1"></script>
+<script src="../../chung/hinh-ve.js?v=3"></script>
+<script src="../../chung/khen.js?v=2"></script>
+<script src="../../chung/hs.js?v=43"></script>
+<script src="../../chung/doc-tieng-anh.js?v=2"></script>
+<script src="../../chung/sw-dk.js?v=1"></script>
+<script src="../../chung/len-xuong.js?v=1"></script>
+<link rel="stylesheet" href="../assets/sgk-sim.css?v=1"><script src="../assets/sgk-sim.js?v=1"></script><script src="mophong.js?v=87023"></script><script>mountSims(document)</script>
+</body>
+</html>

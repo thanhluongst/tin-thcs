@@ -19,7 +19,7 @@
 <li><b>Đánh giá vì sự tiến bộ (CV 5588):</b> mức đáp ứng YCCĐ + minh chứng, không chấm điểm.</li></ul></div>
 </main><footer>Tổ Tin học · tình huống giả định · mô phỏng chỉ để minh hoạ</footer>
 <script src="assets/labs.js"></script><script src="assets/data.js"></script><script src="assets/ai-lop.js"></script><script src="assets/ppct.js"></script><script>
-const MOI=['ai6-bai1'];
+const MOI=[1,2,3,4,5,6,7].map(b=>'ai6-bai'+b).concat(...[7,8,9].map(l=>[1,2,3,4,5,6,7,8].map(b=>`ai${l}-bai${b}`)));
 const wkOf=s=>{const[a,b]=s.split('–').map(Number);return b?[a,b]:[a]};
 function show(L){[...tabs.children].forEach(t=>t.classList.toggle('on',t.dataset.l==L));try{localStorage.setItem('ai12lop',L)}catch(e){}
  const ai=AI_LOP[L],aiW={};ai.forEach(a=>wkOf(a[3]).forEach((w,i)=>aiW[w]=[a,wkOf(a[2])[i]||a[2]]));
