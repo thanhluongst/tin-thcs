@@ -39,7 +39,7 @@
   function vietNgay(d) { return hai(d.getDate()) + "/" + hai(d.getMonth() + 1) + "/" + d.getFullYear(); }
   function congNgay(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function ngayMacDinh(cfg) {
-    var t1 = docNgay(TT.ngayTuan1), a = so(cfg);
+    var t1 = docNgay(TT.ngayTuan1), a = cfg.tuan ? (String(cfg.tuan).match(/\d+/g) || []).map(Number) : so(cfg);
     if (!t1 || !a.length) return { soan: "", day: "" };
     var day = congNgay(t1, 7 * (a[0] - 1));
     return { soan: vietNgay(congNgay(day, -6)), day: vietNgay(day) };
@@ -63,16 +63,16 @@
 
   /* Đầu trang: Tuần/Tiết – Ngày soạn/Ngày dạy; KẾ HOẠCH BÀI DẠY; tên bài; môn, lớp; thời gian */
   function dauTrang(cfg, tenBai, phu, soTiet) {
-    var N = [], a = so(cfg), ds = dsSo(a);
+    var N = [], a = so(cfg), ds = dsSo(a), dt = cfg.tuan ? dsSo((String(cfg.tuan).match(/\d+/g) || []).map(Number)) : ds;
     N.push(T([50, 50], [[
-      [P("Tuần: " + (ds || "……")), P("Tiết: " + (ds || "……"))],
+      [P("Tuần: " + (dt || "……")), P("Tiết: " + (ds || "……"))],
       [P("Ngày soạn: " + (ngay(cfg, "soan") || "……/……/20……"), { phai: 1 }), P("Ngày dạy: " + (ngay(cfg, "day") || "……/……/20……"), { phai: 1 })]
     ]], { khung: 0 }));
     N.push(P("", {}));
     N.push(P("<b>KẾ HOẠCH BÀI DẠY</b>", { giua: 1, co: 15, mau: MAU.dam }));
     N.push(P("<b>TÊN BÀI DẠY: " + esc(tenBai.toUpperCase()) + "</b>", { giua: 1, co: 14, mau: MAU.dam }));
     if (phu) N.push(P("<i>" + phu + "</i>", { giua: 1 }));
-    N.push(P("Môn học: Tin học; lớp: " + (TT.lopDay ? esc(TT.lopDay) : cfg.lop), { giua: 1 }));
+    N.push(P("Môn học: " + (cfg.mon || "Tin học") + "; lớp: " + (TT.lopDay ? esc(TT.lopDay) : cfg.lop), { giua: 1 }));
     N.push(P("Thời gian thực hiện: " + hai(soTiet) + " tiết", { giua: 1 }));
     N.push(P("", {}));
     return N;
@@ -194,8 +194,10 @@
         creator: TT.gv || "Giáo viên", title: cfg.tieuDe || "Kế hoạch bài dạy", description: "Kế hoạch bài dạy Tin học " + cfg.lop,
         styles: { default: { document: { run: { font: "Times New Roman", size: 26 } } } },
         sections: [{
-          properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1701, right: 1134 } } },
-          footers: { default: new X.Footer({ children: [new X.Paragraph({ alignment: X.AlignmentType.CENTER, children: [new X.TextRun({ children: [X.PageNumber.CURRENT], size: 22 })] })] }) },
+          /* Thể thức theo Nghị định 30/2020/NĐ-CP: A4; lề trên, dưới 2 cm, trái 3 cm, phải 2 cm; số trang giữa đầu trang, không đánh số trang đầu */
+          properties: { titlePage: true, page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1701, right: 1134, header: 567 } } },
+          headers: { default: new X.Header({ children: [new X.Paragraph({ alignment: X.AlignmentType.CENTER, children: [new X.TextRun({ children: [X.PageNumber.CURRENT], size: 26 })] })] }),
+                     first: new X.Header({ children: [new X.Paragraph({ children: [] })] }) },
           children: docxNodes(X, cfg.dung())
         }]
       });
