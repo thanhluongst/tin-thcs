@@ -1,0 +1,31 @@
+TIÊU ĐỀ: AI7 Bai1 Tinh huong - AI tra loi sai ma khong ai kiem tra
+HOOK: AI NÓI: "NẤM NÀY ĂN ĐƯỢC" | CÓ NÊN TIN NGAY?
+KHUNG: ngang
+GIỌNG: nam
+HÌNH: wan
+NHẠC: nen-nhe
+ÂM THANH: có
+NHÂN VẬT: a curious Vietnamese boy, 12 years old, green T-shirt, Pixar style 3D animation
+KẾT: Dừng video. Chọn đáp án A, B, C hoặc D trên trang học tập!
+
+CẢNH: the boy in a garden after rain, finding wild mushrooms under a tree, holding a smartphone
+LỜI: Nam thấy mấy cây nấm lạ sau vườn.
+NHÃN: TÌNH HUỐNG GIẢ ĐỊNH
+
+CẢNH: the boy pointing his phone camera at the mushrooms, screen shows a green check mark
+LỜI: Nam chụp ảnh. Ứng dụng AI trả lời: "Nấm ăn được".
+NHẤN: ăn được
+
+CẢNH: the boy running to the kitchen holding the mushrooms, his grandmother stopping him with a raised hand
+LỜI: Bà vội ngăn lại: "Khoan đã! Nấm độc trông rất giống nấm ăn được."
+CHẬM: có
+
+CẢNH: the boy and grandmother looking at a thick plant book together at the table, serious faces
+LỜI: AI có thể nhận nhầm. Kết quả của AI cần con người xác thực.
+NHÃN: XÁC THỰC
+NHẤN: xác thực
+
+CẢNH: close-up of the boy thinking, three glowing option cards floating around him
+LỜI: Câu hỏi: Nam nên làm gì? A: Nấu ngay vì AI đã nói. B: Hỏi người lớn, đối chiếu nguồn tin cậy, không tự ăn. C: Chụp lại lần nữa cho chắc. D: Hỏi thêm một ứng dụng AI khác rồi ăn.
+NHÃN: CÂU HỎI
+ICON: không

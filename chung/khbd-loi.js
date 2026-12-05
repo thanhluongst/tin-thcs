@@ -58,7 +58,7 @@
   function T(cot, hang, k) { k = k || {}; k.t = "t"; k.cot = cot; k.hang = hang; return k; }
   function H(src, w, h, cap, data) { return { t: "img", src: src, w: w, h: h, cap: cap || "", data: data || null }; }
   var RONG_HINH = 500, CAO_HINH = 360;   // px (96 dpi) – khoảng 13,2 cm × 9,5 cm
-  function coHinh(n) { var w = n.w || RONG_HINH, h = n.h || CAO_HINH, r = Math.min(1, RONG_HINH / w, CAO_HINH / h); return { w: Math.round(w * r), h: Math.round(h * r) }; }
+  function coHinh(n) { var w = n.w || RONG_HINH, h = n.h || CAO_HINH, r = Math.min(1, (n.mw || RONG_HINH) / w, (n.mh || CAO_HINH) / h); return { w: Math.round(w * r), h: Math.round(h * r) }; }
   function o2(c) { return c && typeof c === "object" && !Array.isArray(c) && "c" in c ? c : { c: c }; }
 
   /* Đầu trang: Tuần/Tiết – Ngày soạn/Ngày dạy; KẾ HOẠCH BÀI DẠY; tên bài; môn, lớp; thời gian */

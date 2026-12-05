@@ -1,0 +1,31 @@
+TIÊU ĐỀ: AI7 Bai1 Khoi dong - De AI tu xet hoc bong?
+HOOK: MÁY TỰ CHỌN 10 BẠN NHẬN HỌC BỔNG... | AI SAI THÌ AI CHỊU?
+KHUNG: ngang
+GIỌNG: nu
+HÌNH: wan
+NHẠC: nen-nhe
+ÂM THANH: có
+NHÂN VẬT: a friendly Vietnamese middle-school girl in white school shirt and red scarf, Pixar style 3D animation, bright classroom colors
+KẾT: Dừng video. Em chọn A, B, C hay D trên trang học tập nhé!
+
+CẢNH: a bright school office, a laptop screen showing a ranking list of student names with numbers, a small robot icon on screen
+LỜI: Trường X định dùng phần mềm AI để tự chọn mười bạn nhận học bổng.
+NHÃN: TÌNH HUỐNG GIẢ ĐỊNH
+
+CẢNH: the laptop screen sorting names very fast, glowing progress bar, robot icon smiling
+LỜI: AI chỉ nhìn điểm số và số buổi đi học, xếp hạng trong một giây.
+NHẤN: điểm số, số buổi
+
+CẢNH: the girl sitting at home beside her sick mother in bed, holding a notebook, worried face, warm evening light
+LỜI: Nhưng bạn Hà nghỉ học mấy buổi vì phải chăm mẹ ốm.
+NHÃN: AI KHÔNG BIẾT
+CHẬM: có
+
+CẢNH: the girl looking at a notice board at school, her name missing from the list, sad face, classmates walking by
+LỜI: Hà bị loại. Và không ai xem lại, vì "máy đã quyết định".
+NHẤN: không ai xem lại
+
+CẢNH: a teacher kindly talking with the girl in a classroom, a big question mark floating above the laptop
+LỜI: Câu hỏi: Có nên để AI tự quyết định không? A: Có, máy công bằng hơn người. B: Không, con người cần xem lại hoàn cảnh. C: Có, vì AI nhanh hơn. D: Chưa chắc.
+NHÃN: CÂU HỎI
+ICON: không

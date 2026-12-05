@@ -11,6 +11,7 @@
   var lop = +m[1], so = +m[2];
   var esc = K.esc, P = K.P, G = K.G, T = K.T;
   var goc = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
+  var ANH = new Map();
   var INFO = { ma: [], yc: {}, tiet: 1, tietAI: "", tuan: "" };
   var bo = function (s) { return String(s == null ? "" : s).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim(); };
 
@@ -23,12 +24,19 @@
       var r = lop === 6 ? new RegExp("so:" + so + ",[\\s\\S]*?tiet:'([^']*)',tuan:'([^']*)'") : new RegExp(lop + ":\\[[\\s\\S]*?\\[" + so + ",'[^']*','([^']*)','([^']*)'\\]");
       var x = r.exec(t); if (x) { INFO.tietAI = x[1]; INFO.tuan = x[2]; CFG.tietMacDinh = x[1]; CFG.tuan = x[2]; }
     }).catch(function () {});
-    return Promise.all([a, b]);
+    /* Ảnh "sản phẩm hoàn chỉnh dự kiến" chụp sẵn bằng ai-12-tiet/chup-sanpham.py: khbd/h<chỉ số hoạt động>.jpg */
+    var c = Promise.all(L.STAGES.flatMap(function (st) { return st.acts; }).map(function (a, i) {
+      if (a.ghi) return null;
+      return fetch(goc + "khbd/h" + i + ".jpg").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (buf) {
+        return createImageBitmap(new Blob([buf])).then(function (bm) { ANH.set(a, { data: buf, w: bm.width, h: bm.height, src: goc + "khbd/h" + i + ".jpg" }); });
+      }).catch(function () {});
+    }));
+    return Promise.all([a, b, c]);
   }
   /* Thanh hoạt động, nhãn mục: chữ đen, không nền màu */
   function Muc(t) { return P("<b>" + t + "</b>", { truoc: 8, sau: 4 }); }
   function Nhan(t) { return P("<b>" + t + "</b>", { truoc: 4 }); }
-  function TenHD(t, phut) { return T([80, 20], [[[P("<b>" + esc(t) + "</b>")], [P("<b>" + phut + "</b>", { phai: 1 })]]], { khung: 0 }); }
+  function TenHD(t) { return P("<b>" + esc(t) + "</b>"); }
 
   function dapAn(t) {
     var k = bo(t.k);
@@ -64,10 +72,6 @@
     /* III. TIẾN TRÌNH */
     N.push(Muc("III. TIẾN TRÌNH DẠY HỌC"));
     var buoc = { "mo-dau": "Hoạt động 1. Mở đầu (Khởi động)", "luyen-tap": "Hoạt động 3. Luyện tập", "van-dung": "Hoạt động 4. Vận dụng" };
-    /* phút: mỗi tiết 45 phút chia theo số câu của các hoạt động trong tiết */
-    var acts = []; L.STAGES.forEach(function (st) { var tt = (/Tiết (\d)/.exec(st.step) || [])[1] || "1";
-      st.acts.forEach(function (a) { if (!a.ghi) acts.push({ st: st, a: a, tiet: tt }); }); });
-    var tong = {}; acts.forEach(function (x) { tong[x.tiet] = (tong[x.tiet] || 0) + 1 + x.a.tasks.length; });
     var tietDang = "";
     var hdHT = false;
     L.STAGES.forEach(function (st) {
@@ -78,10 +82,9 @@
       var ghi = st.acts.filter(function (a) { return a.ghi; }).map(function (a) { return L.CONCEPTS[a.concept]; }).filter(Boolean);
       st.acts.forEach(function (a) {
         if (a.ghi) return;
-        var x = acts.find(function (y) { return y.a === a; }), phut = Math.max(3, Math.round(45 * (1 + a.tasks.length) / (tong[x.tiet] || 1)));
         var ten = (st.id.indexOf("phan-") === 0 ? st.code + ". " : "") + a.title;
         N.push(P("", {}));
-        N.push(TenHD(ten, phut + " phút"));
+        N.push(TenHD(ten));
         N.push(P("<b>a) Mục tiêu:</b> " + (st.id === "mo-dau" ? "Tạo hứng thú, khơi gợi hiểu biết ban đầu của học sinh về nội dung bài." :
           st.id === "luyen-tap" ? "Củng cố kiến thức, kĩ năng vừa học." : st.id === "van-dung" ? "Vận dụng vào tình huống thực tế ở gia đình, nhà trường." :
           "Học sinh đạt " + (INFO.ma.join(", ") || "YCCĐ của bài") + " qua nội dung: " + esc(st.title.toLowerCase()) + "."), { thut: 1 }));
@@ -89,10 +92,12 @@
         a.tasks.forEach(function (id, i) { var t = L.TASKS[id]; N.push(G("<i>Câu " + (i + 1) + " (" + loai(t) + "):</i> " + esc(bo(t.q)))); });
         N.push(P("<b>c) Sản phẩm:</b> Câu trả lời của nhóm trên trang học tập. Đáp án / gợi ý:", { thut: 1 }));
         a.tasks.forEach(function (id, i) { N.push(G("Câu " + (i + 1) + ": " + esc(dapAn(L.TASKS[id])))); });
+        var im = ANH.get(a);
+        if (im) { var h = K.H(im.src, im.w, im.h, "Hình: Sản phẩm hoàn chỉnh dự kiến của hoạt động (chụp từ trang học tập)", im.data); h.mw = 560; h.mh = 760; N.push(h); }
         N.push(P("<b>d) Tổ chức thực hiện:</b>", { thut: 1 }));
         N.push(T([28, 72], [
           [[P("<b>Bước</b>", { giua: 1 })], [P("<b>Hoạt động của giáo viên và học sinh</b>", { giua: 1 })]],
-          [[P("<b>Bước 1. Chuyển giao nhiệm vụ</b>")], [P("- GV mở hoạt động trên trang (Dẫn dắt lớp → Mở tiếp), chiếu tình huống, nêu yêu cầu và thời gian " + phut + " phút.")]],
+          [[P("<b>Bước 1. Chuyển giao nhiệm vụ</b>")], [P("- GV mở hoạt động trên trang (Dẫn dắt lớp → Mở tiếp), chiếu tình huống, nêu yêu cầu.")]],
           [[P("<b>Bước 2. Thực hiện nhiệm vụ</b>")], [P("- HS làm việc nhóm, thao tác mô phỏng (nếu có), trả lời và bấm Nộp."), P("- GV theo dõi bảng tiến độ, hỗ trợ nhóm gặp khó khăn.")]],
           [[P("<b>Bước 3. Báo cáo, thảo luận</b>")], [P("- GV chiếu bài 1 – 2 nhóm; đại diện trình bày, các nhóm khác nhận xét, bổ sung.")]],
           [[P("<b>Bước 4. Kết luận, nhận định</b>")], [P("- GV nhận xét, khen, chốt đáp án trên trang" + (ghi.length && a === st.acts.filter(function (z) { return !z.ghi; }).slice(-1)[0] ? "; HS ghi bài." : "."))]]
