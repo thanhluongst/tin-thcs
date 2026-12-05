@@ -29,7 +29,6 @@ const TASKS = {
 const CONCEPTS = {
   c1:{t:"AI do con người tạo ra", b:"<ul><li>AI <b>không tự sinh ra</b>. Con người <b>xác định nhiệm vụ, chuẩn bị dữ liệu, lập trình, chạy thử</b> rồi mới đưa AI vào dùng.</li><li>AI làm <b>nhiệm vụ cụ thể</b> theo quy tắc, dữ liệu con người đưa vào.</li></ul>"},
   c2:{t:"Con người điều khiển AI", b:"<ul><li>AI có thể <b>sai</b>. Người dùng phải <b>kiểm tra</b> kết quả.</li><li><b>Con người quyết định cuối cùng</b> và <b>chịu trách nhiệm</b>; AI là <b>công cụ hỗ trợ</b>.</li></ul>"},
-  g1:{ghi:true, t:"Ghi bài", b:'<p class="gh">Khởi động</p><ul><li>Chưa có quy tắc, robot <b>không biết làm gì</b>.</li></ul>'},
   g2:{ghi:true, t:"Ghi bài", b:'<p class="gh">1. AI do con người tạo ra</p><ul><li>Nhiệm vụ → Dữ liệu → Lập trình → Chạy thử → Sử dụng.</li><li>AI làm <b>nhiệm vụ cụ thể</b> con người giao.</li></ul>'},
   g3:{ghi:true, t:"Ghi bài", b:'<p class="gh">2. Con người điều khiển AI</p><ul><li>AI là <b>công cụ hỗ trợ</b>, có thể sai.</li><li><b>Con người kiểm tra, quyết định, chịu trách nhiệm</b>.</li></ul>'},
   g4:{ghi:true, t:"Ghi bài", b:'<p class="gh">Luyện tập</p><ul><li>Người: <b>giao việc – kiểm tra – chịu trách nhiệm</b>. AI: <b>làm nhanh</b> việc được giao.</li></ul>'},
@@ -103,7 +102,7 @@ function autoComment(id, d){
 /* Tiến trình bài học theo 4 bước của kế hoạch bài dạy (CV 5512) */
 const A=(t,ts,c)=>({title:t,tasks:ts,concept:c}), G=c=>({title:"Ghi bài",tasks:[],concept:c,ghi:true});
 const STAGES = [
- {id:"mo-dau",code:"1",step:"Bước 1",title:"Khởi động",acts:[A("Robot phân loại quả",["kd"]),G("g1")]},
+ {id:"mo-dau",code:"1",step:"Bước 1",title:"Khởi động",acts:[A("Robot phân loại quả",["kd"])]},
  {id:"phan-1",code:"2.1",step:"Bước 2 · Hình thành kiến thức mới",title:"AI do con người tạo ra",acts:[A("Hoạt động 1: Em là người lập trình",["q1","q2"],"c1"),G("g2")]},
  {id:"phan-2",code:"2.2",step:"Bước 2 · Hình thành kiến thức mới",title:"Con người điều khiển AI",acts:[A("Hoạt động 2: Ai quyết định cuối cùng?",["q3","q4"],"c2"),G("g3")]},
  {id:"luyen-tap",code:"3",step:"Bước 3",title:"Luyện tập",acts:[A("Ai giao việc, ai làm, ai kiểm tra?",["lt1","lt2"]),G("g4")]},
