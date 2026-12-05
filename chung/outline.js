@@ -197,7 +197,9 @@ function mount(opts){
   if (F && !(F.type === "stage" ? stageOf(F.id) : UNITS.some(u => u.id === F.id))) F = null;
   apply(false);
   update();
-  return {update, show, focusTask};
+  const api = {update, show, focusTask, current: () => F};
+  window.Outline.last = api;   /* chế độ LAN: giáo viên điều khiển bước (may-chu-lan/dieu-khien.js) */
+  return api;
 }
 
 window.Outline = {mount};

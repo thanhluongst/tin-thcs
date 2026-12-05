@@ -91,6 +91,7 @@ function newGs(e){ if (/Hành động không hợp lệ/i.test(e.message)) throw
 
 function call(method, action, payload){
   if (fake) return demoCall(action, payload);
+  if (cfg.LAN && window.LAN_HS) payload = Object.assign({tk: window.LAN_HS.tk}, payload);   /* máy chủ LAN: vé đăng nhập của học sinh */
   return method === "GET" ? request("GET", Object.assign({action}, payload)) : request("POST", null, Object.assign({action}, payload));
 }
 

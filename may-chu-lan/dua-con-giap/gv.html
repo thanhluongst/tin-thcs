@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đua 12 con giáp — Giáo viên</title>
+<link rel="stylesheet" href="dua.css?v=1">
+<style>
+.cot2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+@media (max-width:860px){.cot2{grid-template-columns:1fr}}
+textarea{width:100%;height:300px;font-family:Consolas,monospace;font-size:.9rem}
+.dong{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dong label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mo);font-weight:600}
+.dong input{width:110px}
+.cho{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.cho .o{background:#fff;border:2px solid var(--vien);border-radius:12px;text-align:center;padding:4px;font-size:.85rem;font-weight:600;position:relative}
+.cho .o .hinh{height:62px}
+.cho .o.chua{opacity:.5}
+.cho .o .x{position:absolute;top:2px;right:4px;background:none;color:var(--mo);padding:0 4px}
+.link{font-size:1.5rem;font-weight:800;color:var(--do);word-break:break-all}
+#man-dua{position:fixed;inset:0;display:flex;flex-direction:column;z-index:10;background:#fff}
+#bangDua{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0 8px;background:linear-gradient(#8fd3ff,#c5e9ff 18%,#8bc34a 18%,#689f38)}
+#bangDua .lan{flex-shrink:0;background:linear-gradient(#c8a165,#b98d55);border-bottom:3px solid #fff8;box-shadow:inset 0 2px 0 #8d6e63}
+#bangDua .lan:nth-child(odd){background:linear-gradient(#d1ab70,#c39860)}
+.hud{display:flex;gap:14px;align-items:center;padding:8px 14px;background:#3e2723;color:#fff;font-weight:700}
+.hud .o{background:rgba(255,255,255,.12);border-radius:10px;padding:4px 12px}
+#thongBao{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:20;background:rgba(255,255,255,.96);border:4px solid #f9a825;border-radius:20px;padding:14px 30px;font-weight:900;font-size:2rem;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.nhacGiap{font-size:.9rem;color:var(--mo)}
+</style></head>
+<body>
+<div class="dau"><h1>🏁 Đua 12 con giáp — Giáo viên</h1><div class="phai"><button class="phu" id="nutAm">🔊</button></div></div>
+
+<div id="man-pin" class="giua"><div class="the" style="max-width:420px;margin:30px auto;text-align:center">
+  <h2>Mã giáo viên</h2><input id="oPin" type="password" placeholder="Mã giáo viên (mặc định tin7)" style="width:100%">
+  <p class="loi" id="loiPin"></p><button id="nutPin">Vào điều khiển →</button></div></div>
+
+<div id="man-dk" class="giua an" style="max-width:1200px">
+  <div class="the" style="text-align:center;margin-bottom:14px"><div>Học sinh mở trình duyệt, gõ địa chỉ:</div><div class="link" id="link"></div></div>
+  <div class="cot2">
+    <div class="the">
+      <h2>❓ Câu hỏi ở các rào</h2>
+      <p class="nhacGiap">Mỗi câu: dòng đầu là câu hỏi, các dòng sau là đáp án (2–6 đáp án), đáp án <b>đúng có dấu *</b> ở đầu. Các câu cách nhau <b>1 dòng trống</b>.</p>
+      <textarea id="oCau" spellcheck="false"></textarea>
+      <div class="dong">
+        <label>Đường dài (m)<input id="oDai" type="number" min="800" max="10000" step="100" value="3000"></label>
+        <label>Số rào câu hỏi<input id="oRao" type="number" min="0" max="10" value="4"></label>
+        <label>Thời gian tối đa (giây)<input id="oGiay" type="number" min="30" max="900" value="180"></label>
+      </div>
+      <div class="dong"><button id="nutTao">🔄 Mở cuộc đua mới</button><span id="kqTao" class="nhacGiap"></span></div>
+      <p class="loi" id="loiDk"></p>
+    </div>
+    <div class="the">
+      <h2>🐾 Phòng chờ <span id="soCho" class="nhacGiap"></span></h2>
+      <div class="cho" id="cho"></div>
+      <div class="dong" style="margin-top:14px">
+        <button id="nutDi" style="background:#2e7d32;font-size:1.2rem">🏁 Xuất phát!</button>
+        <button class="phu" id="nutBot">🤖 Thêm 3 bạn ảo</button>
+      </div>
+      <p class="nhacGiap">Bạn ảo do máy tự chạy và tự trả lời (đúng khoảng 70%) — dùng để thử trò chơi hoặc cho lớp ít người.</p>
+    </div>
+  </div>
+  <div class="the" style="margin-top:14px"><h2>💡 Mỗi con giáp một kiểu riêng</h2>
+    <p class="nhacGiap">Luật chơi giống nhau cho mọi con (công bằng). Chỉ khác kiểu chạy và hiệu ứng tuyệt chiêu khi tăng tốc:</p>
+    <div class="luoi" id="bangGiap"></div></div>
+</div>
+
+<div id="man-dua" class="an">
+  <div class="hud"><span>🏁 Đua 12 con giáp</span><span class="o" id="hGio">⏱ 0:00</span><span class="o" id="hVe">Về đích 0/0</span>
+    <span style="margin-left:auto;display:flex;gap:8px"><button class="phu" id="nutDung">⏹ Kết thúc</button><button class="phu" id="nutVe">↩ Về phòng chờ</button></span></div>
+  <div id="bangDua"></div><div id="thongBao" class="an"></div>
+</div>
+<div id="hopDem" class="phu-kin an" style="background:rgba(0,0,0,.35)"><div class="dem" id="soDem">3</div></div>
+<div id="hopKq" class="phu-kin an"><div class="hop" style="max-width:820px;max-height:92vh;overflow:auto"><h2>🏆 Kết quả cuộc đua</h2><div id="kq"></div>
+  <div class="dong" style="justify-content:center"><button id="nutLai">🔄 Đua lượt mới</button><button class="phu" id="nutDongKq">Đóng</button></div></div></div>
+
+<script src="con-giap.js?v=1"></script><script src="hieu-ung.js?v=1"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let pin = ""; try { pin = sessionStorage.getItem("dua-pin") || ""; } catch(e) {}
+let S = null, tS = 0, phaseCu = "", daBaoNhat = false, seqCu = null;
+$("nutAm").onclick = () => { $("nutAm").textContent = FX.toggle() ? "🔊" : "🔇"; }; $("nutAm").textContent = FX.on ? "🔊" : "🔇";
+const loi = e => { $("loiDk").textContent = e.message; setTimeout(() => $("loiDk").textContent = "", 5000); };
+
+async function vaoPin(){
+  pin = $("oPin").value.trim() || pin;
+  try { const j = await goi("info", {pin}); try { sessionStorage.setItem("dua-pin", pin); } catch(e) {}
+    $("link").innerHTML = (j.ips.length ? j.ips : ["localhost"]).map(ip => esc("http://" + ip + (j.port == 80 ? "" : ":" + j.port) + "/dua")).join("<br>");
+    $("oCau").value = j.txt; $("oDai").value = j.L; $("oRao").value = j.rao; $("oGiay").value = j.giay;
+    $("man-pin").classList.add("an"); $("man-dk").classList.remove("an"); noi(); }
+  catch(e) { $("loiPin").textContent = e.message; }
+}
+$("nutPin").onclick = vaoPin; $("oPin").onkeydown = e => { if (e.key === "Enter") vaoPin(); };
+if (pin) { $("oPin").value = pin; vaoPin(); }
+
+$("bangGiap").innerHTML = CG.INFO.map(i => `<div class="o-giap"><div class="hinh chay nitro" style="position:relative">${CG.ve(i.id)}</div>${i.ten} · ${i.vat}<small>🏃 ${i.kieu}<br>⚡ ${i.chieu}</small></div>`).join("");
+$("nutTao").onclick = async () => { try { const j = await goi("tao", {pin, txt: $("oCau").value, dai: $("oDai").value, rao: $("oRao").value, giay: $("oGiay").value, giuBot: true});
+  $("kqTao").textContent = "✓ Đã mở cuộc đua mới với " + j.nq + " câu hỏi"; $("hopKq").classList.add("an"); } catch(e) { loi(e); } };
+$("nutDi").onclick = () => goi("batdau", {pin}).catch(loi);
+$("nutBot").onclick = () => goi("bot", {pin, n: 3}).catch(loi);
+$("nutDung").onclick = () => goi("dung", {pin}).catch(loi);
+$("nutVe").onclick = $("nutLai").onclick = () => $("nutTao").onclick();
+$("nutDongKq").onclick = () => $("hopKq").classList.add("an");
+
+function veCho(){
+  const ds = S.r;
+  $("soCho").textContent = "(" + ds.filter(r => r.ok).length + " sẵn sàng / " + ds.length + " đã vào)";
+  $("cho").innerHTML = ds.map(r => `<div class="o${r.ok ? "" : " chua"}"><button class="x" data-id="${r.id}" title="Cho ra khỏi phòng">✕</button><div class="hinh">${r.ok ? CG.ve(r.g, r.a, r.b, r.k) : "⏳"}</div>${esc(r.ten)}${r.bot ? " 🤖" : ""}<br><small>${r.ok ? CG.BY[r.g].ten + " · " + CG.BY[r.g].vat : "đang chọn…"}</small></div>`).join("") || '<p class="nhacGiap">Chưa có ai vào phòng.</p>';
+  $("cho").querySelectorAll(".x").forEach(b => b.onclick = () => goi("xoa", {pin, id: b.dataset.id}).catch(loi));
+}
+
+/* ---------- bảng đua: mỗi con một làn ---------- */
+const lan = new Map();
+let hatT = 0;
+function veDua(){
+  const bang = $("bangDua"), ds = S.r.filter(r => r.ok), H = bang.clientHeight, W = bang.clientWidth, h = Math.max(30, Math.min(110, (H - 30) / Math.max(1, ds.length)));
+  const x0 = 150, xw = W - x0 - 70, xp = p => x0 + p / S.L * xw;
+  if (bang.dataset.seq != S.seq + "|" + ds.length + "|" + Math.round(h) + "|" + W) {
+    bang.dataset.seq = S.seq + "|" + ds.length + "|" + Math.round(h) + "|" + W; bang.innerHTML = ""; lan.clear();
+    ds.forEach(r => { const d = document.createElement("div"); d.className = "lan"; d.style.height = h + "px";
+      d.innerHTML = `<div class="ten">${esc(r.ten)}</div>` + S.obs.map(o => `<div class="moc" style="left:${xp(o)}px"></div>`).join("") + `<div class="moc dich" style="left:${xp(S.L)}px"></div>`
+        + `<div class="vat" style="width:${h * 1.25}px;height:${h * .94}px">${CG.ve(r.g, r.a, r.b, r.k)}<span class="nhan"></span></div>`;
+      bang.appendChild(d); lan.set(r.id, d); });
+  }
+  ds.forEach(r => { const d = lan.get(r.id); if (!d) return; const v = d.querySelector(".vat");
+    const p = S.phase === "dua" && !r.bl && r.f == null ? Math.min(r.p + r.v * Math.min(.2, (performance.now() - tS) / 1000), S.obs[r.ps] != null ? S.obs[r.ps] - 40 : S.L) : r.p;
+    v.style.left = (xp(p) - h * .9) + "px"; v.classList.toggle("chay", r.v > 5 && S.phase === "dua"); v.classList.toggle("nitro", !!r.n);
+    const nh = v.querySelector(".nhan"), t = r.f != null ? "🏁 #" + r.rk + " " + fmt(r.f) : r.bl ? "❓ đang trả lời" : "#" + r.rk;
+    if (nh.textContent !== t) nh.textContent = t;
+    if (r.n && performance.now() - hatT > 30) CG.hat(d, xp(p) - h * .9 + (r.g === "thin" ? h * 1.1 : 0), h * .45, r.g); });
+  if (ds.some(r => r.n)) hatT = performance.now();
+}
+function khung(){ requestAnimationFrame(khung); if (S && !$("man-dua").classList.contains("an")) veDua(); }
+requestAnimationFrame(khung);
+
+function veKq(){
+  const rk = S.r.filter(r => r.ok).sort((a, b) => a.rk - b.rk);
+  const buc = [rk[1], rk[0], rk[2]].map((r, j) => r ? `<div class="cot"><div class="hinh chay">${CG.ve(r.g, r.a, r.b, r.k)}</div><b>${esc(r.ten)}</b><div class="be" style="height:${[70, 100, 50][j]}px">${[2, 1, 3][j]}</div></div>` : "").join("");
+  const nhat = rk[0] && CG.BY[rk[0].g];
+  $("kq").innerHTML = (nhat ? `<p style="font-size:1.3rem;font-weight:800">${esc(rk[0].ten)} cùng ${nhat.ten} (${nhat.vat}) vô địch! <br><small style="color:var(--do)">${nhat.chuc}</small></p>` : "") + `<div class="buc">${buc}</div>`
+    + `<table class="bang"><tr><th>Hạng</th><th></th><th>Tên</th><th>Thời gian</th><th>Rào đã qua</th><th>Đúng / sai</th></tr>`
+    + rk.map(r => `<tr><td><span class="huy">${r.rk}</span></td><td><div class="hinh">${CG.ve(r.g, r.a, r.b, r.k)}</div></td><td>${esc(r.ten)}${r.bot ? " 🤖" : ""}</td><td>${r.f != null ? fmt(r.f) : "chưa về (" + Math.round(r.p / S.L * 100) + "%)"}</td><td>${r.ps}/${S.obs.length}</td><td>${r.d} / ${r.s}</td></tr>`).join("") + "</table>";
+}
+function nhan(st){
+  const moi = seqCu !== st.seq; seqCu = st.seq; S = st; tS = performance.now();
+  if (moi) daBaoNhat = false;
+  if (st.phase === "sanh") { $("man-dua").classList.add("an"); veCho(); }
+  else $("man-dua").classList.remove("an");
+  if (st.phase === "dem") { $("hopDem").classList.remove("an"); if ($("soDem").textContent !== String(st.count)) { $("soDem").textContent = st.count; FX.play("dem"); } } else $("hopDem").classList.add("an");
+  if (st.phase === "dua" && phaseCu !== "dua") FX.play("di");
+  if (st.phase !== "sanh") { $("hGio").textContent = "⏱ " + fmt(st.t) + " / còn " + fmt(st.left); const ds = st.r.filter(r => r.ok); $("hVe").textContent = "Về đích " + ds.filter(r => r.f != null).length + "/" + ds.length; }
+  if (st.first && !daBaoNhat && st.phase !== "sanh") { daBaoNhat = true; const i = CG.BY[st.first.g] || CG.INFO[0];
+    setTimeout(() => { const b = $("thongBao"); b.innerHTML = `🏆 ${esc(st.first.ten)} cùng ${i.ten} (${i.vat}) về nhất!<br><small style="font-size:1.1rem;color:var(--do)">${i.chuc} — ${fmt(st.first.t)}</small>`; b.classList.remove("an"); setTimeout(() => b.classList.add("an"), 5000); }, 50);
+    FX.play("nhat"); confetti(220); }
+  if (st.phase === "xong" && phaseCu !== "xong") { veKq(); $("hopKq").classList.remove("an"); FX.play("nhat"); }
+  if (st.phase === "sanh") $("hopKq").classList.add("an");
+  phaseCu = st.phase;
+}
+let es = null;
+function noi(){ if (es) return; es = new EventSource("/dua/tin"); es.onmessage = e => { try { nhan(JSON.parse(e.data)); } catch(err) { console.error(err); } }; }
+</script>
+</body></html>

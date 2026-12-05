@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đua 12 con giáp</title>
+<link rel="stylesheet" href="dua.css?v=1">
+<style>
+#man-dua{position:fixed;inset:0;display:flex;flex-direction:column}
+#san{flex:1}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#3e2723;color:#fff;font-weight:700}
+.hud .o{background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px}
+.thanh{width:140px;height:14px;background:#5d4037;border-radius:7px;overflow:hidden;border:2px solid #fff}
+.thanh i{display:block;height:100%;background:linear-gradient(90deg,#ffeb3b,#ff6f00);width:50%}
+#tienDo{position:relative;height:30px;background:#efebe9;border-bottom:2px solid #bcaaa4}
+#tienDo .ch{position:absolute;top:3px;width:30px;height:24px;margin-left:-15px}
+#tienDo .ch.toi{z-index:2;outline:2px solid var(--do);border-radius:6px;background:#fff}
+#tienDo .rm{position:absolute;top:0;bottom:0;width:3px;background:#d32f2f;opacity:.6}
+.dieuKhien{display:flex;gap:10px;padding:10px;background:#3e2723;justify-content:center}
+.dieuKhien button{font-size:1.2rem;padding:.8em 1.6em;touch-action:none}
+#nutChay{background:#2e7d32}#nutNitro{background:#ef6c00}
+.goiY{color:#ffe0b2;font-size:.85rem;align-self:center}
+#thongBao{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:20;background:rgba(255,255,255,.95);border:3px solid var(--do);border-radius:16px;padding:10px 20px;font-weight:800;font-size:1.25rem;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:92%}
+.nhacGiap{font-size:.9rem;color:var(--mo)}
+</style></head>
+<body>
+<div class="dau"><h1>🏁 Đua 12 con giáp</h1><div class="phai"><span id="tenToi"></span><button class="phu" id="nutAm" title="Bật/tắt âm thanh">🔊</button></div></div>
+
+<!-- 1. vào phòng -->
+<div id="man-vao" class="giua"><div class="the" style="max-width:460px;margin:30px auto;text-align:center">
+  <h2>Chào em! 👋</h2><p>Nhập tên để vào phòng đua.</p>
+  <input id="oTen" maxlength="24" placeholder="Họ tên của em" style="width:100%;font-size:1.1rem">
+  <p class="loi" id="loiVao"></p><button id="nutVao" style="font-size:1.1rem">Vào phòng đua →</button>
+</div></div>
+
+<!-- 2. chọn con giáp + phối màu -->
+<div id="man-chon" class="giua an">
+  <div class="the">
+    <h2>1. Chọn con giáp em thích</h2>
+    <p class="nhacGiap">Em sinh năm <input id="oNam" type="number" min="1990" max="2030" style="width:100px"> → <span id="tuoi">nhập năm sinh để biết em tuổi con gì</span></p>
+    <div class="luoi" id="luoi"></div>
+  </div>
+  <div class="the" style="margin-top:14px;display:grid;grid-template-columns:minmax(220px,1fr) 1.3fr;gap:16px">
+    <div><div class="xem chay" id="xem"></div><h3 id="tenGiap" style="text-align:center"></h3><p id="moTa" class="nhacGiap" style="text-align:center"></p></div>
+    <div>
+      <h2>2. Phối màu &amp; trang trí</h2>
+      <p><b>Màu thân</b></p><div class="mau" id="mauA"></div>
+      <p><b>Màu điểm nhấn</b> (bụng, sừng, bờm, cánh…)</p><div class="mau" id="mauB"></div>
+      <p><b>Phụ kiện</b></p><div class="pk" id="pk"></div>
+      <p class="loi" id="loiChon"></p>
+      <button id="nutSan" style="font-size:1.1rem">✅ Sẵn sàng đua!</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. chờ xuất phát -->
+<div id="man-cho" class="giua an"><div class="the" style="text-align:center">
+  <div style="height:180px;max-width:260px;margin:auto" id="choHinh" class="chay"></div>
+  <h2 id="choTen"></h2><p>Chờ thầy cô bấm <b>Xuất phát</b>… Trong lúc chờ, em xem cách chơi:</p>
+  <p>Giữ <b>phím Cách</b> (hoặc ↑ / nút <b>Chạy</b>) để chạy · Giữ thêm <b>Shift</b> (hoặc nút <b>Tăng tốc</b>) để dùng tuyệt chiêu<br>
+  Gặp <b>rào ❓</b> phải trả lời đúng mới qua được; trả lời sai sẽ bị <b>lùi lại 450 m</b>. Về đích trước là thắng!</p>
+  <p id="soNguoi" class="nhacGiap"></p><button class="phu" id="nutDoi">✏️ Đổi con giáp / màu</button>
+</div></div>
+
+<!-- 4. đua -->
+<div id="man-dua" class="an">
+  <div class="hud"><span class="o" id="hHang">Hạng –</span><span class="o" id="hTd">0 m/giây</span><span class="o" id="hQd">0 / 0 m</span><span class="o" id="hRao">Rào 0/0</span>
+    <span>⚡</span><span class="thanh"><i id="hGauge"></i></span><span class="o" id="hGio" style="margin-left:auto">⏱ 0:00</span></div>
+  <div id="tienDo"></div>
+  <div id="san" class="san"><div class="doi" id="doi"></div><div class="duong" id="duong"></div><div id="lopVat"></div><div id="thongBao" class="an"></div></div>
+  <div class="dieuKhien"><button id="nutChay">🏃 Chạy (giữ Cách)</button><button id="nutNitro">⚡ Tăng tốc (Shift)</button><span class="goiY" id="tenChieu"></span></div>
+</div>
+
+<!-- câu hỏi ở rào -->
+<div id="hopHoi" class="phu-kin an"><div class="hop"><div style="font-size:2rem">🚧❓</div><h2 id="cauHoi"></h2><div class="btl" id="dapAn"></div><p class="nhacGiap">Bấm phím 1–6 hoặc bấm vào đáp án</p></div></div>
+<!-- đếm ngược -->
+<div id="hopDem" class="phu-kin an" style="background:rgba(0,0,0,.35)"><div class="dem" id="soDem">3</div></div>
+<!-- kết quả -->
+<div id="hopKq" class="phu-kin an"><div class="hop" style="max-width:720px"><h2>🏆 Kết quả cuộc đua</h2><div id="kq"></div><p class="nhacGiap">Chờ thầy cô mở cuộc đua mới…</p></div></div>
+
+<script src="con-giap.js?v=1"></script><script src="hieu-ung.js?v=1"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const LS = {get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }};
+let cid = LS.get("dua-cid"); if (!cid) { cid = "hs-" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4); LS.set("dua-cid", cid); }
+let ten = LS.get("dua-ten") || "", chon = {g: LS.get("dua-g") || "ngo", a: LS.get("dua-a") || "", b: LS.get("dua-b") || "", k: LS.get("dua-k") || ""};
+let vaoLai = 0, S = null, tS = 0, sanSang = false, daVao = false, seqDaThay = null, cauDangHoi = -1, fbT = null, daBaoNhat = false, phaseCu = "", hangCu = 0;
+const VIEW = 700;
+const MAU_A = ["#e53935", "#fb8c00", "#f4c430", "#43a047", "#00897b", "#1e88e5", "#3949ab", "#8e24aa", "#ec407a", "#8d6e63", "#9e9e9e", "#fafafa", "#37474f"];
+const MAU_B = ["#ffffff", "#fff3e0", "#ffd54f", "#ffcdd2", "#c5e1a5", "#b3e5fc", "#d1c4e9", "#3e2723", "#c62828", "#212121"];
+
+function man(id){ ["man-vao", "man-chon", "man-cho", "man-dua"].forEach(m => $(m).classList.toggle("an", m !== id)); }
+$("nutAm").onclick = () => { $("nutAm").textContent = FX.toggle() ? "🔊" : "🔇"; };
+$("nutAm").textContent = FX.on ? "🔊" : "🔇";
+try { const q = new URLSearchParams(location.search).get("ten"); if (q && q.trim()) ten = q.trim().slice(0, 24); } catch(e) {}
+$("oTen").value = ten;
+
+/* ---------- vào ---------- */
+async function vao(){
+  ten = $("oTen").value.trim(); if (!ten) { $("loiVao").textContent = "Em hãy nhập tên"; return; }
+  try { await goi("vao", {cid, ten}); LS.set("dua-ten", ten); daVao = true; $("tenToi").textContent = "👤 " + ten; FX.play("vao"); veChon(); man("man-chon"); }
+  catch(e) { $("loiVao").textContent = e.message; }
+}
+$("nutVao").onclick = vao; $("oTen").onkeydown = e => { if (e.key === "Enter") vao(); };
+
+/* ---------- chọn ---------- */
+const namNay = CG.nam(new Date().getFullYear());
+function veChon(){
+  $("luoi").innerHTML = CG.INFO.map(i => `<button class="o-giap${i.id === chon.g ? " chon" : ""}" data-g="${i.id}"><div class="hinh">${CG.ve(i.id)}</div>${i.ten} · ${i.vat}${i.id === namNay.giap.id ? `<span class="nam">🎉 Con giáp năm nay</span>` : ""}<small>${i.kieu}</small></button>`).join("");
+  $("luoi").querySelectorAll(".o-giap").forEach(b => b.onclick = () => { chon.g = b.dataset.g; chon.a = ""; chon.b = ""; veChon(); });
+  const i = CG.BY[chon.g], a = chon.a || i.a, b = chon.b || i.b;
+  const o = (arr, cur, key) => [...new Set([key === "a" ? i.a : i.b, ...arr])].map(m => `<button data-m="${m}" class="${m === cur ? "chon" : ""}" style="background:${m}" title="${m}"></button>`).join("") + `<input type="color" value="${cur}" title="Tự chọn màu">`;
+  $("mauA").innerHTML = o(MAU_A, a, "a"); $("mauB").innerHTML = o(MAU_B, b, "b");
+  [["mauA", "a"], ["mauB", "b"]].forEach(([id, k]) => { $(id).querySelectorAll("button").forEach(x => x.onclick = () => { chon[k] = x.dataset.m; veChon(); });
+    $(id).querySelector("input").oninput = e => { chon[k] = e.target.value; veXem(); }; $(id).querySelector("input").onchange = () => veChon(); });
+  $("pk").innerHTML = CG.PK.map(([k, t]) => `<button data-k="${k}" class="${k === chon.k ? "chon" : ""}">${t}</button>`).join("");
+  $("pk").querySelectorAll("button").forEach(x => x.onclick = () => { chon.k = x.dataset.k; veChon(); });
+  veXem();
+}
+function veXem(){
+  const i = CG.BY[chon.g];
+  $("xem").innerHTML = CG.ve(chon.g, chon.a || i.a, chon.b || i.b, chon.k);
+  $("tenGiap").textContent = i.ten + " — " + i.vat;
+  $("moTa").innerHTML = "Kiểu chạy: <b>" + i.kieu + "</b><br>Tuyệt chiêu khi tăng tốc: <b>" + i.chieu + "</b>";
+}
+$("oNam").oninput = () => { const y = Number($("oNam").value); if (y > 1900 && y < 2100) { const n = CG.nam(y); $("tuoi").innerHTML = `em tuổi <b>${n.can} ${n.giap.ten}</b> (con ${n.giap.vat.toLowerCase()}) <button class="phu" id="chonTuoi" style="padding:.2em .6em">Chọn con này</button>`;
+  $("chonTuoi").onclick = () => { chon.g = n.giap.id; chon.a = chon.b = ""; veChon(); }; } };
+$("nutSan").onclick = async () => {
+  const i = CG.BY[chon.g], p = {cid, g: chon.g, a: chon.a || i.a, b: chon.b || i.b, k: chon.k};
+  try { await goi("chon", p); ["g", "a", "b", "k"].forEach(k => LS.set("dua-" + k, chon[k] || "")); sanSang = true; FX.play("dung"); veCho(); man("man-cho"); }
+  catch(e) { $("loiChon").textContent = e.message; if (/chưa vào/i.test(e.message)) { daVao = false; man("man-vao"); } }
+};
+function veCho(){ const i = CG.BY[chon.g]; $("choHinh").innerHTML = CG.ve(chon.g, chon.a || i.a, chon.b || i.b, chon.k); $("choTen").textContent = ten + " cùng " + i.ten + " (" + i.vat + ")"; $("tenChieu").textContent = "Tuyệt chiêu: " + i.chieu; }
+$("nutDoi").onclick = () => { sanSang = false; veChon(); man("man-chon"); };
+
+/* ---------- điều khiển ---------- */
+const phim = {chay: false, nitro: false}; let guiT = 0;
+function guiPhim(){ if (!S || S.phase !== "dua") return; guiT = Date.now(); goi("phim", {cid, chay: phim.chay, nitro: phim.nitro}).catch(() => {}); }
+function datPhim(k, v){ if (phim[k] === v) return; phim[k] = v; guiPhim(); }
+setInterval(() => { if (S && S.phase === "dua" && Date.now() - guiT > 700) guiPhim(); }, 250);
+addEventListener("keydown", e => {
+  if (!$("hopHoi").classList.contains("an")) { const n = Number(e.key); if (n >= 1 && n <= 6) { const b = $("dapAn").querySelectorAll("button")[n - 1]; if (b) b.click(); } return; }
+  if (e.target.tagName === "INPUT") return;
+  if (["Space", "ArrowUp", "ArrowRight", "KeyW"].includes(e.code)) { e.preventDefault(); datPhim("chay", true); }
+  if (e.key === "Shift" || e.code === "KeyN") datPhim("nitro", true);
+});
+addEventListener("keyup", e => {
+  if (["Space", "ArrowUp", "ArrowRight", "KeyW"].includes(e.code)) datPhim("chay", false);
+  if (e.key === "Shift" || e.code === "KeyN") datPhim("nitro", false);
+});
+addEventListener("blur", () => { datPhim("chay", false); datPhim("nitro", false); });
+[["nutChay", "chay"], ["nutNitro", "nitro"]].forEach(([id, k]) => { const b = $(id);
+  b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); datPhim(k, true); if (k === "nitro") datPhim("chay", true); };
+  b.onpointerup = b.onpointercancel = () => { datPhim(k, false); if (k === "nitro") datPhim("chay", false); }; });
+
+/* ---------- câu hỏi ---------- */
+function hoi(q){
+  if (!q) { if (cauDangHoi >= 0) { $("hopHoi").classList.add("an"); cauDangHoi = -1; } return; }
+  if (q.s === cauDangHoi) return;
+  cauDangHoi = q.s; FX.play("rao"); datPhim("chay", false); datPhim("nitro", false);
+  $("cauHoi").textContent = q.text;
+  $("dapAn").innerHTML = q.o.map((o, k) => `<button data-k="${k}"><b>${k + 1}</b>${esc(o)}</button>`).join("");
+  $("dapAn").querySelectorAll("button").forEach(b => b.onclick = async () => {
+    $("dapAn").querySelectorAll("button").forEach(x => x.disabled = true);
+    try { const r = await goi("tl", {cid, s: q.s, o: Number(b.dataset.k)}); bao(r.dung ? "✅ Đúng rồi! Rào mở — chạy tiếp nào!" : "❌ Chưa đúng — bị lùi 450 m, chạy lại tới rào nhé!", r.dung ? "#2e7d32" : "#c62828"); FX.play(r.dung ? "dung" : "sai"); }
+    catch(e) { bao(e.message, "#c62828"); }
+    $("hopHoi").classList.add("an");
+  });
+  $("hopHoi").classList.remove("an");
+}
+let baoT = null;
+function bao(t, mau, ms){ const b = $("thongBao"); b.innerHTML = t; b.style.borderColor = mau || "var(--do)"; b.classList.remove("an"); clearTimeout(baoT); baoT = setTimeout(() => b.classList.add("an"), ms || 2200); }
+
+/* ---------- vẽ cuộc đua ---------- */
+const vat = new Map();
+function nodeVat(r, toi){
+  let n = vat.get(r.id);
+  const key = r.g + r.a + r.b + r.k;
+  if (!n) { n = document.createElement("div"); n.className = "vat"; $("lopVat").appendChild(n); vat.set(r.id, n); }
+  if (n.dataset.key !== key) { n.dataset.key = key; n.innerHTML = CG.ve(r.g, r.a, r.b, r.k) + `<span class="nhan">${esc(r.ten)}</span>`; }
+  n.classList.toggle("toi", toi); n.classList.toggle("mo", !toi);
+  return n;
+}
+const viTri = r => { if (!S || S.phase !== "dua" || r.bl || r.f != null) return r.p;
+  const dt = Math.min(.2, (performance.now() - tS) / 1000), cap = S.obs[r.ps] != null ? S.obs[r.ps] - 40 : S.L; return Math.min(cap, S.L, r.p + r.v * dt); };
+let hatT = 0;
+function khung(){
+  requestAnimationFrame(khung);
+  if (!S || $("man-dua").classList.contains("an")) return;
+  const me = S.r.find(r => r.id === cid.slice(-6)); if (!me) return;
+  const san = $("san"), W = san.clientWidth, H = san.clientHeight, x0 = W * .28, pm = viTri(me), k = W / VIEW;
+  $("duong").style.backgroundPosition = (-pm * k) + "px 0"; $("doi").style.backgroundImage = DOI; $("doi").style.backgroundPosition = (-pm * k * .25) + "px 0";
+  /* rào + đích */
+  let html = "";
+  const lech = Math.min(160, Math.max(90, H * .32)) * .42;   /* rào/đích vẽ lệch ra trước mũi con vật */
+  S.obs.forEach((o, i) => { const x = x0 + lech + (o - pm) * k; if (x > -60 && x < W + 60) html += `<div class="rao${i < me.ps ? " qua" : ""}" style="left:${x}px"><div class="tru"></div><div class="tru p"></div><div class="bien">${i < me.ps ? "✓" : "?"}</div></div>`; });
+  const xd = x0 + lech + (S.L - pm) * k; if (xd > -40 && xd < W + 40) html += `<div class="dich" style="left:${xd}px"></div>`;
+  if (!san._rao) { san._rao = document.createElement("div"); san.insertBefore(san._rao, $("lopVat")); }
+  san._rao.innerHTML = html;
+  /* các con: mình ở làn trước, các bạn gần mình ở làn sau (mờ) */
+  const sz = Math.min(160, Math.max(90, H * .32)), gan = S.r.filter(r => r.ok && r.id !== me.id && Math.abs(r.p - pm) < VIEW).sort((a, b) => Math.abs(a.p - pm) - Math.abs(b.p - pm)).slice(0, 5);
+  const hien = new Set([me.id, ...gan.map(r => r.id)]);
+  vat.forEach((n, id) => { if (!hien.has(id)) { n.remove(); vat.delete(id); } });
+  gan.forEach((r, j) => { const n = nodeVat(r, false), s = sz * .62; Object.assign(n.style, {width: s + "px", height: s * .75 + "px", marginLeft: -s / 2 + "px", left: (x0 + (viTri(r) - pm) * k) + "px", bottom: (H * (.27 + .045 * (j % 3))) + "px", zIndex: 2});
+    n.classList.toggle("chay", r.v > 5); n.classList.toggle("nitro", !!r.n); });
+  const n = nodeVat(me, true); Object.assign(n.style, {width: sz + "px", height: sz * .75 + "px", marginLeft: -sz / 2 + "px", left: x0 + "px", bottom: (H * .1) + "px", zIndex: 5});
+  n.classList.toggle("chay", me.v > 5); n.classList.toggle("nitro", !!me.n);
+  if (me.n && performance.now() - hatT > 45) { hatT = performance.now(); CG.hat(san, me.g === "thin" ? x0 + sz * .38 : x0 - sz * .25, H - H * .1 - sz * .45, me.g); }
+}
+requestAnimationFrame(khung);
+
+function veTienDo(){
+  const el = $("tienDo"), W = el.clientWidth - 40;
+  el.innerHTML = S.obs.map(o => `<div class="rm" style="left:${20 + o / S.L * W}px"></div>`).join("") + `<div class="rm" style="left:${20 + W}px;background:#222;width:5px"></div>`
+    + S.r.filter(r => r.ok).map(r => `<div class="ch${r.id === cid.slice(-6) ? " toi" : ""}" style="left:${20 + r.p / S.L * W}px" title="${esc(r.ten)}">${CG.ve(r.g, r.a, r.b, "")}</div>`).join("");
+}
+function veKq(){
+  const rk = S.r.filter(r => r.ok).sort((a, b) => a.rk - b.rk);
+  const buc = [rk[1], rk[0], rk[2]].map((r, j) => r ? `<div class="cot"><div class="hinh chay">${CG.ve(r.g, r.a, r.b, r.k)}</div><b>${esc(r.ten)}</b><div class="be" style="height:${[70, 100, 50][j]}px">${[2, 1, 3][j]}</div></div>` : "").join("");
+  $("kq").innerHTML = `<div class="buc">${buc}</div><table class="bang"><tr><th>Hạng</th><th></th><th>Tên</th><th>Thời gian</th><th>Đúng / sai</th></tr>`
+    + rk.map(r => `<tr${r.id === cid.slice(-6) ? ' style="background:#fff3e0;font-weight:700"' : ""}><td><span class="huy">${r.rk}</span></td><td><div class="hinh">${CG.ve(r.g, r.a, r.b, r.k)}</div></td><td>${esc(r.ten)}</td><td>${r.f != null ? fmt(r.f) : Math.round(r.p / S.L * 100) + "% đường"}</td><td>${r.d} / ${r.s}</td></tr>`).join("") + "</table>";
+}
+
+/* ---------- nhận trạng thái ---------- */
+function nhan(st){
+  const moi = !S || st.seq !== S.seq; S = st; tS = performance.now();
+  const me = st.r.find(r => r.id === cid.slice(-6));
+  if (moi && phaseCu) { daBaoNhat = false; $("hopKq").classList.add("an"); }
+  $("soNguoi").textContent = st.r.filter(r => r.ok).length + " con giáp đã sẵn sàng · " + st.nq + " câu hỏi · " + st.obs.length + " rào";
+  if (!me) { if (daVao && st.phase === "sanh" && Date.now() - vaoLai > 3000) { vaoLai = Date.now(); goi("vao", {cid, ten}).then(() => { if (sanSang) $("nutSan").onclick(); }).catch(() => {}); } phaseCu = st.phase; return; }
+  if (st.phase === "dem") { $("hopDem").classList.remove("an"); if ($("soDem").textContent !== String(st.count)) { $("soDem").textContent = st.count; FX.play("dem"); } if (me.ok) man("man-dua"); }
+  else $("hopDem").classList.add("an");
+  if (st.phase === "dua" && phaseCu !== "dua") { $("soDem").textContent = "Chạy!"; FX.play("di"); bao("🏁 Xuất phát! Giữ phím Cách để chạy", "#2e7d32", 1600); }
+  if ((st.phase === "dua" || st.phase === "dem") && me.ok) man("man-dua");
+  if (st.phase === "dua" || st.phase === "xong") {
+    const m = st.me || {};
+    $("hHang").textContent = "Hạng " + me.rk + "/" + st.r.filter(r => r.ok).length; $("hTd").textContent = me.v + " m/giây";
+    $("hQd").textContent = me.p + " / " + st.L + " m"; $("hRao").textContent = "Rào " + me.ps + "/" + st.obs.length; $("hGio").textContent = "⏱ " + fmt(st.left);
+    $("hGauge").style.width = Math.round((m.g || 0) * 100) + "%";
+    hoi(st.phase === "dua" ? m.q : null);
+    veTienDo();
+    if (st.first && !daBaoNhat) { daBaoNhat = true; const i = CG.BY[st.first.g] || CG.INFO[0];
+      bao(`🏆 ${esc(st.first.ten)} cùng ${i.ten} (${i.vat}) về nhất!<br><small>${i.chuc}</small>`, "#f9a825", 4500); FX.play("nhat"); confetti(st.first.id === me.id ? 220 : 90); }
+  }
+  if (st.phase === "xong" && phaseCu !== "xong") { phim.chay = phim.nitro = false; veKq(); $("hopKq").classList.remove("an"); }
+  if (st.phase === "sanh" && phaseCu && phaseCu !== "sanh") { man(sanSang ? "man-cho" : "man-chon"); $("hopKq").classList.add("an"); }
+  if (st.phase === "sanh" && !me.ok && sanSang) { sanSang = false; }
+  phaseCu = st.phase;
+}
+function noi(){
+  const es = new EventSource("/dua/tin?cid=" + encodeURIComponent(cid));
+  es.onmessage = e => { try { nhan(JSON.parse(e.data)); } catch(err) { console.error(err); } };
+}
+noi();
+if (ten) { $("oTen").value = ten; }
+</script>
+</body></html>

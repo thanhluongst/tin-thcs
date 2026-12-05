@@ -235,11 +235,16 @@ function body(req){ return new Promise((ok, no) => { let s = ""; req.on("data", 
 
 let LOPH = null;   /* lớp học kiểu giáo viên điều khiển (lop.js) */
 const lopH = () => LOPH || (LOPH = require("./lop.js")({ROOT, DATA, roster, hsId, pinOK, send, body, MIME, lanIps, CFG, dungVe}));
+let DUA = null;    /* trò chơi Đua 12 con giáp (dua-con-giap.js) */
+const duaH = () => DUA || (DUA = require("./dua-con-giap.js")({pinOK, send, body, lanIps, CFG}));
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x"), ip = (req.socket.remoteAddress || "").replace(/^::ffff:/, "");
   try {
     if (u.pathname.startsWith("/lop/")) {
       if (await lopH()(req, res, u)) return;
+    }
+    if (u.pathname === "/dua" || u.pathname.startsWith("/dua/")) {   /* trò chơi Đua 12 con giáp */
+      if (await duaH()(req, res, u)) return;
     }
     if (u.pathname === "/api") {
       const p = req.method === "POST" ? JSON.parse(await body(req) || "{}") : Object.fromEntries(u.searchParams);

@@ -11,7 +11,7 @@
 const cfg = window.APP_CONFIG || {};
 const RAW = String(cfg.FIREBASE_URL || "").trim().replace(/\/+$/, "");
 const DEMO = RAW === "demo:";
-const ON = DEMO || /^https:\/\/[^/]+$/.test(RAW);
+const ON = DEMO || (/^https:\/\/[^/]+$/.test(RAW) || cfg.LAN && /^http:\/\/[^/]+$/.test(RAW));
 const key = s => String(s).replace(/[.#$\[\]\/]/g, "_");
 const path = (bai, buoi, rest) => "tin/" + key(bai) + "/" + key(buoi) + (rest ? "/" + rest : "");
 /* Firebase cấm . $ # [ ] / trong tên khoá (vd "like.hd1a"): mã hoá kiểu %2E khi gửi, giải mã khi nhận */

@@ -1,0 +1,127 @@
+/* Đua 12 con giáp — giao diện chung (học sinh + giáo viên) */
+:root{--do:#c62828;--vang:#f4b400;--xanh:#1565c0;--la:#2e7d32;--nen:#fff8ec;--chu:#2b2118;--mo:#7a6a58;--the:#ffffff;--vien:#e8d9c2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--nen);color:var(--chu)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:.6em 1.1em;font-weight:700;background:var(--xanh);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button.phu{background:#efe3cf;color:var(--chu)}
+input,textarea,select{font:inherit;padding:.5em .7em;border:2px solid var(--vien);border-radius:10px;background:#fff;color:var(--chu)}
+h1,h2,h3{margin:.2em 0}
+.an{display:none!important}
+.dau{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(90deg,#b71c1c,#e65100);color:#fff}
+.dau h1{font-size:1.35rem;letter-spacing:.5px}
+.dau .phai{margin-left:auto;display:flex;gap:8px;align-items:center}
+.the{background:var(--the);border:2px solid var(--vien);border-radius:16px;padding:16px;box-shadow:0 3px 0 #eadcc6}
+.loi{color:var(--do);font-weight:600;min-height:1.3em}
+.giua{max-width:980px;margin:16px auto;padding:0 16px}
+
+/* ---------- con vật + kiểu chạy riêng ---------- */
+.cg{display:block;width:100%;height:100%;overflow:visible}
+.cg .c1,.cg .c2,.cg .canh{transform-box:fill-box;transform-origin:50% 0}
+.cg .canh{transform-origin:20% 30%}
+.chay .cg .c1{animation:chan var(--d,.3s) ease-in-out infinite alternate}
+.chay .cg .c2{animation:chan var(--d,.3s) ease-in-out infinite alternate-reverse}
+.chay .cg .than{animation:nhun var(--d,.3s) ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes chan{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes nhun{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.chay .kieu-ty{--d:.13s}
+.chay .kieu-suu{--d:.42s}.chay .kieu-suu .than{animation-name:dam}
+@keyframes dam{from{transform:translateY(0) rotate(1deg)}to{transform:translateY(-2px) rotate(-2deg)}}
+.chay .kieu-dan{--d:.36s}.chay .kieu-dan .than{animation-name:vo}
+@keyframes vo{0%{transform:translateY(0) rotate(4deg)}100%{transform:translateY(-10px) rotate(-6deg)}}
+.chay .kieu-mao{--d:.28s}.chay .kieu-mao .than{animation-name:nhay}
+.chay .kieu-thin .than{animation:bay .8s ease-in-out infinite alternate}
+@keyframes bay{from{transform:translateY(2px) rotate(2deg)}to{transform:translateY(-10px) rotate(-3deg)}}
+.chay .kieu-ti .than{animation:truon .45s ease-in-out infinite alternate;transform-origin:80% 80%}
+@keyframes truon{from{transform:skewX(-8deg) scaleY(1.04)}to{transform:skewX(8deg) scaleY(.96)}}
+.chay .kieu-ngo{--d:.22s}.chay .kieu-ngo .than{animation-name:phi}
+@keyframes phi{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-5px)}}
+.chay .kieu-mui{--d:.3s}.chay .kieu-mui .than{animation-name:tung}
+@keyframes tung{from{transform:translateY(0)}to{transform:translateY(-13px)}}
+.chay .kieu-than{--d:.2s}.chay .kieu-than .than{animation-name:lac}
+@keyframes lac{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-4px)}}
+.chay .kieu-dau{--d:.18s}.chay .kieu-dau .canh{animation:vo-canh .15s ease-in-out infinite alternate}
+@keyframes vo-canh{from{transform:rotate(0)}to{transform:rotate(-35deg)}}
+.chay .kieu-tuat{--d:.2s}
+.chay .kieu-hoi{--d:.24s}.chay .kieu-hoi .than{animation-name:lach}
+@keyframes lach{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes nhay{from{transform:translateY(0) scaleY(1)}to{transform:translateY(-8px) scaleY(1.04)}}
+/* tuyệt chiêu khi tăng tốc */
+.nitro .kieu-than .than{animation:lon .55s linear infinite!important;transform-origin:50% 55%}
+@keyframes lon{to{transform:rotate(360deg)}}
+.nitro .kieu-thin .than,.nitro .kieu-ngo .than{filter:drop-shadow(0 0 6px #ffeb3b)}
+.nitro .cg{filter:drop-shadow(0 0 5px rgba(255,235,59,.9))}
+
+.hat{position:absolute;pointer-events:none;width:10px;height:10px;border-radius:50%;animation:bay-hat .85s ease-out forwards;z-index:1}
+@keyframes bay-hat{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(-70px,var(--dy)) scale(.4)}}
+.hat-ty{background:#bdbdbd;width:6px;height:6px}
+.hat-suu{background:rgba(141,110,99,.55);width:22px;height:16px;filter:blur(2px)}
+.hat-dan{background:#ff9800;width:26px;height:4px;border-radius:2px}
+.hat-mao{background:#ff80ab;width:14px;height:14px;border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.hat-thin{background:radial-gradient(#fff59d,#ff7043 55%,#d32f2f);width:16px;height:16px;animation-name:lua}
+@keyframes lua{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(90px,var(--dy)) scale(1.8)}}
+.hat-ti{border:2px solid #9ccc65;background:none;width:14px;height:8px}
+.hat-ngo{background:rgba(255,255,255,.9);width:30px;height:3px;border-radius:2px;box-shadow:0 0 2px #90a4ae}
+.hat-mui{background:#fff;width:14px;height:14px;box-shadow:0 0 0 2px #e0e0e0}
+.hat-than{background:#ffeb3b;width:16px;height:7px;border-radius:0 0 16px 16px;border:1px solid #c9a400}
+.hat-dau{background:#ffca28;width:14px;height:6px;border-radius:50% 0;transform:rotate(30deg)}
+.hat-tuat{background:#6d4c41;width:9px;height:9px;box-shadow:-4px -6px 0 -2px #6d4c41,4px -6px 0 -2px #6d4c41}
+.hat-hoi{background:#ffd54f;border:2px solid #f9a825;width:12px;height:12px}
+
+/* ---------- chọn con giáp ---------- */
+.luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.o-giap{background:#fff;border:3px solid var(--vien);border-radius:14px;padding:6px 4px 4px;text-align:center;color:var(--chu);font-weight:600}
+.o-giap .hinh{height:70px}
+.o-giap.chon{border-color:var(--do);box-shadow:0 0 0 3px #ffcdd2}
+.o-giap .nam{font-size:.72rem;color:var(--do)}
+.o-giap small{display:block;color:var(--mo);font-weight:500}
+.mau{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mau button{width:30px;height:30px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--vien)}
+.mau button.chon{box-shadow:0 0 0 3px var(--chu)}
+.mau input[type=color]{width:38px;height:32px;padding:0 2px}
+.xem{height:200px;background:radial-gradient(circle at 50% 80%,#fff3d6,#fff 70%);border-radius:14px}
+.pk{display:flex;flex-wrap:wrap;gap:6px}
+.pk button{background:#efe3cf;color:var(--chu);padding:.4em .8em}
+.pk button.chon{background:var(--do);color:#fff}
+
+/* ---------- đường đua ---------- */
+.san{position:relative;overflow:hidden;background:linear-gradient(#8fd3ff,#d6f1ff 55%,#9ccc65 55%,#7cb342);user-select:none}
+.doi{position:absolute;left:0;right:0;bottom:45%;height:22%;background-repeat:repeat-x;background-size:400px 100%}
+.duong{position:absolute;left:0;right:0;bottom:8%;height:30%;background:repeating-linear-gradient(90deg,#c8a165 0 60px,#bf965a 60px 120px);border-top:4px solid #8d6e63;border-bottom:4px solid #6d4c41}
+.rao{position:absolute;bottom:8%;width:46px;height:38%;margin-left:-23px;z-index:2}
+.rao .tru{position:absolute;bottom:0;width:8px;height:100%;background:#d32f2f;border:2px solid #2b2b2b;border-radius:3px}
+.rao .tru.p{right:0}
+.rao .bien{position:absolute;top:0;left:-4px;right:-4px;height:34px;background:var(--vang);border:2px solid #2b2b2b;border-radius:8px;font:900 24px/30px "Segoe UI";text-align:center;color:#b71c1c}
+.rao.qua .bien{background:#a5d6a7;color:#1b5e20}
+.dich{position:absolute;bottom:8%;width:26px;height:46%;margin-left:-13px;z-index:2;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/13px 13px;border:2px solid #2b2b2b}
+.vat{position:absolute;z-index:3;width:120px;height:90px;margin-left:-60px}
+.vat .nhan{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:1px 7px;border-radius:8px}
+.vat.toi .nhan{background:var(--do);font-weight:700}
+.vat.mo{opacity:.55}
+.fxcanvas{position:fixed;inset:0;pointer-events:none;z-index:99}
+
+/* bảng lớn của giáo viên: mỗi con một làn */
+.lan{position:relative;border-bottom:2px dashed rgba(255,255,255,.6)}
+.lan .ten{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:4;background:rgba(255,255,255,.85);border-radius:8px;padding:0 8px;font-weight:700;font-size:13px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lan .vat{bottom:2px;margin-left:0}
+.lan .vat .nhan{font-size:11px}
+.lan .moc{position:absolute;top:0;bottom:0;width:4px;background:repeating-linear-gradient(#d32f2f 0 6px,#fff 6px 12px);opacity:.8}
+.lan .moc.dich{width:8px;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/8px 8px;border:0;height:auto;bottom:0}
+.huy{display:inline-block;background:var(--do);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:12px;font-weight:800}
+
+.phu-kin{position:fixed;inset:0;background:rgba(30,15,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.hop{background:#fff;border-radius:20px;padding:22px;max-width:640px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center}
+.dem{font:900 min(40vw,220px)/1 "Segoe UI";color:#fff;text-shadow:0 6px 0 #b71c1c,0 0 30px #000}
+.btl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btl button{background:#fff;color:var(--chu);border:3px solid var(--vien);font-size:1.05rem;text-align:left;padding:.8em 1em;min-height:58px}
+.btl button:hover{border-color:var(--xanh)}
+.btl button b{display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--xanh);color:#fff;margin-right:8px}
+.bang{width:100%;border-collapse:collapse}
+.bang td,.bang th{padding:6px 8px;border-bottom:1px solid var(--vien);text-align:left}
+.bang .hinh{width:56px;height:42px}
+.buc{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:10px 0}
+.buc .cot{text-align:center;width:150px}
+.buc .cot .hinh{height:100px}
+.buc .be{background:linear-gradient(#ffd54f,#f9a825);border:2px solid #2b2b2b;border-radius:8px 8px 0 0;font:900 28px/1 "Segoe UI";padding-top:8px;color:#5d4037}
+@media (max-width:600px){.btl{grid-template-columns:1fr}.dau h1{font-size:1.05rem}}
