@@ -45,7 +45,7 @@ body{background:#eef1f8}
 body.big .wrap{max-width:1400px}body.big{font-size:20px}
 </style><link rel="stylesheet" href="../chung/vui.css?v=1"></head><body>
 <div class="top"><a href="./" id="back">← AI 12 tiết</a><h1 id="ti">Đang tải…</h1><button onclick="FX&&(this.textContent=FX.toggle()?'🔊':'🔇')" id="snd">🔊</button><button onclick="document.body.classList.toggle('big');document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">⛶ Trình chiếu</button></div>
-<div class="wrap" id="app"></div>
+<div id="vid"></div><div class="wrap" id="app"></div>
 <div class="nav" id="nav" style="display:none"><button id="pv">◀ Lùi</button><span id="pos"></span><button class="nx" id="nx">Tiếp ▶</button></div>
 <script>
 const Q=new URLSearchParams(location.search),LOP=+Q.get('l')||0,SO=+Q.get('b')||0,DIR=`ai${LOP}-bai${SO}`;
@@ -69,7 +69,9 @@ function pick(){ti.textContent='🧪 Học AI theo bước – chọn bài';
  const ds=[...Array(31)];let h='';[6,7,8,9].forEach(l=>{h+=`<h2 style="margin:14px 0 8px">Lớp ${l}</h2><div class="grid">`+AI_LOP[l].map(a=>`<a href="?l=${l}&b=${a[0]}"><b>Bài ${a[0]}.</b> ${a[1]}<br><small>Tiết AI ${a[2]} · Tuần ${a[3]}</small></a>`).join('')+'</div>'});
  app.innerHTML=`<div class="pick">${h}</div>`}
 let A=[],ai=0,st=0;const PH=[['📖','Đọc & suy nghĩ'],['🔬','Thí nghiệm'],['✍️','Trả lời – nhận định'],['📌','Chốt kiến thức']];
-function start(){document.title=`AI ${BAI.lop} · Bài ${BAI.so}`;ti.textContent=`Lớp ${BAI.lop} · Bài ${BAI.so}. ${BAI.ten}`;back.href='./?lop='+BAI.lop;
+function vid(){const id=typeof VIDEO_AI!=='undefined'&&VIDEO_AI[LOP+'-'+SO];if(!id)return;
+ document.getElementById('vid').innerHTML=`<details class="box" style="max-width:1100px;margin:14px auto 0;width:calc(100% - 32px);box-sizing:border-box" ${sessionStorage.getItem('vd'+DIR)?'':'open'} ontoggle="try{sessionStorage.setItem('vd${DIR}',this.open?'':'1')}catch(e){}"><summary style="cursor:pointer;font-weight:800;font-size:18px">🎬 Video tổng quan bài học (3–4 phút) – xem trước rồi học 4 bước</summary><div style="position:relative;padding-top:56.25%;margin-top:12px;border-radius:14px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="Video bài học" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><p style="margin:10px 0 0"><a href="https://youtu.be/${id}" target="_blank" rel="noopener">▶ Mở trên YouTube</a></p></details>`}
+function start(){vid();document.title=`AI ${BAI.lop} · Bài ${BAI.so}`;ti.textContent=`Lớp ${BAI.lop} · Bài ${BAI.so}. ${BAI.ten}`;back.href='./?lop='+BAI.lop;
  A=STEPS.filter(x=>x.k!=='wel'&&(x.story||x.qs||x.key));nav.style.display='';
  pv.onclick=()=>go(-1);nx.onclick=()=>go(1);
  document.addEventListener('keydown',e=>{if(e.target.closest('textarea,select'))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1)});
@@ -111,4 +113,4 @@ function wireQ(x){const Qs=asks(x);app.querySelectorAll('.qq').forEach(el=>{cons
   if(ok===null){fb.className='fb show hint';fb.innerHTML='💡 '+(q.ans||'Trao đổi với bạn và thầy cô.');return}
   fb.className='fb show '+(ok?'ok':'no');fb.innerHTML=ok?'✅ Chính xác!'+(q.ans?' '+q.ans:''):'❌ Chưa đúng – xem lại thí nghiệm ở Bước 2 rồi thử lại.';
   if(window.FX)FX.play(ok?'win':'drum')}})}
-</script><script src="assets/data.js"></script><script src="assets/ai-lop.js"></script></body></html>
+</script><script src="assets/video.js?v=1"></script><script src="assets/data.js"></script><script src="assets/ai-lop.js"></script></body></html>
