@@ -467,7 +467,7 @@ async function pushRev(){
   saving = false; if (again) { again = false; pushRev(); }
 }
 function toggleRev(id){ REV = Object.assign({}, REV, {[id]: !REV[id]}); TASK_IDS.forEach(renderPanel); renderConcepts(); if (outline) outline.update(); pushRev(); }
-function setAll(v){ const n = {}; Object.keys(REV).forEach(k => { if (k.indexOf("ban.") === 0) n[k] = REV[k]; }); ALL_REV.forEach(k => n[k] = v); REV = n; TASK_IDS.forEach(renderPanel); renderConcepts(); if (outline) outline.update(); pushRev(); }
+function setAll(v){ const n = {}; Object.keys(REV).forEach(k => { if (k.indexOf("ban.") === 0 || k.indexOf("mo.") === 0) n[k] = REV[k]; }); ALL_REV.forEach(k => n[k] = v); REV = n; TASK_IDS.forEach(renderPanel); renderConcepts(); if (outline) outline.update(); pushRev(); }
 $("rev-all").addEventListener("click", () => setAll(true));
 /* Chiếu ghi bài: phần nào được chiếu thì chốt luôn cho cả lớp */
 function chotGhi(k){ if (!REV[k]) toggleRev(k); }
@@ -514,7 +514,11 @@ window.GV = {
   getComment: (id, d) => (d.nx && d.nx[id]) || "",
   comment: gvComment, like: gvLike,
   mau: id => (NX_MAU || {})[id] || {ok: [], fix: []},
-  refresh: () => poll()
+  refresh: () => poll(),
+  /* chung/dan-dat.js: đọc / đặt khoá "mo.<n>" (thầy cô mở đến hoạt động thứ n) */
+  keys: () => Object.assign({}, REV),
+  setKeys: o => { REV = Object.assign({}, REV, o); Object.keys(REV).forEach(k => { if (REV[k] === null) delete REV[k]; }); pushRev(); gvChanged(); },
+  ctx: () => ({bai: BAI, buoi: BUOI})
 };
 if ($("chieu-all") && window.TrungBay) {
   const b = el("button", {class:"btn tb-btn", type:"button", id:"tb-all"}, TB_ICON + "Trưng bày bài nhóm");

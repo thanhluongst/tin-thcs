@@ -44,6 +44,9 @@ const HEART = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="
 let myWriter = null;
 const classDocs = [];
 if (!S.clientId) S.clientId = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+/* Chế độ LAN (may-chu-lan/): học sinh đã đăng nhập bằng số căn cước → mã máy = mã học sinh; máy dùng chung thì bạn khác đăng nhập là xoá bài của bạn trước khỏi máy */
+const LAN = window.LAN_HS || null;
+if (LAN) { if (S.lanId !== LAN.id) { S = fresh(); S.lanId = LAN.id; } S.clientId = LAN.id; S.name = LAN.ten + " – " + LAN.lop; }
 
 function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}  saveHoSo(); }
 /* Hồ sơ của em (../ho-so/): tóm tắt tiến độ bài này vào khoá chung "hoso-v1" */
@@ -433,6 +436,7 @@ function renderAll(){ renders.forEach(r => r()); updateProgress(); updateModeUI(
 /* tên */
 const nm = $("hs-name");
 nm.value = S.name || "";
+if (LAN) nm.readOnly = true;
 nm.addEventListener("input", () => { S.name = nm.value; changed(); });
 
 /* PIN giáo viên (chế độ một máy) */
@@ -583,9 +587,12 @@ function applyStatus(rev, nx, ban){
   const newLike = changedKeys.some(k => k.indexOf("like.") === 0), newNx = changedKeys.some(k => k.indexOf("like.") !== 0);
   const banMore = Object.keys(ban || {}).some(k => { const a = ban[k], b = BAN[k] || {n: 0, cm: []}; return a.n > b.n || (a.cm || []).length > (b.cm || []).length; });
   REV = rev; NX = nx; BAN = ban || {}; renderAll(); celebrateNew();
+  revEvt();
   if (banMore && !(newNx || newLike)) setSync("Các bạn vừa bình chọn bài của em lúc " + stamp() + ".");
   if (newNx || newLike) setSync("Thầy cô vừa " + (newNx && newLike ? "gửi nhận xét và khen" : newLike ? "khen câu trả lời của em" : "gửi nhận xét mới") + " lúc " + stamp() + ".");
 }
+/* Báo cho chung/dan-dat.js biết phần chốt (gồm khoá "mo.<n>": thầy cô mở đến hoạt động thứ n) */
+function revEvt(){ try { document.dispatchEvent(new CustomEvent("hs-rev", {detail: {rev: REV, online: mode === "online"}})); } catch(e) {} }
 /* Kênh tức thì (chung/tuc-thi.js): thầy cô khen / nhận xét / chốt là máy này nhận ngay, không đợi lượt hỏi */
 const FAST = {nx: null, nxT: 0, rev: null, revT: 0, subs: [], key: ""};
 function fastOn(){
@@ -624,6 +631,16 @@ function goOnline(){
   mode = "online"; S.teacher = false;
   myWriter = makeWriter();
   saveLocal(); renderAll();
+  if (LAN) {   /* đăng nhập lại / đổi máy: lấy bài đã lưu trên máy thầy cô trước, rồi mới gửi (để không ghi đè bằng bài trống) */
+    setSync("Đang lấy lại bài em đã làm…");
+    const ses = S.session;
+    API.load(window.LESSON.id, ses, S.clientId).then(j => {
+      if (mode !== "online" || S.session !== ses) return;
+      if (j && j.found && j.data) ["ans","sub","mcq","sort","match","order"].forEach(f => { S[f] = Object.assign({}, j.data[f] || {}, S[f] || {}); });
+      saveLocal(); renderAll(); myWriter.now(); pollReveal(); fastOn();
+    }).catch(e => { setSync("Chưa lấy lại được bài (" + e.message + "). Em tải lại trang thử nhé."); pollReveal(); fastOn(); });
+    return;
+  }
   myWriter.now(); pollReveal(); fastOn();
 }
 function joinSession(){
@@ -642,13 +659,13 @@ function joinSession(){
   S.active = k;
   GF.forEach(f => S[f] = clone(g[f]));
   S.name = name; nm.value = name;
-  REV = {}; NX = {}; BAN = {};
+  REV = {}; NX = {}; BAN = {}; revEvt();
   goOnline();
 }
 function leaveSession(){
   stash();
   clearTimeout(pollTimer);
-  myWriter = null; mode = "local"; REV = {}; NX = {}; BAN = {}; fastOff();
+  myWriter = null; mode = "local"; REV = {}; NX = {}; BAN = {}; revEvt(); fastOff();
   const k = S.localActive && S.localActive[0] === "g" ? S.localActive : "g1";
   const g = groupData(k);
   S.active = k; S.session = "";
@@ -680,7 +697,11 @@ outline = window.Outline.mount({
 });
 renderAll(); saveHoSo();
 /* Có cả tên và mã buổi trên link: tự vào buổi học (đổi sang buổi mới nếu máy đang ở buổi khác) */
-if (qTen && qBuoi && !API.demo && !(S.session === qBuoi && String(S.active).indexOf("on:") === 0)) {
+if (LAN && LAN.buoi) {
+  if (S.session === LAN.buoi && String(S.active).indexOf("on:") === 0) { $("buoi").value = S.session; goOnline(); }
+  else { if (S.session && String(S.active).indexOf("on:") === 0) leaveSession(); S.name = LAN.ten + " – " + LAN.lop; nm.value = S.name; $("buoi").value = LAN.buoi; joinSession(); }
+}
+else if (qTen && qBuoi && !API.demo && !(S.session === qBuoi && String(S.active).indexOf("on:") === 0)) {
   if (S.session && String(S.active).indexOf("on:") === 0) leaveSession();
   S.name = qTen; nm.value = qTen;
   $("buoi").value = qBuoi;
