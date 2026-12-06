@@ -1,0 +1,34 @@
+TIÊU ĐỀ: AI7 Bai1 Khoi dong - De AI tu xet hoc bong
+HOOK: MÁY TỰ CHỌN 10 BẠN NHẬN HỌC BỔNG... | AI SAI THÌ AI CHỊU?
+KHUNG: ngang
+GIỌNG: nu
+HÌNH: slide
+NHẠC: nen-nhe
+ÂM THANH: có
+KẾT: Dừng video. Em chọn A, B, C hay D trên trang học tập nhé!
+
+CẢNH: Trường X (giả định) dùng phần mềm AI tự chọn 10 bạn nhận học bổng
+LỜI: Trường X định dùng phần mềm AI để tự chọn mười bạn nhận học bổng.
+NHÃN: TÌNH HUỐNG GIẢ ĐỊNH
+ICON: robot
+
+CẢNH: AI chỉ nhìn: điểm số và số buổi đi học
+ẢNH: F:\NghienCuuBaiHoc\tin-thcs\ai-12-tiet\ai7-bai1\khbd\h3.jpg
+LỜI: AI chỉ nhìn điểm số và số buổi đi học, xếp hạng trong một giây.
+NHÃN: AI XẾP HẠNG
+NHẤN: điểm số, số buổi
+
+CẢNH: Bạn Hà nghỉ học vài buổi vì phải chăm mẹ ốm
+LỜI: Nhưng bạn Hà nghỉ học mấy buổi vì phải chăm mẹ ốm. AI không hề biết điều đó.
+NHÃN: AI KHÔNG BIẾT
+CHẬM: có
+
+CẢNH: Hà bị loại – không ai xem lại vì "máy đã quyết định"
+LỜI: Hà bị loại. Và không ai xem lại, vì máy đã quyết định.
+NHÃN: KẾT QUẢ
+NHẤN: không ai xem lại
+
+CẢNH: Có nên để AI tự quyết định? ; A. Có – máy công bằng hơn người ; B. Không – con người cần xem lại hoàn cảnh ; C. Có – vì AI nhanh hơn ; D. Chưa chắc
+LỜI: Câu hỏi: Có nên để AI tự quyết định không? A: Có, máy công bằng hơn người. B: Không, con người cần xem lại hoàn cảnh. C: Có, vì AI nhanh hơn. D: Chưa chắc.
+NHÃN: CÂU HỎI
+ICON: không

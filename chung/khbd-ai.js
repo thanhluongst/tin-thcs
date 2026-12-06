@@ -22,7 +22,7 @@
     }).catch(function () {});
     var b = fetch(goc + "../assets/" + (lop === 6 ? "data.js" : "ai-lop.js")).then(function (r) { return r.text(); }).then(function (t) {
       var r = lop === 6 ? new RegExp("so:" + so + ",[\\s\\S]*?tiet:'([^']*)',tuan:'([^']*)'") : new RegExp(lop + ":\\[[\\s\\S]*?\\[" + so + ",'[^']*','([^']*)','([^']*)'\\]");
-      var x = r.exec(t); if (x) { INFO.tietAI = x[1]; INFO.tuan = x[2]; CFG.tietMacDinh = x[1]; CFG.tuan = x[2]; }
+      var x = r.exec(t); if (x) { INFO.tietAI = x[1]; var bd = +localStorage.getItem('ai12-tuan-bd-' + lop), dl = bd ? bd - 12 : 0; INFO.tuan = x[2].replace(/\d+/g, function (n) { return +n + dl; }); CFG.tietMacDinh = x[1]; CFG.tuan = INFO.tuan; }
     }).catch(function () {});
     /* Ảnh "sản phẩm hoàn chỉnh dự kiến" chụp sẵn bằng ai-12-tiet/chup-sanpham.py: khbd/h<chỉ số hoạt động>.jpg */
     var c = Promise.all(L.STAGES.flatMap(function (st) { return st.acts; }).map(function (a, i) {
