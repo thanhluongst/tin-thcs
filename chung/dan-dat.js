@@ -115,7 +115,7 @@ function report(){
   const avgS = perG.length ? perG.reduce((s, g) => s + g.pS, 0) / perG.length : 0;
   const hard = perQ.filter(x => x.gr >= 2).sort((a, b) => a.ok / a.gr - b.ok / b.gr).slice(0, 3);
   box.innerHTML = `<div class="pg">
-   <div class="tools"><button class="btn" data-p type="button">🖨 In / Lưu PDF</button><button class="btn" data-x type="button">⬇ Tải Excel (CSV)</button><button class="btn" data-c type="button">✕ Đóng</button></div>
+   <div class="tools"><button class="btn" data-p type="button">🖨 In / Lưu PDF</button><button class="btn" data-w type="button">📄 Tải báo cáo Word</button><button class="btn" data-x type="button">⬇ Tải Excel (CSV)</button><button class="btn" data-c type="button">✕ Đóng</button></div>
    <h2>Báo cáo kết quả: ${esc(LES.title)}</h2>
    <div>Buổi học: <b>${esc(c.buoi)}</b> · Lúc: ${new Date().toLocaleString("vi-VN")} · Đánh giá theo mức hoàn thành (CV 5588), không phải điểm số.</div>
    <div class="kpi"><div><b>${docs.length}</b>nhóm / học sinh</div><div><b>${pc(avgS)}</b>câu đã nộp (trung bình)</div><div><b>${lvN[1]}</b>Hoàn thành tốt</div><div><b>${lvN[2]}</b>Hoàn thành</div><div><b>${lvN[3]}</b>Chưa hoàn thành</div></div>
@@ -140,5 +140,52 @@ function report(){
     const csv = "﻿" + rows.map(r => r.map(Q).join(",")).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"})); a.download = "bao-cao-" + LES.id + "-" + c.buoi + ".csv"; a.click();
   };
+  box.querySelector("[data-w]").onclick = e => word(e.currentTarget, {docs, perQ, perG, c, lvN, hard});
+}
+/* Báo cáo Word gửi Ban giám hiệu – thể thức NĐ 30/2020/NĐ-CP (dùng KhbdLoi đã nạp trên trang giáo viên) */
+function word(nut, R){
+  const K = window.KhbdLoi; if (!K) { alert("Chưa nạp được bộ tạo Word, hãy tải lại trang."); return; }
+  const {P, T} = K, e = K.esc, d = new Date(), TT = K.TT || {}, dd = TT.diaDanh || "Nhơn Mỹ";
+  const lop = (/^ai(\d)/.exec(LES.id) || [])[1] || "";
+  const dung = () => {
+    const N = [];
+    N.push(T([42, 58], [[[P("TRƯỜNG THCS NHƠN MỸ", {giua: 1}), P("<b>TỔ TIN HỌC</b>", {giua: 1}), P("―――――", {giua: 1})],
+      [P("<b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b>", {giua: 1}), P("<b>Độc lập – Tự do – Hạnh phúc</b>", {giua: 1}), P("――――――――――――", {giua: 1})]]], {khung: 0}));
+    N.push(P("<i>" + e(dd) + ", ngày " + d.getDate() + " tháng " + (d.getMonth() + 1) + " năm " + d.getFullYear() + "</i>", {phai: 1, truoc: 4}));
+    N.push(P("<b>BÁO CÁO</b>", {giua: 1, co: 14, truoc: 10}));
+    N.push(P("<b>Kết quả học tập chuyên đề Giáo dục trí tuệ nhân tạo</b>", {giua: 1}));
+    N.push(P("<b>" + e(LES.title) + (lop ? " – Lớp " + lop : "") + "</b>", {giua: 1, sau: 8}));
+    N.push(P("Kính gửi: Ban Giám hiệu Trường THCS Nhơn Mỹ.", {giua: 1, sau: 8}));
+    N.push(P("<b>1. Thông tin chung</b>"));
+    N.push(P("- Mã buổi học: " + e(R.c.buoi || "") + "; thời điểm lập báo cáo: " + d.toLocaleString("vi-VN") + "."));
+    N.push(P("- Số nhóm / học sinh tham gia: " + R.docs.length + "; số câu hỏi của bài: " + LES.TASK_IDS.length + "."));
+    N.push(P("- Hình thức: học trên trang web lớp học, giáo viên dẫn dắt; đánh giá theo mức hoàn thành (Công văn 5588/BGDĐT-GDPT), không cho điểm số."));
+    N.push(P("- Minh chứng lưu kèm: tệp Excel (CSV) bài làm của buổi học và tệp báo cáo này."));
+    N.push(P("<b>2. Tổng hợp mức hoàn thành</b>", {truoc: 6}));
+    const n = R.perG.length || 1, tl = k => Math.round(100 * R.lvN[k] / n) + "%";
+    N.push(T([40, 30, 30], [["<b>Mức</b>", "<b>Số nhóm / HS</b>", "<b>Tỉ lệ</b>"],
+      ["Hoàn thành tốt", String(R.lvN[1]), tl(1)], ["Hoàn thành", String(R.lvN[2]), tl(2)], ["Chưa hoàn thành", String(R.lvN[3]), tl(3)],
+      ["<b>Tổng</b>", "<b>" + R.perG.length + "</b>", "<b>" + (R.perG.length ? "100%" : "0%") + "</b>"]], {dau: 1}));
+    N.push(P("<b>3. Kết quả theo nhóm / học sinh</b>", {truoc: 6}));
+    N.push(T([7, 37, 14, 16, 12, 14], [["<b>TT</b>", "<b>Nhóm / Học sinh</b>", "<b>Đã nộp</b>", "<b>Đúng / chấm được</b>", "<b>Tự luận</b>", "<b>Mức</b>"]]
+      .concat(R.perG.map((g, i) => [String(i + 1), e(g.name || ""), g.sub + "/" + LES.TASK_IDS.length, g.gr ? g.ok + "/" + g.gr : "–", String(g.open), LV[g.lv]]))
+      .concat(R.perG.length ? [] : [["", "Chưa có bài nộp", "", "", "", ""]]), {dau: 1, nho: 1}));
+    N.push(P("<b>4. Kết quả theo câu hỏi</b>", {truoc: 6}));
+    N.push(T([9, 59, 14, 18], [["<b>Câu</b>", "<b>Nội dung</b>", "<b>Số nhóm nộp</b>", "<b>Tỉ lệ đúng</b>"]]
+      .concat(R.perQ.map(x => [e(x.label || ""), e(x.q.slice(0, 160)), x.sub + "/" + R.docs.length, x.gr ? Math.round(100 * x.ok / x.gr) + "% (" + x.ok + "/" + x.gr + ")" : x.type === "open" ? "Tự luận" : "–"])), {dau: 1, nho: 1}));
+    N.push(P("<b>5. Nhận xét và đề xuất</b>", {truoc: 6}));
+    N.push(P("- " + (R.hard.length ? "Nội dung học sinh còn khó khăn: " + R.hard.map(x => e(x.label) + " (" + x.ok + "/" + x.gr + " đúng)").join("; ") + "; tổ sẽ giảng lại, bổ sung ví dụ ở tiết sau." : "Đa số học sinh nắm được nội dung trọng tâm của bài.")));
+    N.push(P("- ……………………………………………………………………………………………"));
+    N.push(P("- ……………………………………………………………………………………………"));
+    N.push(P("", {}));
+    N.push(T([50, 50], [[[P("<b><i>Nơi nhận:</i></b>"), P("- Ban Giám hiệu (để báo cáo);", {co: 11}), P("- Tổ Tin học;", {co: 11}), P("- Lưu: hồ sơ chuyên môn.", {co: 11})],
+      [P("<b>NGƯỜI BÁO CÁO</b>", {giua: 1}), P("", {}), P("", {}), P("", {}), P(TT.gv ? "<b>" + e(TT.gv) + "</b>" : "", {giua: 1})]]], {khung: 0}));
+    return N;
+  };
+  const cu = nut.textContent; nut.disabled = true; nut.textContent = "Đang tạo…";
+  K.taoBlob({id: LES.id + "-bc", lop, tieuDe: "Báo cáo kết quả – " + LES.title, dung}).then(b => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "BaoCao-" + LES.id + "-" + (R.c.buoi || "buoi") + ".docx"; a.click();
+    nut.textContent = "✓ Đã tải";
+  }).catch(x => alert(x.message || x)).then(() => setTimeout(() => { nut.disabled = false; nut.textContent = cu; }, 2000));
 }
 })();
