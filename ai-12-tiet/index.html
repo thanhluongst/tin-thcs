@@ -1,7 +1,7 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 12 tiết THCS</title><link rel="stylesheet" href="assets/style.css">
 <style>.wk td:first-child{width:52px;text-align:center}.ai{background:var(--pri2)}.kt{background:var(--warnb)}.stem{background:var(--okb)}.hk td{background:var(--line);font-weight:600}
-.lsw{padding:6px 14px}.ls{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ls:last-child{border-bottom:0}
+.lsw{padding:6px 14px}.ls{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ls:last-child{border-bottom:0}
 .ls .n{width:30px;height:30px;border-radius:8px;background:var(--pri2,#e0e7ff);display:grid;place-items:center;font-weight:700}.ls .t a{font-weight:600;text-decoration:none;color:inherit}.ls .t a:hover{text-decoration:underline}.ls small{display:block;opacity:.65;font-size:.8rem}
 .lk{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.lk a{font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--line);padding:2px 9px;border-radius:6px;white-space:nowrap}.lk a:hover{border-color:currentColor}
 @media(max-width:560px){.ls{grid-template-columns:34px minmax(0,1fr)}.lk{grid-column:2;justify-content:flex-start}}
@@ -29,7 +29,7 @@ function show(L){[...tabs.children].forEach(t=>t.classList.toggle('on',t.dataset
  const ai=AI_LOP[L],aiW={};ai.forEach(a=>wkOf(a[3]).forEach((w,i)=>aiW[w]=[a,wkOf(a[2])[i]||a[2]]));
  const cards=ai.map(a=>{const id=`ai${L}-bai${a[0]}`,lk=LAB_BAI[id],X=LABS[lk]||{},v=typeof VIDEO_AI!=="undefined"&&VIDEO_AI[L+"-"+a[0]],ok=MOI.includes(id);
   return `<div class="ls"><span class="n">${a[0]}</span><span class="t">${ok?`<a href="${id}/" target="_blank" rel="noopener">${a[1]}</a>`:a[1]}<small>Tiết AI ${a[2]} · Tuần ${a[3]}</small></span>
-  <span class="lk">${ok?`<a href="${id}/" target="_blank" rel="noopener">Học sinh</a><a href="${id}/giaovien.html" target="_blank" rel="noopener">Giáo viên</a>`:''}${v?`<a href="https://youtu.be/${v}" target="_blank" rel="noopener">🎬 Video</a>`:''}${X.u?`<a href="${X.u}" target="_blank" rel="noopener" title="${X.t}">${X.ic} Trải nghiệm</a>`:''}</span></div>`}).join('');
+  </div>`}).join('');
  let rows='';for(let w=1;w<=35;w++){if(w==1)rows+='<tr class="hk"><td colspan="3">Học kì I</td></tr>';if(w==19)rows+='<tr class="hk"><td colspan="3">Học kì II</td></tr>';
   const p=PPCT[L][w],k=KT[L][w],a=aiW[w],st=STEM[L].includes(w);
   const tin=k?`📝 ${k}`:p?`<a href="../${p[2]}/" target="_blank">Bài ${p[0]}. ${p[1]}</a>${st?' <span class="tag">STEM</span>':''}`:'—';
