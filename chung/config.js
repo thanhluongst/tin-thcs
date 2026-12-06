@@ -26,7 +26,7 @@ window.APP_CONFIG = {
     var d = document.createElement("details");
     d.style.cssText = "max-width:900px;margin:10px auto;padding:8px 14px;border:1px dashed #94a3b8;border-radius:10px;font:14px system-ui,sans-serif;background:#fff;color:#0f172a";
     d.innerHTML = '<summary style="cursor:pointer;font-weight:600">⚙ Máy chủ riêng của trường (Google Sheet riêng) – ' + (o ? '<span style="color:#15803d">đang dùng</span>' : 'đang dùng máy chủ chung') + '</summary>' +
-      '<p style="margin:8px 0">Dán link <b>Web app</b> Apps Script của trường (tạo từ tệp <code>apps-script/Code.gs</code>, đặt mã giáo viên riêng). Bài học sinh sẽ về Google Sheet của thầy cô; link và mã QR gửi lớp tự mang theo máy chủ này.</p>' +
+      '<p style="margin:8px 0">Dán link <b>Web app</b> Apps Script của trường (tạo từ tệp <code>apps-script/Code.gs</code>, đặt mã giáo viên riêng). Bài học sinh sẽ về Google Sheet của thầy cô; link và mã QR gửi lớp tự mang theo máy chủ này. <a href="' + new URL('/'+(location.pathname.match(/^\/tin-thcs\//)?'tin-thcs/':'')+'huong-dan-truong-khac.html', location.origin).href + '" target="_blank">📘 Hướng dẫn từng bước</a></p>' +
       '<input id="mcr-url" style="width:100%;padding:6px 8px;font:inherit" placeholder="https://script.google.com/macros/s/AKfycb…/exec" value="' + (o ? C.API_URL : "") + '">' +
       '<input id="mcr-fb" style="width:100%;padding:6px 8px;font:inherit;margin-top:6px" placeholder="(tuỳ chọn) Firebase riêng: https://…firebasedatabase.app" value="' + (o && o.fb || "") + '">' +
       '<p style="margin:8px 0 0;display:flex;gap:8px"><button type="button" id="mcr-luu">Lưu và tải lại</button><button type="button" id="mcr-bo">Dùng lại máy chủ chung</button></p>';
