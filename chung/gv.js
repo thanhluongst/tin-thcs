@@ -62,7 +62,7 @@ $("login").addEventListener("click", login);
 $("pin").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 $("buoi").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 
-function studentLink(){ const u = new URL("index.html", location.href); u.search = ""; u.hash = ""; u.searchParams.set("buoi", BUOI); return u.toString(); }
+function studentLink(){ const u = new URL("index.html", location.href); u.search = ""; u.hash = ""; u.searchParams.set("buoi", BUOI); const R = (window.APP_CONFIG || {}).RIENG; if (R) { u.searchParams.set("sv", R.sv); if (R.fb) u.searchParams.set("fb", R.fb); } return u.toString(); }
 
 async function start(){
   $("dang-nhap").hidden = true; $("app").hidden = false; $("gv-nav").hidden = false;
