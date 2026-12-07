@@ -16,7 +16,7 @@ css.textContent = `
 .dd-wait span{display:inline-block;animation:ddp 1.4s infinite}@keyframes ddp{50%{transform:scale(1.25)}}
 .dd-new{animation:ddn 2.4s ease}@keyframes ddn{0%{box-shadow:0 0 0 6px #fbbf24}100%{box-shadow:0 0 0 0 transparent}}
 .toc a.dd-off{opacity:.35;pointer-events:none}
-.dd-pan{position:sticky;top:0;margin:10px auto;max-width:900px;z-index:320;background:#fff;border:2px solid var(--accent,#0c665e);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;width:calc(100% - 24px);font-size:14px}
+.dd-pan{position:relative;margin:10px auto;max-width:900px;z-index:320;background:#fff;border:2px solid var(--accent,#0c665e);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;width:calc(100% - 24px);font-size:14px}
 .dd-pan h4{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
 .dd-pan .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .dd-pan select{max-width:100%;font:inherit;padding:4px}
@@ -72,7 +72,7 @@ const GV = window.GV;
   h.innerHTML = "🔑 Nhập <b>mã giáo viên</b> và <b>mã buổi học</b> rồi nhấn <b>Enter</b> (hoặc <b>Mở buổi học</b>) để hiện: <b>mã QR + link gửi nhóm lớp</b>, <b>tiến trình dạy học</b>, <b>trình chiếu</b>, <b>🧭 Dẫn dắt lớp</b> (học sinh thấy đến đâu do thầy cô mở), <b>📊 báo cáo</b>. Máy sẽ nhớ cho lần sau.";
   const t = dn.querySelector("h2,h3"); if (t) t.after(h); else dn.prepend(h);
   new MutationObserver(() => { if (!app.hidden) h.remove(); }).observe(app, {attributes: true, attributeFilter: ["hidden"]}); })();
-const pan = document.createElement("div"); pan.className = "dd-pan"; pan.hidden = true;
+const pan = document.createElement("div"); pan.className = "dd-pan min"; pan.hidden = true;
 pan.innerHTML = `<h4>🧭 Dẫn dắt lớp <span><button class="btn" type="button" data-rep title="Báo cáo kết quả">📊</button> <button class="btn" type="button" data-min title="Thu gọn">–</button></span></h4>
 <div class="body">
  <div class="row"><label><input type="radio" name="dd-m" value="tu"> Học sinh xem tự do</label><label><input type="radio" name="dd-m" value="gv"> Theo thầy cô</label></div>
