@@ -30,7 +30,7 @@ window.APP_CONFIG = {
       '<input id="mcr-url" style="width:100%;padding:6px 8px;font:inherit" placeholder="https://script.google.com/macros/s/AKfycb…/exec" value="' + (o ? C.API_URL : "") + '">' +
       '<input id="mcr-fb" style="width:100%;padding:6px 8px;font:inherit;margin-top:6px" placeholder="(tuỳ chọn) Firebase riêng: https://…firebasedatabase.app" value="' + (o && o.fb || "") + '">' +
       '<p style="margin:8px 0 0;display:flex;gap:8px"><button type="button" id="mcr-luu">Lưu và tải lại</button><button type="button" id="mcr-bo">Dùng lại máy chủ chung</button></p>';
-    var m = document.querySelector("main") || document.body; m.parentNode.insertBefore(d, m);
+    var m = document.querySelector("main") || document.body; if (m.tagName === "MAIN") m.prepend(d); else m.parentNode.insertBefore(d, m);
     d.querySelector("#mcr-luu").onclick = function(){
       var id = (/\/s\/([\w-]+)\/exec/.exec(d.querySelector("#mcr-url").value) || [])[1], f = d.querySelector("#mcr-fb").value.trim();
       if (!hop(id)) { alert("Link chưa đúng dạng https://script.google.com/macros/s/AKfycb…/exec"); return; }
