@@ -22,6 +22,7 @@ css.textContent = `
 .dd-pan select{max-width:100%;font:inherit;padding:4px}
 .dd-pan .cur{font-weight:700;color:var(--accent,#0c665e)}
 .dd-pan.min .body{display:none}
+#ghi-mo-dau,li:has(> a[href="#ghi-mo-dau"]),a[href="#ghi-mo-dau"]{display:none!important}
 .dd-bar{height:6px;background:#e5e7eb;border-radius:9px;overflow:hidden;margin-top:6px}.dd-bar i{display:block;height:100%;background:var(--accent,#0c665e);transition:width .3s}
 .dd-rep{position:fixed;inset:0;z-index:400;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px}
 .dd-rep .pg{background:#fff;border-radius:14px;max-width:1000px;width:100%;padding:20px 24px;color:#111}

@@ -102,6 +102,7 @@ function collect(){
     const eyebrow = txt(head && head.querySelector(".eyebrow"));
     let n = 0;
     sec.querySelectorAll(":scope > .act").forEach(act => {
+      if (act.id === "ghi-mo-dau" || act.hidden) return;   /* Khởi động không cần ghi bài */
       const tag = act.querySelector(":scope > .act-tag");
       const kind = tag ? txt(tag.querySelector("b")) : "";
       const ac = tag ? txt(tag.querySelector(".code")) : "";
@@ -278,7 +279,7 @@ function applySteps(animate){
   const s = slides[si]; if (!s || s.type !== "act" || !cur) return;
   cur.querySelectorAll(":scope > .hd-an").forEach(x => x.classList.remove("hd-an"));
   const all = stepEls(cur), n = all.length;
-  if (steps[s.i] == null) steps[s.i] = Math.min(1, n);
+  if (steps[s.i] == null) steps[s.i] = cur.classList.contains("act-ghi") ? n : Math.min(1, n);   /* ghi bài: hiện ngay nội dung */
   const k = Math.max(Math.min(1, n), Math.min(n, steps[s.i]));
   steps[s.i] = k;
   all.forEach((c, j) => { c.classList.toggle("hd-an", j >= k); c.classList.remove("hd-moi"); });
