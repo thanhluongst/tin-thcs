@@ -37,6 +37,8 @@ document.head.appendChild(css);
 
 /* ================= HỌC SINH ================= */
 if (!window.GV) {
+  /* trang học sinh: chỉ Vào / Rời buổi học; không có Trình chiếu hoạt động, Làm lại từ đầu */
+  { const st = document.createElement("style"); st.textContent = "#chieu-hd,#reset,#reset-confirm{display:none!important}"; document.head.appendChild(st); }
   if (/[?&]xem=gv/.test(location.search)) return;   /* khung trình chiếu trên máy thầy cô: luôn thấy cả bài */
   /* Hoạt động chính có id (hd-…, ghi-…); khối phụ không id (video, hình khởi động, gắn nhãn…) đi kèm hoạt động chính ngay sau nó */
   const all = [...document.querySelectorAll("main section.part:not(#theo-doi) .act")];
