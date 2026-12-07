@@ -102,7 +102,7 @@ function collect(){
     const eyebrow = txt(head && head.querySelector(".eyebrow"));
     let n = 0;
     sec.querySelectorAll(":scope > .act").forEach(act => {
-      if (act.id === "ghi-mo-dau" || act.hidden) return;   /* Khởi động không cần ghi bài */
+      if (/^ghi-(mo-dau|luyen-tap|van-dung)$/.test(act.id) || act.hidden) return;   /* Khởi động không cần ghi bài */
       const tag = act.querySelector(":scope > .act-tag");
       const kind = tag ? txt(tag.querySelector("b")) : "";
       const ac = tag ? txt(tag.querySelector(".code")) : "";

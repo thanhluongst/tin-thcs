@@ -22,7 +22,7 @@ css.textContent = `
 .dd-pan select{max-width:100%;font:inherit;padding:4px}
 .dd-pan .cur{font-weight:700;color:var(--accent,#0c665e)}
 .dd-pan.min .body{display:none}
-#ghi-mo-dau,li:has(> a[href="#ghi-mo-dau"]),a[href="#ghi-mo-dau"]{display:none!important}
+#ghi-mo-dau,#ghi-luyen-tap,#ghi-van-dung,li:has(> a[href="#ghi-mo-dau"]),li:has(> a[href="#ghi-luyen-tap"]),li:has(> a[href="#ghi-van-dung"]),a[href="#ghi-mo-dau"],a[href="#ghi-luyen-tap"],a[href="#ghi-van-dung"]{display:none!important}
 .dd-bar{height:6px;background:#e5e7eb;border-radius:9px;overflow:hidden;margin-top:6px}.dd-bar i{display:block;height:100%;background:var(--accent,#0c665e);transition:width .3s}
 .dd-rep{position:fixed;inset:0;z-index:400;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px}
 .dd-rep .pg{background:#fff;border-radius:14px;max-width:1000px;width:100%;padding:20px 24px;color:#111}
@@ -184,6 +184,7 @@ function tcSync(){ if (!TC) return; const m = mo(), a = tcAct(), b = TC.bar;
   const ids = tcIds(a), ban = ids.length && ids.every(id => GV.keys()["ban." + id]), chot = ids.length && ids.every(id => GV.keys()[id]);
   b.querySelector("[data-ban]").textContent = ban ? "❤️ Đóng bình chọn" : "❤️ Mở bình chọn HĐ này";
   b.querySelector("[data-chot]").textContent = chot ? "✅ Bỏ chốt HĐ" : "✅ Chốt đáp án HĐ";
+  const cg = a && a.querySelector("[data-concept]"); b.querySelector("[data-ghi]").hidden = !cg;
   b.querySelector("[data-ban]").disabled = b.querySelector("[data-chot]").disabled = b.querySelector("[data-tk]").disabled = !ids.length; }
 function tcOpen(){
   if (TC) return; const c = GV.ctx();
@@ -192,7 +193,7 @@ function tcOpen(){
   w.innerHTML = `<iframe title="Trang học sinh đang chiếu" src="${u}"></iframe><div class="tc-bar">
    <select data-k title="Kiểu trình chiếu"><option value="sach">📖 Như trang học sinh</option><option value="slide">🖥 Từng hoạt động</option></select>
    <select data-m title="Học sinh xem"><option value="tu">🧭 HS tự do</option><option value="gv">🧭 Theo thầy cô</option></select>
-   <button class="btn keybtn" type="button" data-mo>🔓 Mở đến đây</button>
+   <button class="btn keybtn" type="button" data-mo title="Học sinh được làm đến hoạt động đang chiếu (khi chọn Theo thầy cô)">🔓 Cho HS làm đến đây</button><button class="btn keybtn" type="button" data-ghi hidden>📝 Chiếu ghi bài</button>
    <span class="cur"></span><span class="sp"></span>
    <b class="ma" title="Mã buổi học" style="font-size:22px;letter-spacing:2px;color:#0c665e;background:#e6f4f1;border-radius:8px;padding:2px 10px">${esc(c.buoi || "")}</b>
    <button class="btn" type="button" data-cl>📋 Chép link</button><button class="btn" type="button" data-qr>QR</button>
@@ -227,6 +228,7 @@ function tcOpen(){
   bar.querySelector("[data-chot]").onclick = () => { const ids = tcIds(tcAct()), on = ids.every(id => GV.keys()[id]), o = {}; ids.forEach(id => o[id] = on ? null : true); GV.setKeys(o); setTimeout(tcSync, 200); };
   bar.querySelector("[data-ban]").onclick = () => { const ids = tcIds(tcAct()), on = ids.every(id => GV.keys()["ban." + id]), o = {}; ids.forEach(id => o["ban." + id] = on ? null : true); GV.setKeys(o); setTimeout(tcSync, 200); };
   bar.querySelector("[data-xh]").onclick = () => xepHang();
+  bar.querySelector("[data-ghi]").onclick = () => { const cg = (tcAct() || document).querySelector("[data-concept]"); if (cg) ghiBai(cg.dataset.concept); };
   bar.querySelector("[data-qr]").onclick = tcQR;
   bar.querySelector("[data-cl]").onclick = e => { const b = e.currentTarget, l = tcLink();
     (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { b.textContent = "✓ Đã chép"; }, () => { prompt("Chép link này gửi học sinh:", l); }).then(() => setTimeout(() => b.textContent = "📋 Chép link", 2000)); };
@@ -246,6 +248,17 @@ function tcQR(){ const l = tcLink(), box = document.createElement("div"); box.cl
   box.innerHTML = '<div class="pg" style="text-align:center"><div class="tools"><button class="btn" data-c type="button">✕ Đóng</button></div><h2>Quét mã để vào buổi học</h2>' + img
     + '<div style="font-size:44px;font-weight:800;letter-spacing:3px;color:#0c665e;margin:8px 0">' + esc(GV.ctx().buoi) + '</div><div style="word-break:break-all;font-size:15px">' + esc(l) + "</div></div>";
   document.body.appendChild(box); box.querySelector("[data-c]").onclick = () => box.remove(); box.addEventListener("click", e => { if (e.target === box) box.remove(); }); }
+/* 📝 Chiếu ghi bài: chữ to cho cả lớp chép, đồng thời chốt để máy học sinh hiện nội dung ghi */
+function ghiBai(id){
+  const src = document.querySelector('[data-concept="' + id + '"] .concept.ghi') || document.querySelector('[data-concept="' + id + '"] .concept');
+  if (!GV.keys()[id]) GV.setKeys({[id]: true});
+  const box = document.createElement("div"); box.className = "dd-rep top";
+  box.innerHTML = '<div class="pg" style="font-size:30px;line-height:1.55"><div class="tools"><button class="btn" data-c type="button">✕ Đóng</button></div>'
+    + '<div style="font-size:18px;color:#0c665e;font-weight:700">📝 GHI BÀI – các em chép vào vở</div>' + (src ? src.innerHTML : "<p>Chưa có nội dung ghi bài.</p>") + "</div>";
+  box.querySelectorAll("button:not([data-c])").forEach(x => x.remove());
+  document.body.appendChild(box); if (window.FX) FX.play("ding");
+  box.querySelector("[data-c]").onclick = () => box.remove(); box.addEventListener("click", e => { if (e.target === box) box.remove(); });
+}
 function tcClose(){ if (!TC) return; if (document.fullscreenElement) document.exitFullscreen(); TC.w.remove(); TC = null; }
 document.addEventListener("gv-update", tcSync);
 document.addEventListener("keydown", e => { if (TC && e.key === "Escape" && !document.querySelector(".dd-rep")) tcClose(); });
