@@ -183,7 +183,7 @@ function tcSync(){ if (!TC) return; const m = mo(), a = tcAct(), b = TC.bar;
   b.querySelector(".cur").textContent = (m ? "HS thấy đến " + m + "/" + N + " · " : "") + "Đang chiếu: " + tcTen(a);
   const ids = tcIds(a), ban = ids.length && ids.every(id => GV.keys()["ban." + id]), chot = ids.length && ids.every(id => GV.keys()[id]);
   b.querySelector("[data-ban]").textContent = ban ? "❤️ Đóng bình chọn" : "❤️ Mở bình chọn HĐ này";
-  b.querySelector("[data-chot]").textContent = chot ? "✅ Bỏ chốt HĐ" : "✅ Chốt đáp án HĐ";
+  b.querySelector("[data-chot]").textContent = chot ? "🙈 Ẩn đáp án HĐ" : "✅ Hiện đáp án HĐ";
   const cg = a && a.querySelector("[data-concept]"); b.querySelector("[data-ghi]").hidden = !cg;
   b.querySelector("[data-ban]").disabled = b.querySelector("[data-chot]").disabled = b.querySelector("[data-tk]").disabled = !ids.length; }
 function tcOpen(){
@@ -198,7 +198,7 @@ function tcOpen(){
    <b class="ma" title="Mã buổi học" style="font-size:22px;letter-spacing:2px;color:#0c665e;background:#e6f4f1;border-radius:8px;padding:2px 10px">${esc(c.buoi || "")}</b>
    <button class="btn" type="button" data-cl>📋 Chép link</button><button class="btn" type="button" data-qr>QR</button>
    <button class="btn" type="button" data-tk>📊 Thống kê HĐ</button><button class="btn" type="button" data-bc>📊 Cả bài</button>
-   <button class="btn" type="button" data-chot>✅ Chốt đáp án HĐ</button><button class="btn" type="button" data-ban>❤️ Mở bình chọn HĐ này</button>
+   <button class="btn" type="button" data-chot title="Học sinh thấy đáp án đúng và phần chốt kiến thức của các câu trong hoạt động này">✅ Hiện đáp án HĐ</button><button class="btn" type="button" data-ban>❤️ Mở bình chọn HĐ này</button>
    <button class="btn" type="button" data-xh>🏆 Xếp hạng</button>
    <button class="btn" type="button" data-z="-1">A−</button><button class="btn" type="button" data-z="1">A+</button>
    <button class="btn" type="button" data-full>⛶</button><button class="btn" type="button" data-x>✕ Đóng</button></div>`;
@@ -288,7 +288,7 @@ function thongKe(ids, tieuDe, cuon){
      <h3 style="margin:4px 0">${esc(t.label || id)}. ${esc(txt(t.q).slice(0, 220))}</h3>
      <div>Đã nộp: <b>${sub}/${docs.length}</b>${gr ? ` · Đúng: <b>${ok}/${gr}</b> (${pc(ok / gr)})` : ""}
       <span style="float:right;display:flex;gap:6px;flex-wrap:wrap">
-       <button class="btn" type="button" data-chot1>${K[id] ? "✅ Bỏ chốt câu" : "✅ Chốt đáp án câu"}</button>
+       <button class="btn" type="button" data-chot1>${K[id] ? "🙈 Ẩn lại đáp án (đang hiện cho HS)" : "✅ Hiện đáp án cho HS"}</button>
        <button class="btn" type="button" data-ban1>${K["ban." + id] ? "❤️ Đóng nhận xét chéo" : "❤️ Mở cho nhóm nhận xét chéo, thả tim"}</button></span></div>`;
     if (t.type === "mcq") h += "<table>" + t.o.map((o, k) => `<tr${k === t.a ? ' class="lv1"' : ""}><td>${"ABCDEFGH"[k]}. ${esc(txt(o))}${k === t.a ? " ✔" : ""}</td><td class="n" style="width:60px">${dem[k] || 0}</td><td style="width:220px"><span class="bar" style="width:${sub ? 200 * (dem[k] || 0) / sub : 0}px"></span></td></tr>`).join("") + "</table>";
     if (rows.length) h += `<table><tr><th style="width:150px">Nhóm</th><th>Câu trả lời</th><th style="width:70px">❤️ Bạn</th><th style="width:330px">Nhận xét của thầy cô</th></tr>` + rows.map(([d, g]) => {
