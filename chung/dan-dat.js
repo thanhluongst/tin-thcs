@@ -16,7 +16,7 @@ css.textContent = `
 .dd-wait span{display:inline-block;animation:ddp 1.4s infinite}@keyframes ddp{50%{transform:scale(1.25)}}
 .dd-new{animation:ddn 2.4s ease}@keyframes ddn{0%{box-shadow:0 0 0 6px #fbbf24}100%{box-shadow:0 0 0 0 transparent}}
 .toc a.dd-off{opacity:.35;pointer-events:none}
-.dd-pan{position:fixed;left:12px;bottom:12px;z-index:320;background:#fff;border:2px solid var(--accent,#0c665e);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;width:min(370px,calc(100vw - 24px));font-size:14px}
+.dd-pan{position:sticky;top:0;margin:10px auto;max-width:900px;z-index:320;background:#fff;border:2px solid var(--accent,#0c665e);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;width:calc(100% - 24px);font-size:14px}
 .dd-pan h4{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
 .dd-pan .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .dd-pan select{max-width:100%;font:inherit;padding:4px}
@@ -83,7 +83,7 @@ pan.innerHTML = `<h4>🧭 Dẫn dắt lớp <span><button class="btn" type="butt
  </div>
  <div class="row"><button class="btn" type="button" data-rep2>📊 Báo cáo kết quả học sinh</button></div>
 </div>`;
-document.body.appendChild(pan);
+(document.getElementById("app") || document.body).prepend(pan);
 const q = s => pan.querySelector(s);
 function mo(){ return moOf(GV.keys()); }
 function setMo(n){ const o = {}; Object.keys(GV.keys()).forEach(k => { if (/^mo\.\d+$/.test(k)) o[k] = null; }); if (n > 0) o["mo." + n] = true; GV.setKeys(o); draw(); }
