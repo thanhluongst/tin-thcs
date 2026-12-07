@@ -158,6 +158,15 @@ setInterval(() => { tcNut.hidden = !GV.ready() || !!TC; }, 1000);
 q(".row:last-child").insertAdjacentHTML("afterbegin", '<button class="btn primary" type="button" data-tc>🎬 Trình chiếu</button>');
 q("[data-tc]").onclick = () => tcOpen();
 
+/* Chiếu từ hoạt động thầy cô vừa chọn ở Tiến trình / mục lục, hoặc đang xem trên trang giáo viên */
+let tcTu = "";
+document.addEventListener("click", e => { const l = e.target.closest && e.target.closest('a[href^="#"]'); if (l && !TC) { const id = l.getAttribute("href").slice(1); if (id) tcTu = id; } }, true);
+function tcDiemBatDau(){
+  const ok = id => id && document.getElementById(id);
+  if (ok(tcTu)) { const el = document.getElementById(tcTu), r = el.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) return tcTu; }
+  const acts = [...document.querySelectorAll("main .act[id], main section.part[id]")].filter(a => a.offsetParent);
+  const a = acts.find(x => x.getBoundingClientRect().bottom > 140); return a ? a.id : "";
+}
 function tcDoc(){ try { return TC && TC.ifr.contentDocument; } catch (e) { return null; } }
 function tcAct(){ const d = tcDoc(); if (!d) return null;
   const acts = [...d.querySelectorAll("main .act")].filter(a => a.offsetParent);
@@ -192,7 +201,9 @@ function tcOpen(){
    <button class="btn" type="button" data-full>⛶</button><button class="btn" type="button" data-x>✕ Đóng</button></div>`;
   document.body.appendChild(w); const bar = w.querySelector(".tc-bar"), ifr = w.querySelector("iframe");
   TC = {w, bar, ifr, z: 1.15}; tcNut.hidden = true;
+  const tu = tcDiemBatDau();
   ifr.onload = () => { const d = tcDoc(); if (!d) return;
+    if (tu) setTimeout(() => { const x = d.getElementById(tu); if (x) x.scrollIntoView({block: "start"}); tcSync(); }, 400);
     const st = d.createElement("style");
     st.textContent = "#dang-nhap,#app-login,.login,.group-bar,.nhom-bar,#nhom,.vai-tro,.chieu-hs-hide,#theo-doi,.dd-wait{display:none!important}"
       + ".tc-q{float:right;margin-left:6px;font-size:14px;padding:3px 8px;border-radius:8px;border:1px solid #0c665e;background:#e6f4f1;cursor:pointer}";
