@@ -36,11 +36,15 @@ document.head.appendChild(css);
 
 /* ================= HỌC SINH ================= */
 if (!window.GV) {
-  const acts = [...document.querySelectorAll("main section.part:not(#theo-doi) .act")];
+  /* Hoạt động chính có id (hd-…, ghi-…); khối phụ không id (video, hình khởi động, gắn nhãn…) đi kèm hoạt động chính ngay sau nó */
+  const all = [...document.querySelectorAll("main section.part:not(#theo-doi) .act")];
+  const main = all.filter(a => a.id), useId = main.length === N;
+  const acts = useId ? main : all;
+  const grp = []; if (useId) { let k = 0; all.forEach(a => { if (a.id) k = acts.indexOf(a); else { const nx = all.slice(all.indexOf(a)).find(x => x.id); k = nx ? acts.indexOf(nx) : acts.length - 1; } grp.push([a, k]); }); } else all.forEach((a, i) => grp.push([a, i]));
   if (acts.length !== N) console.warn("dan-dat: số hoạt động trên trang (" + acts.length + ") khác STAGES (" + N + ")");
   let last = -1, wait = null;
   function apply(lim){
-    acts.forEach((a, i) => { a.hidden = lim > 0 && i >= lim; });
+    grp.forEach(([a, i]) => { a.hidden = lim > 0 && i >= lim; });
     document.querySelectorAll("main section.part:not(#theo-doi)").forEach(s => {
       const as = [...s.querySelectorAll(".act")]; s.hidden = lim > 0 && as.length && as.every(a => a.hidden);
       const t = document.querySelector('.toc a[data-stage="' + s.id + '"]'); if (t) t.classList.toggle("dd-off", s.hidden); });
@@ -60,6 +64,13 @@ if (!window.GV) {
 
 /* ================= GIÁO VIÊN ================= */
 const GV = window.GV;
+/* Gợi ý trước khi đăng nhập: các công cụ chỉ hiện sau khi nhập mã giáo viên và mở buổi học */
+(function(){ const dn = document.getElementById("dang-nhap"), app = document.getElementById("app"); if (!dn || !app || !app.hidden) return;
+  const h = document.createElement("div");
+  h.style.cssText = "margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff7e0;border:1px solid #f59e0b;font-size:15px;line-height:1.5";
+  h.innerHTML = "🔑 Nhập <b>mã giáo viên</b> và <b>mã buổi học</b> rồi nhấn <b>Enter</b> (hoặc <b>Mở buổi học</b>) để hiện: <b>mã QR + link gửi nhóm lớp</b>, <b>tiến trình dạy học</b>, <b>trình chiếu</b>, <b>🧭 Dẫn dắt lớp</b> (học sinh thấy đến đâu do thầy cô mở), <b>📊 báo cáo</b>. Máy sẽ nhớ cho lần sau.";
+  const t = dn.querySelector("h2,h3"); if (t) t.after(h); else dn.prepend(h);
+  new MutationObserver(() => { if (!app.hidden) h.remove(); }).observe(app, {attributes: true, attributeFilter: ["hidden"]}); })();
 const pan = document.createElement("div"); pan.className = "dd-pan"; pan.hidden = true;
 pan.innerHTML = `<h4>🧭 Dẫn dắt lớp <span><button class="btn" type="button" data-rep title="Báo cáo kết quả">📊</button> <button class="btn" type="button" data-min title="Thu gọn">–</button></span></h4>
 <div class="body">
