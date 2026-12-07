@@ -291,5 +291,8 @@ function close(){
   if (!document.querySelector(".chieu:not([hidden])")) document.documentElement.classList.remove("chieu-on");
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
-window.TrungBay = {open, close, refresh: () => render(false)};
+window.TrungBay = {open, close, refresh: () => render(false),
+  /* chung/dan-dat.js: câu đang trưng bày (thống kê, nhận xét) */
+  cur: () => (box && !box.hidden && view === "cau" && QS[qi]) ? QS[qi].id : null,
+  ids: () => (QS || []).map(q => q.id), isOpen: () => !!(box && !box.hidden)};
 })();

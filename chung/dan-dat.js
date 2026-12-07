@@ -135,7 +135,10 @@ setInterval(() => { const bar = document.querySelector(".chieu-bar"); if (!bar |
   w.querySelector("[data-cb-tk]").onclick = thongKeHD;
   barSync(); }, 800);
 document.addEventListener("gv-update", barSync);
-function thongKeHD(){ const a = curAct(); thongKe(tcIds(a), ((document.querySelector(".chieu-part") || {}).textContent || "Hoạt động đang chiếu").trim()); }
+function thongKeHD(){
+  const TBY = window.TrungBay;
+  if (TBY && TBY.isOpen && TBY.isOpen()) { const c = TBY.cur(), ids = c ? [c] : TBY.ids(); thongKe(ids, "Trưng bày · " + (c ? (LES.TASKS[c].label || c) : "tất cả câu")); return; }
+  const a = curAct(); thongKe(tcIds(a), ((document.querySelector(".chieu-part") || {}).textContent || "Hoạt động đang chiếu").trim()); }
 /* ================= 🎬 TRÌNH CHIẾU NHƯ TRANG HỌC SINH =================
    Chiếu đúng trang học sinh (như sách giáo khoa) trong khung; thanh điều khiển: dẫn dắt, mở đến đây,
    thống kê câu / hoạt động / cả bài, mở bình chọn, chốt, xếp hạng. */
@@ -257,6 +260,10 @@ function thongKe(ids, tieuDe, cuon){
       return `<tr${g ? (g.ok ? ' class="lv1"' : ' class="lv3"') : ""} data-cid="${esc(d.clientId)}"><td><b>${esc(d.name)}</b></td><td>${esc(traLoi(t, id, d))}${cm}</td><td class="n">${b.n || 0}</td>
         <td><div style="display:flex;gap:4px"><input data-nx value="${esc((d.nx && d.nx[id]) || "")}" placeholder="Nhận xét cho nhóm…" style="flex:1;font:inherit;font-size:14px;padding:4px;border:1px solid #cbd5e1;border-radius:6px">
         <button class="btn" type="button" data-gui title="Gửi nhận xét">Gửi</button><button class="btn" type="button" data-khen title="Khen nhóm này">${liked ? "⭐ Đã khen" : "👍 Khen"}</button></div></td></tr>`; }).join("") + "</table>"
+      + (() => { const top = rows.map(([d]) => [d.name, ((d.ban || {})[id] || {}).n || 0, ((d.ban || {})[id] || {}).cm || []]).filter(x => x[1] || x[2].length).sort((x, y) => y[1] - x[1]);
+          return top.length ? `<div style="margin:4px 0">🌟 Được bạn thích nhiều nhất: <b>${esc(top[0][0])}</b> (${top[0][1]} ❤️) · Tổng nhận xét chéo: ${top.reduce((s, x) => s + x[2].length, 0)}</div>` : ""; })()
+      + (() => { const m = GV.mau ? GV.mau(id) : {ok: [], fix: []}, ch = (m.ok || []).map(x => ["👍", x]).concat((m.fix || []).map(x => ["✏️", x]));
+          return ch.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0">Gợi ý: ${ch.map(([k, x]) => `<button class="btn" type="button" data-mau="${esc(x)}" style="font-size:13px;padding:2px 8px">${k} ${esc(x)}</button>`).join("")}</div>` : ""; })()
       + `<div style="display:flex;gap:6px;margin:6px 0"><input data-chung placeholder="Nhận xét chung: gửi cho mọi nhóm đã nộp mà chưa có nhận xét…" style="flex:1;font:inherit;font-size:15px;padding:6px;border:1px solid #94a3b8;border-radius:8px"><button class="btn keybtn" type="button" data-guichung>Gửi nhận xét chung</button></div>`;
     else h += "<p>Chưa có nhóm nộp câu này.</p>";
     return h + "</div>"; };
@@ -275,6 +282,8 @@ function thongKe(ids, tieuDe, cuon){
       const gui = () => chay(tr.querySelector("[data-gui]"), () => GV.comment(id, cid, ip.value.trim()));
       tr.querySelector("[data-gui]").onclick = gui; ip.onkeydown = e => { if (e.key === "Enter") gui(); };
       tr.querySelector("[data-khen]").onclick = e => chay(e.currentTarget, () => GV.like(id, cid)); });
+    let oCuoi = null; qd.querySelectorAll("[data-nx],[data-chung]").forEach(x => x.addEventListener("focus", () => { oCuoi = x; }));
+    qd.querySelectorAll("[data-mau]").forEach(b => b.onclick = () => { const o = oCuoi || qd.querySelector("[data-chung]"); if (o) { o.value = b.dataset.mau; o.focus(); } });
     const gc = qd.querySelector("[data-guichung]");
     if (gc) gc.onclick = () => { const v = qd.querySelector("[data-chung]").value.trim(); if (!v) { msg("Nhập nội dung nhận xét chung trước."); return; }
       const ds = (GV.docs() || []).filter(d => d.sub && d.sub[id] && !(d.nx && d.nx[id]));
