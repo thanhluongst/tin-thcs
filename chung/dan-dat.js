@@ -193,7 +193,7 @@ function tcOpen(){
   w.innerHTML = `<iframe title="Trang học sinh đang chiếu" src="${u}"></iframe><div class="tc-bar">
    <select data-k title="Kiểu trình chiếu"><option value="sach">📖 Như trang học sinh</option><option value="slide">🖥 Từng hoạt động</option></select>
    <select data-m title="Học sinh xem"><option value="tu">🧭 HS tự do</option><option value="gv">🧭 Theo thầy cô</option></select>
-   <button class="btn keybtn" type="button" data-mo title="Học sinh được làm đến hoạt động đang chiếu (khi chọn Theo thầy cô)">🔓 Cho HS làm đến đây</button><button class="btn keybtn" type="button" data-ghi hidden>📝 Chiếu ghi bài</button>
+   <button class="btn keybtn" type="button" data-ghi hidden>📝 Chiếu ghi bài</button>
    <span class="cur"></span><span class="sp"></span>
    <b class="ma" title="Mã buổi học" style="font-size:22px;letter-spacing:2px;color:#0c665e;background:#e6f4f1;border-radius:8px;padding:2px 10px">${esc(c.buoi || "")}</b>
    <button class="btn" type="button" data-cl>📋 Chép link</button><button class="btn" type="button" data-qr>QR</button>
@@ -222,7 +222,7 @@ function tcOpen(){
     tcSync(); };
   bar.querySelector("[data-k]").onchange = e => { if (e.target.value === "slide") { tcClose(); window.ChieuHD && ChieuHD.open(); } };
   bar.querySelector("[data-m]").onchange = e => { setMo(e.target.value === "gv" ? tcIdx(tcAct()) : 0); if (e.target.value === "gv") setTimeout(tcFollow, 300); tcSync(); };
-  bar.querySelector("[data-mo]").onclick = () => { setMo(tcIdx(tcAct())); setTimeout(tcFollow, 300); tcSync(); };
+
   bar.querySelector("[data-tk]").onclick = () => { const a = tcAct(); thongKe(tcIds(a), tcTen(a)); };
   bar.querySelector("[data-bc]").onclick = () => { report(); const r = document.querySelector(".dd-rep:last-of-type"); if (r) r.classList.add("top"); };
   bar.querySelector("[data-chot]").onclick = () => { const ids = tcIds(tcAct()), on = ids.every(id => GV.keys()[id]), o = {}; ids.forEach(id => o[id] = on ? null : true); GV.setKeys(o); setTimeout(tcSync, 200); };
