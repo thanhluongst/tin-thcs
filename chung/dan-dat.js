@@ -103,6 +103,48 @@ q("[data-rep]").onclick = q("[data-rep2]").onclick = report;
 setInterval(() => { const r = GV.ready(); if (pan.hidden === r) { pan.hidden = !r; if (r) draw(); } }, 1000);
 document.addEventListener("gv-update", draw);
 
+/* ---------- Trên thanh trình chiếu: chế độ dẫn dắt + thống kê hoạt động đang chiếu ---------- */
+const IDS = ACTS.map(x => x.a.id || "");
+function curAct(){ const s = document.querySelector(".hd-slide"); return s && (s.querySelector(".act[id]") || s.querySelector(".act") || s); }
+function curIdx(){ const a = curAct(); if (!a) return 0; let i = IDS.indexOf(a.id); if (i >= 0) return i + 1;
+  /* khối phụ không id: lấy hoạt động chính kế tiếp (chỗ đặt khối đang chiếu được đánh dấu bằng chú thích "chieu-hd") */
+  const w = document.createTreeWalker(document.querySelector("main") || document.body, NodeFilter.SHOW_COMMENT); let c; while ((c = w.nextNode()) && c.nodeValue !== "chieu-hd");
+  if (c) { const all = [...document.querySelectorAll("main .act[id]")]; const nx = all.find(x => c.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING); if (nx) { i = IDS.indexOf(nx.id); if (i >= 0) return i + 1; } }
+  return Math.max(1, mo()); }
+function barSync(){ const b = document.querySelector(".chieu-bar .dd-cb"); if (!b) return; const m = mo();
+  b.querySelector("select").value = m ? "gv" : "tu"; b.querySelector("[data-cb-mo]").hidden = !m;
+  b.querySelector("[data-cb-mo]").textContent = "🔓 Mở đến HĐ này" + (m ? " (" + m + "/" + N + ")" : ""); }
+setInterval(() => { const bar = document.querySelector(".chieu-bar"); if (!bar || bar.querySelector(".dd-cb")) return;
+  const w = document.createElement("span"); w.className = "dd-cb"; w.style.cssText = "display:inline-flex;gap:6px;align-items:center";
+  w.innerHTML = '<select title="Chế độ học sinh" style="font:inherit;padding:6px;border-radius:8px"><option value="tu">🧭 Tự do</option><option value="gv">🧭 Theo thầy cô</option></select>'
+    + '<button class="btn" type="button" data-cb-mo>🔓 Mở đến HĐ này</button><button class="btn" type="button" data-cb-tk>📊 Thống kê HĐ</button>';
+  const sp = bar.querySelector(".chieu-sp"); bar.insertBefore(w, sp || null);
+  w.querySelector("select").onchange = e => { setMo(e.target.value === "gv" ? curIdx() : 0); barSync(); };
+  w.querySelector("[data-cb-mo]").onclick = () => { setMo(curIdx()); barSync(); };
+  w.querySelector("[data-cb-tk]").onclick = thongKeHD;
+  barSync(); }, 800);
+document.addEventListener("gv-update", barSync);
+function thongKeHD(){
+  const a = curAct(); const ids = a ? [...new Set([...a.querySelectorAll("[data-task]")].map(e => e.dataset.task))].filter(id => LES.TASKS[id]) : [];
+  const docs = GV.docs() || [], T = LES.TASKS, txt = h => String(h || "").replace(/<[^>]+>/g, "");
+  const box = document.createElement("div"); box.className = "dd-rep"; box.style.zIndex = 99999;
+  const tieuDe = ((document.querySelector(".chieu-part") || {}).textContent || "Hoạt động đang chiếu").trim();
+  const q = id => { const t = T[id]; let sub = 0, ok = 0, gr = 0; const dem = {}, tl = [];
+    docs.forEach(d => { if (!(d.sub && d.sub[id])) return; sub++; const g = LES.grade(id, d); if (g) { gr++; if (g.ok) ok++; }
+      if (t.type === "mcq" && d.mcq && d.mcq[id] != null) dem[d.mcq[id]] = (dem[d.mcq[id]] || 0) + 1;
+      else if (d.ans && d.ans[id]) tl.push([d.name, d.ans[id]]); else if (g) tl.push([d.name, g.ok ? "✔ đúng" : "✘ chưa đúng"]); });
+    let h = `<h3>${esc(t.label || id)}. ${esc(txt(t.q).slice(0, 200))}</h3><div>Đã nộp: <b>${sub}/${docs.length}</b>${gr ? ` · Đúng: <b>${ok}/${gr}</b> (${pc(ok / gr)})` : ""}</div>`;
+    if (t.type === "mcq") h += "<table>" + t.o.map((o, k) => `<tr${k === t.a ? ' class="lv1"' : ""}><td>${"ABCDEFGH"[k]}. ${esc(txt(o))}${k === t.a ? " ✔" : ""}</td><td class="n" style="width:80px">${dem[k] || 0}</td><td style="width:220px"><span class="bar" style="width:${sub ? 200 * (dem[k] || 0) / sub : 0}px"></span></td></tr>`).join("") + "</table>";
+    else if (tl.length) h += "<table>" + tl.map(([n, v]) => `<tr><td style="width:180px"><b>${esc(n)}</b></td><td>${esc(txt(v))}</td></tr>`).join("") + "</table>";
+    return h; };
+  box.innerHTML = `<div class="pg" style="font-size:18px"><div class="tools"><button class="btn" data-r type="button">↻ Cập nhật</button><button class="btn" data-c type="button">✕ Đóng</button></div>
+   <h2>📊 Thống kê: ${esc(tieuDe)}</h2><div>Buổi ${esc(GV.ctx().buoi || "")} · ${docs.length} nhóm/học sinh</div>
+   ${ids.length ? ids.map(q).join("") : "<p>Hoạt động này không có câu hỏi để thống kê.</p>"}</div>`;
+  document.body.appendChild(box);
+  box.querySelector("[data-c]").onclick = () => box.remove();
+  box.querySelector("[data-r]").onclick = () => { box.remove(); thongKeHD(); };
+  box.addEventListener("click", e => { if (e.target === box) box.remove(); });
+}
 /* ---------- báo cáo ---------- */
 function stats(){
   const docs = GV.docs() || [], ids = LES.TASK_IDS, T = LES.TASKS;
