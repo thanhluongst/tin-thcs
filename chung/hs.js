@@ -619,7 +619,8 @@ async function pollReveal(){
     hot = !!st.hot;
     /* tin đẩy tức thì mới hơn máy chủ (thầy cô vừa bấm, Sheet chưa ghi xong): giữ tin đẩy 20 giây để không nháy đi nháy lại */
     if (FAST.nx && Date.now() - FAST.nxT < 20000) st.nx = FAST.nx;
-    if (FAST.rev && Date.now() - FAST.revT < 20000) st.rev = FAST.rev;
+    /* phần chốt / dẫn dắt: tin tức thì luôn là bản mới nhất thầy cô gửi; Sheet lưu chậm nên không được ghi đè (tránh nhảy ngược hoạt động) */
+    if (FAST.rev) st.rev = FAST.rev;
     applyStatus(st.rev, st.nx, st.ban || {});
   } catch(e) { setSync("Chưa nhận được phần chốt (" + e.message + ")."); }
   clearTimeout(pollTimer);
