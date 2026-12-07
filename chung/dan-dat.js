@@ -221,7 +221,7 @@ function tcOpen(){
       const b = d.createElement("button"); b.className = "tc-q"; b.type = "button"; b.textContent = "📊 Thống kê câu"; b.title = "Thống kê câu trả lời của các nhóm cho câu này";
       b.onclick = e => { e.preventDefault(); e.stopPropagation(); thongKe([s.dataset.task], "Câu " + (LES.TASKS[s.dataset.task].label || "")); };
       s.prepend(b); });
-    d.addEventListener("scroll", () => { clearTimeout(TC.t); TC.t = setTimeout(tcSync, 150); clearTimeout(TC.f); TC.f = setTimeout(tcFollow, 1500); }, {passive: true});
+    d.addEventListener("scroll", () => { clearTimeout(TC.t); TC.t = setTimeout(tcSync, 150); clearTimeout(TC.f); TC.f = setTimeout(tcFollow, 600); }, {passive: true});
     tcSync(); };
   bar.querySelector("[data-k]").onchange = e => { if (e.target.value === "slide") { tcClose(); window.ChieuHD && ChieuHD.open(); } };
   bar.querySelector("[data-m]").onchange = e => { setMo(e.target.value === "gv" ? tcIdx(tcAct()) : 0); if (e.target.value === "gv") setTimeout(tcFollow, 300); tcSync(); };

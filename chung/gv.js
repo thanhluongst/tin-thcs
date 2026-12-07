@@ -460,6 +460,8 @@ $("refresh").addEventListener("click", poll);
 /* ================= CHỐT KIẾN THỨC ================= */
 let saving = false, again = false;
 async function pushRev(){
+  /* báo tức thì cho học sinh qua Firebase ngay, không chờ Google Sheet lưu xong */
+  if (TT) { try { TT.send(TT.path(BAI, BUOI, "rev"), {t: Date.now(), rev: REV}); } catch(e) {} }
   if (saving) { again = true; return; }
   saving = true; setSync("Đang lưu phần chốt…");
   try { await API.setReveal(BAI, BUOI, PIN, REV); setSync("Đã lưu phần chốt lúc " + stamp()); }
