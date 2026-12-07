@@ -135,27 +135,7 @@ setInterval(() => { const bar = document.querySelector(".chieu-bar"); if (!bar |
   w.querySelector("[data-cb-tk]").onclick = thongKeHD;
   barSync(); }, 800);
 document.addEventListener("gv-update", barSync);
-function thongKeHD(){
-  const a = curAct(); const ids = a ? [...new Set([...a.querySelectorAll("[data-task]")].map(e => e.dataset.task))].filter(id => LES.TASKS[id]) : [];
-  const docs = GV.docs() || [], T = LES.TASKS, txt = h => String(h || "").replace(/<[^>]+>/g, "");
-  const box = document.createElement("div"); box.className = "dd-rep"; box.style.zIndex = 99999;
-  const tieuDe = ((document.querySelector(".chieu-part") || {}).textContent || "Hoạt động đang chiếu").trim();
-  const q = id => { const t = T[id]; let sub = 0, ok = 0, gr = 0; const dem = {}, tl = [];
-    docs.forEach(d => { if (!(d.sub && d.sub[id])) return; sub++; const g = LES.grade(id, d); if (g) { gr++; if (g.ok) ok++; }
-      if (t.type === "mcq" && d.mcq && d.mcq[id] != null) dem[d.mcq[id]] = (dem[d.mcq[id]] || 0) + 1;
-      else if (d.ans && d.ans[id]) tl.push([d.name, d.ans[id]]); else if (g) tl.push([d.name, g.ok ? "✔ đúng" : "✘ chưa đúng"]); });
-    let h = `<h3>${esc(t.label || id)}. ${esc(txt(t.q).slice(0, 200))}</h3><div>Đã nộp: <b>${sub}/${docs.length}</b>${gr ? ` · Đúng: <b>${ok}/${gr}</b> (${pc(ok / gr)})` : ""}</div>`;
-    if (t.type === "mcq") h += "<table>" + t.o.map((o, k) => `<tr${k === t.a ? ' class="lv1"' : ""}><td>${"ABCDEFGH"[k]}. ${esc(txt(o))}${k === t.a ? " ✔" : ""}</td><td class="n" style="width:80px">${dem[k] || 0}</td><td style="width:220px"><span class="bar" style="width:${sub ? 200 * (dem[k] || 0) / sub : 0}px"></span></td></tr>`).join("") + "</table>";
-    else if (tl.length) h += "<table>" + tl.map(([n, v]) => `<tr><td style="width:180px"><b>${esc(n)}</b></td><td>${esc(txt(v))}</td></tr>`).join("") + "</table>";
-    return h; };
-  box.innerHTML = `<div class="pg" style="font-size:18px"><div class="tools"><button class="btn" data-r type="button">↻ Cập nhật</button><button class="btn" data-c type="button">✕ Đóng</button></div>
-   <h2>📊 Thống kê: ${esc(tieuDe)}</h2><div>Buổi ${esc(GV.ctx().buoi || "")} · ${docs.length} nhóm/học sinh</div>
-   ${ids.length ? ids.map(q).join("") : "<p>Hoạt động này không có câu hỏi để thống kê.</p>"}</div>`;
-  document.body.appendChild(box);
-  box.querySelector("[data-c]").onclick = () => box.remove();
-  box.querySelector("[data-r]").onclick = () => { box.remove(); thongKeHD(); };
-  box.addEventListener("click", e => { if (e.target === box) box.remove(); });
-}
+function thongKeHD(){ const a = curAct(); thongKe(tcIds(a), ((document.querySelector(".chieu-part") || {}).textContent || "Hoạt động đang chiếu").trim()); }
 /* ================= 🎬 TRÌNH CHIẾU NHƯ TRANG HỌC SINH =================
    Chiếu đúng trang học sinh (như sách giáo khoa) trong khung; thanh điều khiển: dẫn dắt, mở đến đây,
    thống kê câu / hoạt động / cả bài, mở bình chọn, chốt, xếp hạng. */
@@ -167,7 +147,7 @@ tcCss.textContent = `.tc-btn{position:fixed;top:12px;right:200px;z-index:330;fon
 .tc-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;border-top:3px solid var(--accent,#0c665e);background:#f8fafc;font-size:15px}
 .tc-bar select{font:inherit;padding:6px;border-radius:8px}.tc-bar .sp{flex:1}
 .tc-bar .cur{font-weight:700;color:var(--accent,#0c665e);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dd-rep.top{z-index:9500}.dd-rep .top3 td:first-child{font-size:22px}`;
+.dd-rep.top{z-index:9500}.dd-rep.top .pg{max-width:1200px}.dd-rep.top table{table-layout:fixed}.dd-rep.top td{overflow-wrap:anywhere}.dd-rep .top3 td:first-child{font-size:22px}`;
 document.head.appendChild(tcCss);
 const tcNut = document.createElement("button"); tcNut.className = "btn primary tc-btn"; tcNut.type = "button"; tcNut.textContent = "🎬 Trình chiếu"; tcNut.hidden = true;
 tcNut.onclick = () => tcOpen(); document.body.appendChild(tcNut);
@@ -182,7 +162,7 @@ function tcAct(){ const d = tcDoc(); if (!d) return null;
 function tcIdx(a){ if (!a) return Math.max(1, mo()); let i = IDS.indexOf(a.id); if (i >= 0) return i + 1;
   const all = [...a.ownerDocument.querySelectorAll("main .act")], k = all.indexOf(a);
   const nx = all.slice(k).find(x => IDS.includes(x.id)); return nx ? IDS.indexOf(nx.id) + 1 : Math.max(1, mo()); }
-function tcTen(a){ const t = a && a.querySelector(".act-tag"); return t ? t.textContent.replace(/\s+/g, " ").trim() : "Hoạt động"; }
+function tcTen(a){ const t = a && a.querySelector(".act-tag"); if (!t) return "Hoạt động"; const c = t.cloneNode(true); c.querySelectorAll("button,.lang,.song-ngu,[data-lang]").forEach(x => x.remove()); return c.textContent.replace(/Tiếng Việt|English/g, "").replace(/\s+/g, " ").trim(); }
 function tcIds(a){ return a ? [...new Set([...a.querySelectorAll("[data-task]")].map(e => e.dataset.task))].filter(id => LES.TASKS[id]) : []; }
 function tcSync(){ if (!TC) return; const m = mo(), a = tcAct(), b = TC.bar;
   b.querySelector("[data-m]").value = m ? "gv" : "tu";
@@ -254,25 +234,55 @@ function tcClose(){ if (!TC) return; if (document.fullscreenElement) document.ex
 document.addEventListener("gv-update", tcSync);
 document.addEventListener("keydown", e => { if (TC && e.key === "Escape" && !document.querySelector(".dd-rep")) tcClose(); });
 
-/* Thống kê một nhóm câu (một câu / một hoạt động) – dùng chung cho trình chiếu */
-function thongKe(ids, tieuDe){
-  const docs = GV.docs() || [], T = LES.TASKS, txt = h => String(h || "").replace(/<[^>]+>/g, "");
+/* Thống kê một nhóm câu (một câu / một hoạt động) – kèm nhận xét, khen từng nhóm; nhận xét chung; mở nhận xét chéo */
+function thongKe(ids, tieuDe, cuon){
+  const docs = GV.docs() || [], T = LES.TASKS, txt = h => String(h || "").replace(/<[^>]+>/g, ""), K = GV.keys();
   const box = document.createElement("div"); box.className = "dd-rep top";
-  const one = id => { const t = T[id]; let sub = 0, ok = 0, gr = 0; const dem = {}, tl = [];
+  const traLoi = (t, id, d) => {
+    if (t.type === "mcq" && d.mcq && d.mcq[id] != null) return "ABCDEFGH"[d.mcq[id]] + ". " + txt(t.o[d.mcq[id]]);
+    if (d.ans && d.ans[id]) return txt(d.ans[id]);
+    const g = LES.grade(id, d); return g ? (g.ok ? "✔ làm đúng" : "✘ chưa đúng") : "(đã nộp)"; };
+  const one = id => { const t = T[id]; let sub = 0, ok = 0, gr = 0; const dem = {}, rows = [];
     docs.forEach(d => { if (!(d.sub && d.sub[id])) return; sub++; const g = LES.grade(id, d); if (g) { gr++; if (g.ok) ok++; }
-      if (t.type === "mcq" && d.mcq && d.mcq[id] != null) dem[d.mcq[id]] = (dem[d.mcq[id]] || 0) + 1;
-      else if (d.ans && d.ans[id]) tl.push([d.name, d.ans[id], g]); else if (g) tl.push([d.name, g.ok ? "✔ đúng" : "✘ chưa đúng", g]); });
-    let h = `<h3>${esc(t.label || id)}. ${esc(txt(t.q).slice(0, 220))}</h3><div>Đã nộp: <b>${sub}/${docs.length}</b>${gr ? ` · Đúng: <b>${ok}/${gr}</b> (${pc(ok / gr)})` : ""}</div>`;
-    if (t.type === "mcq") h += "<table>" + t.o.map((o, k) => `<tr${k === t.a ? ' class="lv1"' : ""}><td>${"ABCDEFGH"[k]}. ${esc(txt(o))}${k === t.a ? " ✔" : ""}</td><td class="n" style="width:70px">${dem[k] || 0}</td><td style="width:220px"><span class="bar" style="width:${sub ? 200 * (dem[k] || 0) / sub : 0}px"></span></td></tr>`).join("") + "</table>";
-    else if (tl.length) h += "<table>" + tl.map(([n, v, g]) => `<tr${g ? (g.ok ? ' class="lv1"' : ' class="lv3"') : ""}><td style="width:180px"><b>${esc(n)}</b></td><td>${esc(txt(v))}</td></tr>`).join("") + "</table>";
+      if (t.type === "mcq" && d.mcq && d.mcq[id] != null) dem[d.mcq[id]] = (dem[d.mcq[id]] || 0) + 1; rows.push([d, g]); });
+    let h = `<div class="tk-q" data-id="${esc(id)}" style="border-top:2px solid #e2e8f0;margin-top:14px;padding-top:6px">
+     <h3 style="margin:4px 0">${esc(t.label || id)}. ${esc(txt(t.q).slice(0, 220))}</h3>
+     <div>Đã nộp: <b>${sub}/${docs.length}</b>${gr ? ` · Đúng: <b>${ok}/${gr}</b> (${pc(ok / gr)})` : ""}
+      <span style="float:right;display:flex;gap:6px;flex-wrap:wrap">
+       <button class="btn" type="button" data-chot1>${K[id] ? "✅ Bỏ chốt câu" : "✅ Chốt đáp án câu"}</button>
+       <button class="btn" type="button" data-ban1>${K["ban." + id] ? "❤️ Đóng nhận xét chéo" : "❤️ Mở cho nhóm nhận xét chéo, thả tim"}</button></span></div>`;
+    if (t.type === "mcq") h += "<table>" + t.o.map((o, k) => `<tr${k === t.a ? ' class="lv1"' : ""}><td>${"ABCDEFGH"[k]}. ${esc(txt(o))}${k === t.a ? " ✔" : ""}</td><td class="n" style="width:60px">${dem[k] || 0}</td><td style="width:220px"><span class="bar" style="width:${sub ? 200 * (dem[k] || 0) / sub : 0}px"></span></td></tr>`).join("") + "</table>";
+    if (rows.length) h += `<table><tr><th style="width:150px">Nhóm</th><th>Câu trả lời</th><th style="width:70px">❤️ Bạn</th><th style="width:330px">Nhận xét của thầy cô</th></tr>` + rows.map(([d, g]) => {
+      const b = (d.ban || {})[id] || {}, liked = d.nx && d.nx["like." + id], cm = (b.cm || []).map(c => `<div style="font-size:13px;color:#555">💬 ${esc(c.g || "")}: ${esc(c.t || "")}</div>`).join("");
+      return `<tr${g ? (g.ok ? ' class="lv1"' : ' class="lv3"') : ""} data-cid="${esc(d.clientId)}"><td><b>${esc(d.name)}</b></td><td>${esc(traLoi(t, id, d))}${cm}</td><td class="n">${b.n || 0}</td>
+        <td><div style="display:flex;gap:4px"><input data-nx value="${esc((d.nx && d.nx[id]) || "")}" placeholder="Nhận xét cho nhóm…" style="flex:1;font:inherit;font-size:14px;padding:4px;border:1px solid #cbd5e1;border-radius:6px">
+        <button class="btn" type="button" data-gui title="Gửi nhận xét">Gửi</button><button class="btn" type="button" data-khen title="Khen nhóm này">${liked ? "⭐ Đã khen" : "👍 Khen"}</button></div></td></tr>`; }).join("") + "</table>"
+      + `<div style="display:flex;gap:6px;margin:6px 0"><input data-chung placeholder="Nhận xét chung: gửi cho mọi nhóm đã nộp mà chưa có nhận xét…" style="flex:1;font:inherit;font-size:15px;padding:6px;border:1px solid #94a3b8;border-radius:8px"><button class="btn keybtn" type="button" data-guichung>Gửi nhận xét chung</button></div>`;
     else h += "<p>Chưa có nhóm nộp câu này.</p>";
-    return h; };
-  box.innerHTML = `<div class="pg" style="font-size:18px"><div class="tools"><button class="btn" data-r type="button">↻ Cập nhật</button><button class="btn" data-c type="button">✕ Đóng</button></div>
-   <h2>📊 ${esc(tieuDe)}</h2><div>Buổi ${esc(GV.ctx().buoi || "")} · ${docs.length} nhóm/học sinh</div>
+    return h + "</div>"; };
+  box.innerHTML = `<div class="pg" style="font-size:17px"><div class="tools"><span class="tk-msg" style="margin-right:auto;color:#0c665e"></span><button class="btn" data-r type="button">↻ Cập nhật</button><button class="btn" data-c type="button">✕ Đóng</button></div>
+   <h2>📊 ${esc(tieuDe)}</h2><div>Buổi ${esc(GV.ctx().buoi || "")} · ${docs.length} nhóm/học sinh · Viết nhận xét đại diện cho một nhóm, các nhóm còn lại dùng ô nhận xét chung.</div>
    ${ids.length ? ids.map(one).join("") : "<p>Hoạt động này không có câu hỏi để thống kê.</p>"}</div>`;
   document.body.appendChild(box);
+  if (cuon) box.scrollTop = cuon;
+  const msg = m => { box.querySelector(".tk-msg").textContent = m; };
+  const lai = () => { const y = box.scrollTop; box.remove(); thongKe(ids, tieuDe, y); };
+  const chay = async (nut, f) => { nut.disabled = true; const cu = nut.textContent; nut.textContent = "…"; try { await f(); msg("✓ Đã gửi"); lai(); } catch (e) { msg("Chưa gửi được: " + (e.message || e)); nut.disabled = false; nut.textContent = cu; } };
+  box.querySelectorAll(".tk-q").forEach(qd => { const id = qd.dataset.id;
+    qd.querySelector("[data-chot1]").onclick = () => { GV.setKeys({[id]: GV.keys()[id] ? null : true}); lai(); };
+    qd.querySelector("[data-ban1]").onclick = () => { GV.setKeys({["ban." + id]: GV.keys()["ban." + id] ? null : true}); lai(); };
+    qd.querySelectorAll("tr[data-cid]").forEach(tr => { const cid = tr.dataset.cid, ip = tr.querySelector("[data-nx]");
+      const gui = () => chay(tr.querySelector("[data-gui]"), () => GV.comment(id, cid, ip.value.trim()));
+      tr.querySelector("[data-gui]").onclick = gui; ip.onkeydown = e => { if (e.key === "Enter") gui(); };
+      tr.querySelector("[data-khen]").onclick = e => chay(e.currentTarget, () => GV.like(id, cid)); });
+    const gc = qd.querySelector("[data-guichung]");
+    if (gc) gc.onclick = () => { const v = qd.querySelector("[data-chung]").value.trim(); if (!v) { msg("Nhập nội dung nhận xét chung trước."); return; }
+      const ds = (GV.docs() || []).filter(d => d.sub && d.sub[id] && !(d.nx && d.nx[id]));
+      if (!ds.length) { msg("Mọi nhóm đã nộp đều đã có nhận xét."); return; }
+      chay(gc, async () => { for (const d of ds) await GV.comment(id, d.clientId, v); }); };
+  });
   box.querySelector("[data-c]").onclick = () => box.remove();
-  box.querySelector("[data-r]").onclick = () => { box.remove(); thongKe(ids, tieuDe); };
+  box.querySelector("[data-r]").onclick = () => { GV.refresh && GV.refresh(); setTimeout(lai, 1500); };
   box.addEventListener("click", e => { if (e.target === box) box.remove(); });
 }
 
