@@ -261,6 +261,16 @@ function ghiBai(id){
 }
 function tcClose(){ if (!TC) return; if (document.fullscreenElement) document.exitFullscreen(); TC.w.remove(); TC = null; }
 document.addEventListener("gv-update", tcSync);
+/* Ghi bài ẩn mặc định trên trang giáo viên và màn hình chiếu; chốt (bấm Chốt ghi bài / 📝 Chiếu ghi bài) mới hiện */
+const ghiCss = document.createElement("style"); ghiCss.textContent = ".concept-wrap:not(.da-chot)>.concept.ghi{display:none}"; document.head.appendChild(ghiCss);
+function ghiHien(){ const K = GV.keys();
+  document.querySelectorAll("[data-concept]").forEach(w => w.classList.toggle("da-chot", !!K[w.dataset.concept]));
+  const d = tcDoc(); if (!d) return;
+  d.querySelectorAll("[data-concept]").forEach(w => { const id = w.dataset.concept, src = document.querySelector('[data-concept="' + id + '"] .concept');
+    let c = w.querySelector(".tc-ghi");
+    if (K[id] && src && !c) { c = d.createElement("div"); c.className = "tc-ghi concept ghi"; c.innerHTML = src.innerHTML; w.appendChild(c); }
+    if (!K[id] && c) c.remove(); }); }
+setInterval(ghiHien, 700); document.addEventListener("gv-update", ghiHien);
 document.addEventListener("keydown", e => { if (TC && e.key === "Escape" && !document.querySelector(".dd-rep")) tcClose(); });
 
 /* Thống kê một nhóm câu (một câu / một hoạt động) – kèm nhận xét, khen từng nhóm; nhận xét chung; mở nhận xét chéo */
