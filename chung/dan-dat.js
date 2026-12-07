@@ -305,6 +305,7 @@ function thongKe(ids, tieuDe, cuon){
     return h + "</div>"; };
   box.innerHTML = `<div class="pg" style="font-size:17px"><div class="tools"><span class="tk-msg" style="margin-right:auto;color:#0c665e"></span><button class="btn" data-r type="button">↻ Cập nhật</button><button class="btn" data-c type="button">✕ Đóng</button></div>
    <h2>📊 ${esc(tieuDe)}</h2><div>Buổi ${esc(GV.ctx().buoi || "")} · ${docs.length} nhóm/học sinh · Viết nhận xét đại diện cho một nhóm, các nhóm còn lại dùng ô nhận xét chung.</div>
+   ${bieuDo(ids, "Biểu đồ tỉ lệ đúng / sai")}
    ${ids.length ? ids.map(one).join("") : "<p>Hoạt động này không có câu hỏi để thống kê.</p>"}</div>`;
   document.body.appendChild(box);
   if (cuon) box.scrollTop = cuon;
@@ -357,6 +358,26 @@ function xepHang(phamVi){
   box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { box.remove(); xepHang(b.dataset.p); });
   box.addEventListener("click", e => { if (e.target === box) box.remove(); });
 }
+/* ---------- Biểu đồ (HTML/CSS, in được) ---------- */
+const MAU = {ok: "#16a34a", sai: "#dc2626", tl: "#2563eb", chua: "#cbd5e1"};
+function soLieu(ids){ const docs = GV.docs() || [], T = LES.TASKS;
+  return ids.map(id => { let ok = 0, sai = 0, tl = 0; docs.forEach(d => { if (!(d.sub && d.sub[id])) return; const g = LES.grade(id, d); if (g) g.ok ? ok++ : sai++; else tl++; });
+    return {id, label: T[id].label || id, ok, sai, tl, chua: Math.max(0, docs.length - ok - sai - tl)}; }); }
+function bieuDo(ids, tieuDe){
+  const R = soLieu(ids); if (!R.length) return "";
+  const tong = R.reduce((s, r) => ({ok: s.ok + r.ok, sai: s.sai + r.sai, tl: s.tl + r.tl, chua: s.chua + r.chua}), {ok: 0, sai: 0, tl: 0, chua: 0});
+  const n = tong.ok + tong.sai + tong.tl + tong.chua || 1, p = k => 100 * tong[k] / n;
+  const a1 = p("ok"), a2 = a1 + p("sai"), a3 = a2 + p("tl");
+  const tron = `<div style="width:150px;height:150px;border-radius:50%;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:conic-gradient(${MAU.ok} 0 ${a1}%,${MAU.sai} ${a1}% ${a2}%,${MAU.tl} ${a2}% ${a3}%,${MAU.chua} ${a3}% 100%);position:relative">
+    <div style="position:absolute;inset:32px;background:#fff;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.2"><div><b style="font-size:24px;color:${MAU.ok}">${tong.ok + tong.sai ? Math.round(100 * tong.ok / (tong.ok + tong.sai)) : 0}%</b><br>đúng</div></div></div>`;
+  const cot = R.map(r => { const m = r.ok + r.sai + r.tl + r.chua || 1, w = k => (100 * r[k] / m).toFixed(1) + "%";
+    return `<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:14px"><div style="width:190px;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" title="${esc(r.label)}">${esc(r.label)}</div>
+      <div style="flex:1;display:flex;height:20px;border-radius:5px;overflow:hidden;background:${MAU.chua};-webkit-print-color-adjust:exact;print-color-adjust:exact">${["ok", "sai", "tl"].map(k => r[k] ? `<div style="width:${w(k)};background:${MAU[k]};color:#fff;font-size:12px;text-align:center;line-height:20px">${r[k]}</div>` : "").join("")}</div>
+      <div style="width:70px;text-align:right">${r.ok + r.sai ? Math.round(100 * r.ok / (r.ok + r.sai)) + "%" : "–"}</div></div>`; }).join("");
+  const chu = `<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:4px">${[["ok", "Đúng"], ["sai", "Chưa đúng"], ["tl", "Tự luận đã nộp"], ["chua", "Chưa nộp"]].map(([k, t]) => `<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${MAU[k]};vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact"></i> ${t}: <b>${tong[k]}</b></span>`).join("")}</div>`;
+  return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;margin:10px 0;break-inside:avoid"><b>${esc(tieuDe || "Biểu đồ kết quả")}</b>
+    <div style="display:flex;gap:18px;align-items:center;margin-top:6px">${tron}<div style="flex:1;min-width:0"><div style="display:flex;font-size:12px;color:#555"><div style="width:198px"></div><div style="flex:1">Số nhóm theo câu</div><div style="width:70px;text-align:right">Tỉ lệ đúng</div></div>${cot}</div></div>${chu}</div>`;
+}
 /* ---------- báo cáo ---------- */
 function stats(){
   const docs = GV.docs() || [], ids = LES.TASK_IDS, T = LES.TASKS;
@@ -385,6 +406,7 @@ function report(){
    <div>Buổi học: <b>${esc(c.buoi)}</b> · Lúc: ${new Date().toLocaleString("vi-VN")} · Đánh giá theo mức hoàn thành (CV 5588), không phải điểm số.</div>
    <div class="kpi"><div><b>${docs.length}</b>nhóm / học sinh</div><div><b>${pc(avgS)}</b>câu đã nộp (trung bình)</div><div><b>${lvN[1]}</b>Hoàn thành tốt</div><div><b>${lvN[2]}</b>Hoàn thành</div><div><b>${lvN[3]}</b>Chưa hoàn thành</div></div>
    ${hard.length ? `<p>⚠️ Câu nhiều nhóm làm chưa đúng: ${hard.map(x => `<b>${esc(x.label)}</b> (${x.ok}/${x.gr} đúng)`).join("; ")} → nên giảng lại.</p>` : ""}
+   ${bieuDo(LES.TASK_IDS, "Biểu đồ tỉ lệ đúng / sai theo từng câu của bài")}
    <h3>1. Kết quả theo nhóm / học sinh</h3>
    <table><tr><th>#</th><th>Nhóm / Học sinh</th><th>Đã nộp</th><th>Câu chấm được: đúng</th><th>Câu tự luận</th><th>Nhận xét / Khen</th><th>Mức</th></tr>
    ${perG.map((g, i) => `<tr class="lv${g.lv}"><td class="n">${i + 1}</td><td>${esc(g.name)}</td><td class="n">${g.sub}/${LES.TASK_IDS.length}</td><td class="n">${g.gr ? g.ok + "/" + g.gr : "–"}</td><td class="n">${g.open}</td><td class="n">${g.nx} / ${g.like}</td><td>${LV[g.lv]}</td></tr>`).join("") || '<tr><td colspan="7">Chưa có bài nộp.</td></tr>'}</table>
@@ -435,6 +457,10 @@ function word(nut, R){
     N.push(T([7, 37, 14, 16, 12, 14], [["<b>TT</b>", "<b>Nhóm / Học sinh</b>", "<b>Đã nộp</b>", "<b>Đúng / chấm được</b>", "<b>Tự luận</b>", "<b>Mức</b>"]]
       .concat(R.perG.map((g, i) => [String(i + 1), e(g.name || ""), g.sub + "/" + LES.TASK_IDS.length, g.gr ? g.ok + "/" + g.gr : "–", String(g.open), LV[g.lv]]))
       .concat(R.perG.length ? [] : [["", "Chưa có bài nộp", "", "", "", ""]]), {dau: 1, nho: 1}));
+    const nxDong = R.docs.map(d => { const L = Object.keys(d.nx || {}).filter(k => k.indexOf("like.") !== 0 && d.nx[k]).map(k => ((LES.TASKS[k] || {}).label || k) + ": " + d.nx[k]);
+      const khen = Object.keys(d.nx || {}).filter(k => k.indexOf("like.") === 0).length; return [d.name || "", L, khen]; }).filter(x => x[1].length || x[2]);
+    if (nxDong.length) { N.push(P("<i>Nhận xét của giáo viên cho từng nhóm / học sinh:</i>", {truoc: 4}));
+      N.push(T([25, 60, 15], [["<b>Nhóm / Học sinh</b>", "<b>Nhận xét</b>", "<b>Số lần khen</b>"]].concat(nxDong.map(x => [e(x[0]), e(x[1].join("; ")), String(x[2])])), {dau: 1, nho: 1})); }
     N.push(P("<b>4. Kết quả theo câu hỏi</b>", {truoc: 6}));
     N.push(T([9, 59, 14, 18], [["<b>Câu</b>", "<b>Nội dung</b>", "<b>Số nhóm nộp</b>", "<b>Tỉ lệ đúng</b>"]]
       .concat(R.perQ.map(x => [e(x.label || ""), e(x.q.slice(0, 160)), x.sub + "/" + R.docs.length, x.gr ? Math.round(100 * x.ok / x.gr) + "% (" + x.ok + "/" + x.gr + ")" : x.type === "open" ? "Tự luận" : "–"])), {dau: 1, nho: 1}));
