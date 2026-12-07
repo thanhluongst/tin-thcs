@@ -45,26 +45,31 @@ if (!window.GV) {
   const grp = []; if (useId) { let k = 0; all.forEach(a => { if (a.id) k = acts.indexOf(a); else { const nx = all.slice(all.indexOf(a)).find(x => x.id); k = nx ? acts.indexOf(nx) : acts.length - 1; } grp.push([a, k]); }); } else all.forEach((a, i) => grp.push([a, i]));
   if (acts.length !== N) console.warn("dan-dat: số hoạt động trên trang (" + acts.length + ") khác STAGES (" + N + ")");
   let last = -1, wait = null;
+  let FOCUS = 0;   /* thầy cô đang chiếu hoạt động thứ FOCUS: học sinh chỉ thấy đúng hoạt động đó */
   function apply(lim){
-    grp.forEach(([a, i]) => { a.hidden = lim > 0 && i >= lim; });
+    grp.forEach(([a, i]) => { a.hidden = lim > 0 && (FOCUS ? i !== Math.min(FOCUS, lim) - 1 : i >= lim); });
     document.querySelectorAll("main section.part:not(#theo-doi)").forEach(s => {
       const as = [...s.querySelectorAll(".act")]; s.hidden = lim > 0 && as.length && as.every(a => a.hidden);
       const t = document.querySelector('.toc a[data-stage="' + s.id + '"]'); if (t) t.classList.toggle("dd-off", s.hidden); });
     if (wait) { wait.remove(); wait = null; }
-    if (lim > 0 && lim < acts.length) {
+    if (lim > 0 && (FOCUS || lim < acts.length)) {
       wait = document.createElement("div"); wait.className = "dd-wait";
-      wait.innerHTML = '<span>⏳</span> Em làm xong các hoạt động trên rồi chờ thầy cô mở hoạt động tiếp theo nhé!';
-      acts[lim - 1].after(wait);
+      wait.innerHTML = FOCUS ? '<span>👀</span> Cả lớp đang làm hoạt động này cùng thầy cô. Làm xong, em chờ thầy cô chuyển hoạt động tiếp theo nhé!'
+        : '<span>⏳</span> Em làm xong các hoạt động trên rồi chờ thầy cô mở hoạt động tiếp theo nhé!';
+      acts[(FOCUS ? Math.min(FOCUS, lim) : lim) - 1].after(wait);
     }
     if (lim > last && last >= 0 && lim > 0) { const a = acts[lim - 1]; a.classList.remove("dd-new"); void a.offsetWidth; a.classList.add("dd-new");
       setTimeout(() => a.scrollIntoView({behavior: "smooth", block: "start"}), 150); if (window.FX) FX.play("ding"); }
     last = lim;
   }
   let lastX = 0;
-  document.addEventListener("hs-rev", e => { const d = e.detail || {}; apply(d.online ? Math.min(moOf(d.rev), acts.length) : 0);
-    /* thầy cô đang chiếu hoạt động thứ x (khoá "xem.<x>"): máy học sinh cuộn theo */
+  document.addEventListener("hs-rev", e => { const d = e.detail || {};
     let x = 0; Object.keys(d.rev || {}).forEach(k => { const m = /^xem\.(\d+)$/.exec(k); if (m && d.rev[k]) x = +m[1]; });
-    if (d.online && x && x !== lastX && moOf(d.rev) > 0) { lastX = x; const t = acts[Math.min(x, acts.length) - 1]; if (t && !t.hidden) setTimeout(() => t.scrollIntoView({behavior: "smooth", block: "start"}), 250); } });
+    const lim = d.online ? Math.min(moOf(d.rev), acts.length) : 0;
+    FOCUS = lim > 0 ? Math.min(x, acts.length) : 0;
+    apply(lim);
+    /* chuyển sang hoạt động mới: đưa lên đầu màn hình */
+    if (FOCUS && FOCUS !== lastX) { lastX = FOCUS; const t = acts[FOCUS - 1]; if (t) setTimeout(() => t.scrollIntoView({block: "start"}), 200); } });
   return;
 }
 
