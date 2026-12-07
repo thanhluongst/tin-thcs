@@ -37,6 +37,7 @@ document.head.appendChild(css);
 
 /* ================= HỌC SINH ================= */
 if (!window.GV) {
+  if (/[?&]xem=gv/.test(location.search)) return;   /* khung trình chiếu trên máy thầy cô: luôn thấy cả bài */
   /* Hoạt động chính có id (hd-…, ghi-…); khối phụ không id (video, hình khởi động, gắn nhãn…) đi kèm hoạt động chính ngay sau nó */
   const all = [...document.querySelectorAll("main section.part:not(#theo-doi) .act")];
   const main = all.filter(a => a.id), useId = main.length === N;
@@ -59,7 +60,11 @@ if (!window.GV) {
       setTimeout(() => a.scrollIntoView({behavior: "smooth", block: "start"}), 150); if (window.FX) FX.play("ding"); }
     last = lim;
   }
-  document.addEventListener("hs-rev", e => { const d = e.detail || {}; apply(d.online ? Math.min(moOf(d.rev), acts.length) : 0); });
+  let lastX = 0;
+  document.addEventListener("hs-rev", e => { const d = e.detail || {}; apply(d.online ? Math.min(moOf(d.rev), acts.length) : 0);
+    /* thầy cô đang chiếu hoạt động thứ x (khoá "xem.<x>"): máy học sinh cuộn theo */
+    let x = 0; Object.keys(d.rev || {}).forEach(k => { const m = /^xem\.(\d+)$/.exec(k); if (m && d.rev[k]) x = +m[1]; });
+    if (d.online && x && x !== lastX && moOf(d.rev) > 0) { lastX = x; const t = acts[Math.min(x, acts.length) - 1]; if (t && !t.hidden) setTimeout(() => t.scrollIntoView({behavior: "smooth", block: "start"}), 250); } });
   return;
 }
 
@@ -190,6 +195,8 @@ function tcOpen(){
    <select data-m title="Học sinh xem"><option value="tu">🧭 HS tự do</option><option value="gv">🧭 Theo thầy cô</option></select>
    <button class="btn keybtn" type="button" data-mo>🔓 Mở đến đây</button>
    <span class="cur"></span><span class="sp"></span>
+   <b class="ma" title="Mã buổi học" style="font-size:22px;letter-spacing:2px;color:#0c665e;background:#e6f4f1;border-radius:8px;padding:2px 10px">${esc(c.buoi || "")}</b>
+   <button class="btn" type="button" data-cl>📋 Chép link</button><button class="btn" type="button" data-qr>QR</button>
    <button class="btn" type="button" data-tk>📊 Thống kê HĐ</button><button class="btn" type="button" data-bc>📊 Cả bài</button>
    <button class="btn" type="button" data-chot>✅ Chốt đáp án HĐ</button><button class="btn" type="button" data-ban>❤️ Mở bình chọn HĐ này</button>
    <button class="btn" type="button" data-xh>🏆 Xếp hạng</button>
@@ -209,20 +216,35 @@ function tcOpen(){
       const b = d.createElement("button"); b.className = "tc-q"; b.type = "button"; b.textContent = "📊 Thống kê câu"; b.title = "Thống kê câu trả lời của các nhóm cho câu này";
       b.onclick = e => { e.preventDefault(); e.stopPropagation(); thongKe([s.dataset.task], "Câu " + (LES.TASKS[s.dataset.task].label || "")); };
       s.prepend(b); });
-    d.addEventListener("scroll", () => { clearTimeout(TC.t); TC.t = setTimeout(tcSync, 150); }, {passive: true});
+    d.addEventListener("scroll", () => { clearTimeout(TC.t); TC.t = setTimeout(tcSync, 150); clearTimeout(TC.f); TC.f = setTimeout(tcFollow, 1500); }, {passive: true});
     tcSync(); };
   bar.querySelector("[data-k]").onchange = e => { if (e.target.value === "slide") { tcClose(); window.ChieuHD && ChieuHD.open(); } };
-  bar.querySelector("[data-m]").onchange = e => { setMo(e.target.value === "gv" ? tcIdx(tcAct()) : 0); tcSync(); };
-  bar.querySelector("[data-mo]").onclick = () => { setMo(tcIdx(tcAct())); tcSync(); };
+  bar.querySelector("[data-m]").onchange = e => { setMo(e.target.value === "gv" ? tcIdx(tcAct()) : 0); if (e.target.value === "gv") setTimeout(tcFollow, 300); tcSync(); };
+  bar.querySelector("[data-mo]").onclick = () => { setMo(tcIdx(tcAct())); setTimeout(tcFollow, 300); tcSync(); };
   bar.querySelector("[data-tk]").onclick = () => { const a = tcAct(); thongKe(tcIds(a), tcTen(a)); };
   bar.querySelector("[data-bc]").onclick = () => { report(); const r = document.querySelector(".dd-rep:last-of-type"); if (r) r.classList.add("top"); };
   bar.querySelector("[data-chot]").onclick = () => { const ids = tcIds(tcAct()), on = ids.every(id => GV.keys()[id]), o = {}; ids.forEach(id => o[id] = on ? null : true); GV.setKeys(o); setTimeout(tcSync, 200); };
   bar.querySelector("[data-ban]").onclick = () => { const ids = tcIds(tcAct()), on = ids.every(id => GV.keys()["ban." + id]), o = {}; ids.forEach(id => o["ban." + id] = on ? null : true); GV.setKeys(o); setTimeout(tcSync, 200); };
   bar.querySelector("[data-xh]").onclick = () => xepHang();
+  bar.querySelector("[data-qr]").onclick = tcQR;
+  bar.querySelector("[data-cl]").onclick = e => { const b = e.currentTarget, l = tcLink();
+    (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { b.textContent = "✓ Đã chép"; }, () => { prompt("Chép link này gửi học sinh:", l); }).then(() => setTimeout(() => b.textContent = "📋 Chép link", 2000)); };
   bar.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { TC.z = Math.max(.7, Math.min(2.2, TC.z + .1 * b.dataset.z)); const d = tcDoc(); if (d) d.documentElement.style.zoom = TC.z; });
   bar.querySelector("[data-full]").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen && w.requestFullscreen(); };
   bar.querySelector("[data-x]").onclick = tcClose;
 }
+/* Theo thầy cô: dừng cuộn ở hoạt động nào thì học sinh được mở và cuộn đến hoạt động đó */
+function tcFollow(){ if (!TC || !mo()) return; const i = tcIdx(tcAct()), K = GV.keys();
+  if (K["xem." + i] && mo() >= i) return;
+  const o = {}; Object.keys(K).forEach(k => { if (/^xem\.\d+$/.test(k)) o[k] = null; }); o["xem." + i] = true;
+  if (i > mo()) { Object.keys(K).forEach(k => { if (/^mo\.\d+$/.test(k)) o[k] = null; }); o["mo." + i] = true; }
+  GV.setKeys(o); tcSync(); }
+function tcLink(){ const u = new URL("index.html", location.href); u.search = ""; u.searchParams.set("buoi", GV.ctx().buoi); const R = (window.APP_CONFIG || {}).RIENG; if (R) { u.searchParams.set("sv", R.sv); if (R.fb) u.searchParams.set("fb", R.fb); } return u.toString(); }
+function tcQR(){ const l = tcLink(), box = document.createElement("div"); box.className = "dd-rep top"; let img = "";
+  try { const q = window.qrcode(0, "M"); q.addData(l); q.make(); img = '<img alt="Mã QR" style="width:min(60vh,420px);image-rendering:pixelated" src="' + q.createDataURL(8, 2) + '">'; } catch (e) {}
+  box.innerHTML = '<div class="pg" style="text-align:center"><div class="tools"><button class="btn" data-c type="button">✕ Đóng</button></div><h2>Quét mã để vào buổi học</h2>' + img
+    + '<div style="font-size:44px;font-weight:800;letter-spacing:3px;color:#0c665e;margin:8px 0">' + esc(GV.ctx().buoi) + '</div><div style="word-break:break-all;font-size:15px">' + esc(l) + "</div></div>";
+  document.body.appendChild(box); box.querySelector("[data-c]").onclick = () => box.remove(); box.addEventListener("click", e => { if (e.target === box) box.remove(); }); }
 function tcClose(){ if (!TC) return; if (document.fullscreenElement) document.exitFullscreen(); TC.w.remove(); TC = null; }
 document.addEventListener("gv-update", tcSync);
 document.addEventListener("keydown", e => { if (TC && e.key === "Escape" && !document.querySelector(".dd-rep")) tcClose(); });
