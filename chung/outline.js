@@ -146,7 +146,8 @@ function mount(opts){
     }
     if (scroll) {
       const target = !F ? document.body : document.getElementById(F.id);
-      const top = target ? target.getBoundingClientRect().top + window.scrollY - 72 : 0;
+      const toc = document.querySelector("nav.toc"), off = (toc && getComputedStyle(toc).display !== "none" ? toc.offsetHeight : 0) + 12;
+      const top = target ? target.getBoundingClientRect().top + window.scrollY - off : 0;
       window.scrollTo({top: F ? Math.max(0, top) : 0});
     }
   }
@@ -203,4 +204,40 @@ function mount(opts){
 }
 
 window.Outline = {mount};
+function trinhChieu(){
+  /* 6. Chế độ TRÌNH CHIẾU (tập trung nội dung): ẩn đầu trang, mục lục, thanh tiến trình, chân trang;
+        chữ to; toàn màn hình. Bật/tắt: nút "Trình chiếu" hoặc phím F; Esc để thoát; ← → chuyển phần. */
+  const body = document.body;
+  const tcBtn = el("button", {class: "tt-nut", type: "button", title: "Trình chiếu – tập trung nội dung (phím F)"});
+  const lab = () => { const on = body.classList.contains("tt"); tcBtn.innerHTML = on ? "✕ Thoát trình chiếu" : "⛶ Trình chiếu"; tcBtn.setAttribute("aria-pressed", on); };
+  function tt(on){
+    if (on === body.classList.contains("tt")) return;
+    body.classList.toggle("tt", on); lab();
+    try {
+      if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    } catch(e) {}
+    const L = window.Outline.last, f = L && L.current(), t = f && document.getElementById(f.id);
+    window.scrollTo({top: t ? Math.max(0, t.getBoundingClientRect().top + window.scrollY - 12) : 0});
+  }
+  tcBtn.addEventListener("click", () => tt(!body.classList.contains("tt")));
+  lab(); body.appendChild(tcBtn);
+  window.Outline.trinhChieu = tt;
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && body.classList.contains("tt")) tt(false); });
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (document.querySelector(".chieu, .zoom-ov, .dd-rep, .tiep-nen")) return;
+    const on = body.classList.contains("tt");
+    if (e.key === "f" || e.key === "F") { e.preventDefault(); tt(!on); }
+    else if (on && e.key === "Escape") tt(false);
+    else if (on && /^(ArrowRight|ArrowLeft|PageDown|PageUp)$/.test(e.key)) {
+      const pg = document.querySelector(".pager:not([hidden])"); if (!pg) return;
+      const btn = pg.querySelectorAll("button")[/Right|Down/.test(e.key) ? 1 : 0];
+      if (btn && !btn.hidden) { e.preventDefault(); btn.click(); }
+    }
+  });
+
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trinhChieu); else trinhChieu();
 })();
