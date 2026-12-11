@@ -687,3 +687,7 @@ body.tt-khung .tt-nut{display:none!important}
 /* Ghi bài: học sinh tự mở/đóng */
 .btn.ghi-mo{justify-self:start;border:2px dashed var(--accent);color:var(--accent);background:var(--surface);font-weight:700}
 .btn.ghi-mo[aria-expanded="true"]{border-style:solid;background:var(--accent-soft)}
+
+/* hộp xác nhận tên (hs.js xacNhan) */
+.xn-hop{max-width:440px;text-align:center}.xn-ten{font-size:22px;margin:12px 0}.xn-ten b{color:#1d4ed8}.xn-nut{justify-content:center;gap:12px}.xn-nut .btn{font-size:18px;padding:10px 22px}
+.mx-doi{border:0;background:none;cursor:pointer;font-size:13px;padding:0 2px;opacity:.55}.mx-doi:hover{opacity:1}

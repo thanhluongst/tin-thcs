@@ -428,6 +428,34 @@ function updateModeUI(){
   if (/^Nhóm \d+$/.test(nm.value) && !nm.dataset.touched && document.activeElement !== nm) nm.value = "";
   $("dash-open-h").textContent = groupsOn() ? "Mở bài" : "";
 }
+/* ✅ Hỏi lại cho chắc trước khi khoá tên: tránh học sinh chọn nhầm tên / nhóm */
+function xacNhan(ten){
+  return new Promise(ok => {
+    const box = el("div", {class: "tiep-nen", role: "dialog", "aria-modal": "true", "aria-label": "Xác nhận tên"});
+    box.innerHTML = '<div class="tiep-hop xn-hop"><h2>🙋 Em kiểm tra lại nhé</h2><p class="xn-ten">Em là <b>' + esc(ten) + '</b>, đúng không?</p>'
+      + '<div class="row xn-nut"><button class="btn primary" type="button" data-y>✔ Đúng</button><button class="btn" type="button" data-n>↩ Chọn lại</button></div></div>';
+    document.body.appendChild(box);
+    const xong = v => { box.remove(); ok(v); };
+    box.querySelector("[data-y]").onclick = () => xong(true);
+    box.querySelector("[data-n]").onclick = () => xong(false);
+    box.querySelector("[data-y]").focus();
+  });
+}
+const daNop = () => Object.keys(S.sub || {}).some(k => S.sub[k]);
+/* Đổi tên/nhóm: chưa nộp câu nào thì tự đổi; đã nộp thì cần thầy cô bấm "Cho chọn lại" (khoá "doiten" trong nhận xét) */
+function capNhatDoiTen(){
+  const on = mode === "online", duoc = on && !LAN && (!daNop() || !!S.moDoi);
+  if (!LAN) $("hs-name").readOnly = on && !duoc;
+  let b = $("doi-ten");
+  if (!b && $("leave")) { b = el("button", {class: "btn", id: "doi-ten", type: "button"}, "✏️ Đổi tên/nhóm"); $("leave").before(b); b.addEventListener("click", doiTen); }
+  if (b) { b.hidden = !duoc; b.classList.toggle("primary", !!S.moDoi); }
+}
+function doiTen(){
+  S.moDoi = false;
+  if (qTiep) { saveLocal(); hocTiep(); return; }
+  const ten = S.name; leaveSession(); S.name = ten; nm.readOnly = false; nm.value = ten || ""; saveLocal(); nm.focus(); nm.select();
+  setSync("✏️ Em sửa lại tên cho đúng rồi bấm Vào buổi học. Bài đã làm vẫn giữ nguyên.");
+}
 function renderGroups(){
   if (!groupsOn()) return;
   const box = $("gchips"); box.innerHTML = "";
@@ -435,7 +463,7 @@ function renderGroups(){
     const k = "g" + i, g = groupData(k);
     const b = el("button", {class:"gchip", type:"button", "aria-pressed": k === S.active ? "true" : "false", title: g.name},
       '<span class="gn">' + esc(g.name || ("Nhóm " + i)) + '</span><span class="gc">' + countSub(g) + "/" + TASK_IDS.length + "</span>");
-    b.addEventListener("click", () => switchGroup(k));
+    b.addEventListener("click", async () => { if (k === S.active) return; if (!isTeacher() && !(await xacNhan(g.name || ("Nhóm " + i)))) return; switchGroup(k); });
     box.appendChild(b);
   }
   if (S.ngroups < 20) {
@@ -445,7 +473,7 @@ function renderGroups(){
   }
 }
 let outline = null;
-function renderAll(){ renders.forEach(r => r()); updateProgress(); updateModeUI(); renderGroups(); if (dashOn()) renderDash(); if (outline) outline.update(); }
+function renderAll(){ renders.forEach(r => r()); updateProgress(); updateModeUI(); capNhatDoiTen(); renderGroups(); if (dashOn()) renderDash(); if (outline) outline.update(); }
 
 /* tên */
 const nm = $("hs-name");
@@ -607,6 +635,8 @@ function applyStatus(rev, nx, ban){
   S.laiDa = S.laiDa || {}; const redo = [];
   Object.keys(nx).forEach(k => { if (k.indexOf("lai.") !== 0) return; const id = k.slice(4);
     if (!TASKS[id] || S.laiDa[id] === nx[k]) return; S.laiDa[id] = nx[k]; if (S.sub[id]) { S.sub[id] = false; redo.push(id); } });
+  /* 🔄 Thầy cô bấm "Cho chọn lại": mở khoá để máy này chọn lại tên / nhóm */
+  const moDoi = nx.doiten && S.doiDa !== nx.doiten; if (moDoi) { S.doiDa = nx.doiten; S.moDoi = true; saveLocal(); }
   /* 🎉 Thầy cô khen cả lớp */
   const kl = Object.keys(rev || {}).find(k => /^kl\.\d+\./.test(k) && rev[k] && !REV[k]);
   REV = rev; NX = nx; BAN = ban || {}; renderAll(); celebrateNew();
@@ -617,6 +647,7 @@ function applyStatus(rev, nx, ban){
     const L = ["Cả lớp làm rất tốt! 👏", "Các nhóm hợp tác rất tích cực! 🤝", "Cả lớp hoàn thành xuất sắc hoạt động này! 🌟", "Thầy cô rất tự hào về cả lớp! 💪"];
     window.Khen.lop(L[+kl.split(".")[1]] || L[0]); }
   revEvt();
+  if (moDoi) { setSync("🔄 Thầy cô đã cho em chọn lại tên/nhóm: bấm nút ✏️ Đổi tên/nhóm."); const b = $("doi-ten"); if (b) b.scrollIntoView({behavior: "smooth", block: "center"}); return; }
   if (banMore && !(newNx || newLike)) setSync("Các bạn vừa bình chọn bài của em lúc " + stamp() + ".");
   if (newNx || newLike) setSync("Thầy cô vừa " + (newNx && newLike ? "gửi nhận xét và khen" : newLike ? "khen câu trả lời của em" : "gửi nhận xét mới") + " lúc " + stamp() + ".");
 }
@@ -707,8 +738,12 @@ function leaveSession(){
   saveLocal(); renderAll();
 }
 nm.addEventListener("input", () => { nm.dataset.touched = "1"; });
-$("join-go").addEventListener("click", joinSession);
-$("buoi").addEventListener("keydown", e => { if (e.key === "Enter") joinSession(); });
+async function vaoBuoi(){
+  if (API.normSession($("buoi").value) && (S.name || "").trim() && !(/^Nhóm \d+$/.test(S.name) && !nm.dataset.touched) && !(await xacNhan(S.name))) { nm.focus(); nm.select(); return; }
+  joinSession();
+}
+$("join-go").addEventListener("click", vaoBuoi);
+$("buoi").addEventListener("keydown", e => { if (e.key === "Enter") vaoBuoi(); });
 $("leave").addEventListener("click", leaveSession);
 
 /* Link có ?buoi=MÃ thì điền sẵn mã buổi học */
@@ -747,6 +782,7 @@ function hocTiep(){
       ds.querySelectorAll("[data-cid]").forEach(b => b.onclick = () => chon(b.dataset.cid, b));
     } catch (e) { ds.textContent = "Chưa tải được danh sách: " + e.message; } };
   const chon = async (cid, b) => {
+    if (!(await xacNhan(b.querySelector("b").textContent))) return;
     msg.textContent = "Đang lấy lại bài…"; box.querySelectorAll("button").forEach(x => x.disabled = true);
     try {
       const j = await API.claim(window.LESSON.id, qBuoi, cid, S.mayId);

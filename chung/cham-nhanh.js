@@ -144,7 +144,8 @@ async function moiHocTiep(){
   const ve = async () => { const ds = box.querySelector(".cn-ds");
     try { const L = await GV.roster(); L.sort((a, b) => String(a.group).localeCompare(String(b.group), "vi", {numeric: true}));
       ds.innerHTML = L.length ? "<table><tr><th>Nhóm / Học sinh</th><th>Đã nộp</th><th>Lần cuối</th><th>Trạng thái</th></tr>" + L.map(x => "<tr><td><b>" + esc(x.group) + "</b></td><td class=\"n\">" + x.n + "</td><td>" + fmt(x.t) + "</td><td>"
-        + (x.claimed ? '✅ Đã có máy nhận <button class="btn" type="button" data-th="' + esc(x.cid) + '">Thả tên</button>' : "Chưa nhận") + "</td></tr>").join("") + "</table>" : "<p>Buổi này chưa có bài nộp.</p>";
+        + (x.claimed ? '✅ Đã có máy nhận <button class="btn" type="button" data-th="' + esc(x.cid) + '">Thả tên</button>' : "Chưa nhận") + ' <button class="btn" type="button" data-doi="' + esc(x.cid) + '">🔄 Cho chọn lại</button></td></tr>').join("") + "</table>" : "<p>Buổi này chưa có bài nộp.</p>";
+      ds.querySelectorAll("[data-doi]").forEach(b => b.onclick = async () => { if (!GV.choChonLai) return; await GV.choChonLai(b.dataset.doi, b); ve(); });
       ds.querySelectorAll("[data-th]").forEach(b => b.onclick = async () => { b.disabled = true; try { await GV.release(b.dataset.th); msg("✓ Đã thả tên"); ve(); } catch (e) { msg(e.message); b.disabled = false; } });
     } catch (e) { ds.textContent = "Chưa tải được: " + e.message; } };
   ve();

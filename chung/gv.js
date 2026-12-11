@@ -358,7 +358,7 @@ function renderMatrix(){
   let h = '<table class="mx"><thead><tr><th></th>' + acts.map(a => '<th class="stg" colspan="' + a.tasks.length + '" title="' + esc(a.title) + '">' + a.code + "</th>").join("") + "</tr>";
   h += "<tr><th></th>" + MX_COLS.map(c => "<th>" + (c.i + 1) + "</th>").join("") + "</tr></thead><tbody>";
   DOCS.forEach(d => {
-    h += '<tr><th class="grp" title="' + esc(d.name) + '">' + esc(d.name) + "</th>";
+    h += '<tr><th class="grp" title="' + esc(d.name) + '">' + esc(d.name) + ' <button type="button" class="mx-doi" data-doi="' + esc(d.clientId) + '" title="Cho máy này chọn lại tên / nhóm (học sinh chọn nhầm)">🔄</button></th>';
     MX_COLS.forEach(c => {
       const a = answerOf(c.t, d), liked = d.nx && d.nx["like." + c.t];
       h += '<td class="' + a.state + '" data-cid="' + esc(d.clientId) + '" data-t="' + c.t + '" title="' + esc(d.name + " · " + c.a.code + " câu " + (c.i + 1) + ": " + MX_TXT[a.state] + (liked ? " · đã khen" : "")) + '">' + (liked ? "★" : MX_SYM[a.state]) + "</td>";
@@ -368,6 +368,7 @@ function renderMatrix(){
   box.innerHTML = h + "</tbody></table>";
 }
 $("mx").addEventListener("click", e => {
+  const dz = e.target.closest("[data-doi]"); if (dz) { choChonLai(dz.getAttribute("data-doi"), dz); return; }
   const td = e.target.closest("td[data-t]"); if (!td) return;
   $("filter").value = td.getAttribute("data-cid"); renderAll();
   if (outline) outline.focusTask(td.getAttribute("data-t"));
@@ -526,6 +527,16 @@ async function gvMany(list, prog){
   renderTable(); TASK_IDS.forEach(renderPanel); gvChanged();
   return list.length;
 }
+/* 🔄 Cho chọn lại: thả tên (Học tiếp) + gửi khoá "doiten" để máy học sinh mở khoá ô tên. Bài đã nộp đi theo máy: học sinh vào lại với tên đúng là bài chuyển sang tên đó. */
+async function choChonLai(cid, btn){
+  const d = DOCS.find(x => x.clientId === cid); if (!d) return;
+  if (!confirm("Cho máy của \"" + d.name + "\" chọn lại tên / nhóm?\nBài đã nộp vẫn giữ, sẽ mang sang tên mới em chọn.")) return;
+  if (btn) btn.disabled = true;
+  try { try { await API.release(BAI, BUOI, PIN, cid); } catch(e) {}
+    await gvMany([{cid, set: {doiten: String(Date.now())}}]);
+    if (btn) { btn.textContent = "✓"; btn.title = "Đã cho chọn lại"; } }
+  catch (e) { alert("Chưa gửi được: " + e.message); if (btn) btn.disabled = false; }
+}
 function gvChanged(){ try { document.dispatchEvent(new Event("gv-update")); } catch(e) {} }
 /* Cầu nối cho "Trình chiếu hoạt động" (chieu-hd.js): câu trả lời của lớp, thống kê, nhận xét, khen ngay trên màn chiếu */
 window.GV = {
@@ -546,6 +557,7 @@ window.GV = {
   /* 📂 Học tiếp buổi trước */
   roster: () => API.roster(BAI, BUOI),
   release: cid => API.release(BAI, BUOI, PIN, cid),
+  choChonLai,
   sessions: pin => API.sessions(BAI, pin || PIN),
   pin: () => PIN
 };
