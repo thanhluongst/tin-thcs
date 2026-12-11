@@ -236,22 +236,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ba phần của kế hoạch</p><ul><li>Mục tiêu → Cách làm → Kiểm tra</li></ul>"
+  "b": "<p class=\"gh\">Ba phần của kế hoạch</p><ul><li><b>Mục tiêu → Cách làm → Kiểm tra</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Kế hoạch</p><ul><li><b>Mục tiêu – Cách làm (dữ liệu, thời gian) – Kiểm tra (tiêu chí đo được)</b>.</li></ul>"
+  "b": "<p class=\"gh\">Kế hoạch dự án</p><ul><li><b>Mục tiêu</b>: làm gì, cho ai; <b>Cách làm</b>: dữ liệu, công cụ, phân công, thời gian.</li><li><b>Kiểm tra</b>: có <b>tiêu chí đo được</b> để biết dự án đạt hay chưa.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Rủi ro – biện pháp</p><ul><li>Biện pháp cụ thể, có người làm.</li></ul>"
+  "b": "<p class=\"gh\">Rủi ro – biện pháp</p><ul><li>Dự kiến trước <b>rủi ro</b> (thiếu dữ liệu, AI sai, lộ thông tin…).</li><li>Mỗi rủi ro có <b>biện pháp cụ thể</b> và <b>người phụ trách</b>.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Hỏi – thử – sửa – ghi lại.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Làm dự án theo vòng: <b>hỏi – thử – sửa – ghi lại</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

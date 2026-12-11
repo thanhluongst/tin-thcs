@@ -141,22 +141,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Phạm vi vấn đề</p><ul><li>Giúp ai – làm việc gì – ở đâu, khi nào; nhỏ, rõ, làm được.</li></ul>"
+  "b": "<p class=\"gh\">Phạm vi vấn đề</p><ul><li>Xác định rõ: AI <b>giúp ai</b> – <b>làm việc gì</b> – <b>ở đâu, khi nào</b>.</li><li>Chọn vấn đề <b>nhỏ, rõ ràng, làm được</b> trong thời gian cho phép.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Tìm ý tưởng</p><ul><li><b>Ai</b> gặp khó? <b>Việc</b> lặp lại? <b>AI</b> làm phần nào?</li></ul>"
+  "b": "<p class=\"gh\">Tìm ý tưởng</p><ul><li>Hỏi: <b>Ai</b> đang gặp khó khăn? <b>Việc</b> gì lặp lại nhiều lần?</li><li><b>AI</b> có thể làm phần nào, phần nào vẫn cần con người?</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Tính khả thi</p><ul><li>Dữ liệu dễ thu thập? → Rủi ro đạo đức? → Phức tạp, chi phí?</li></ul>"
+  "b": "<p class=\"gh\">Tính khả thi</p><ul><li>Kiểm tra: <b>dữ liệu</b> có dễ thu thập? Có <b>rủi ro đạo đức</b> không?</li><li>Có quá <b>phức tạp</b>, <b>tốn kém</b> so với khả năng của nhóm không?</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Bắt đầu từ vấn đề thật, hỏi kĩ trước khi làm.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Bắt đầu từ <b>vấn đề thật</b> quanh em, hỏi kĩ trước khi làm.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

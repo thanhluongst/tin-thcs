@@ -301,22 +301,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ba nhóm rủi ro</p><ul><li>Nguyên nhân gốc: AI <b>học từ dữ liệu</b>.</li></ul>"
+  "b": "<p class=\"gh\">Ba nhóm rủi ro</p><ul><li>Rủi ro về <b>quyền riêng tư</b>, <b>thông tin sai lệch</b> và <b>vi phạm bản quyền</b>.</li><li>Nguyên nhân gốc: AI <b>học từ dữ liệu</b> và có thể lưu, dùng lại dữ liệu người dùng nhập vào.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Phòng tránh</p><ul><li>Nhập ít, nhập giả, nhập khi được phép.</li><li>Ghi nguồn, ghi nhận việc dùng AI.</li><li>Dừng → Hỏi → Kiểm</li></ul>"
+  "b": "<p class=\"gh\">Phòng tránh</p><ul><li><b>Nhập ít</b>, không nhập thông tin thật của mình và người khác; chỉ nhập <b>khi được phép</b>.</li><li><b>Ghi nguồn</b>, ghi rõ việc dùng AI; gặp tình huống lạ: <b>Dừng → Hỏi → Kiểm</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Đạo đức khi phát triển AI</p><ul><li>Bảo mật thông tin</li><li>Không cung cấp thông tin sai lệch</li><li>Không xúc phạm người khác</li></ul>"
+  "b": "<p class=\"gh\">Đạo đức khi phát triển AI</p><ul><li><b>Bảo mật</b> thông tin người dùng.</li><li><b>Không</b> cung cấp thông tin <b>sai lệch</b>, <b>không xúc phạm</b> người khác.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bản quy ước của lớp</p><ul><li>Quy ước tốt có điều khoản cho <b>cả ba</b> vấn đề đạo đức.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>3 rủi ro – 3 cách phòng tránh – 3 vấn đề đạo đức.</li></ul>"
+  "b": "<p class=\"gh\">Bản quy ước của lớp</p><ul><li>Quy ước tốt có điều khoản cho <b>cả ba</b> vấn đề đạo đức.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li><b>3 rủi ro – 3 cách phòng tránh – 3 vấn đề đạo đức</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

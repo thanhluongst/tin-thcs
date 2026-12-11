@@ -54,11 +54,11 @@ const TASKS = {
 const CONCEPTS = {
   c1:{t:"AI do con người tạo ra", b:"<ul><li>AI <b>không tự sinh ra</b>. Con người <b>xác định nhiệm vụ, chuẩn bị dữ liệu, lập trình, chạy thử</b> rồi mới đưa AI vào dùng.</li><li>AI làm <b>nhiệm vụ cụ thể</b> theo quy tắc, dữ liệu con người đưa vào.</li></ul>"},
   c2:{t:"Con người điều khiển AI", b:"<ul><li>AI có thể <b>sai</b>. Người dùng phải <b>kiểm tra</b> kết quả.</li><li><b>Con người quyết định cuối cùng</b> và <b>chịu trách nhiệm</b>; AI là <b>công cụ hỗ trợ</b>.</li></ul>"},
-  g2:{ghi:true, t:"Ghi bài", b:'<p class="gh">1. AI do con người tạo ra</p><ul><li>Nhiệm vụ → Dữ liệu → Lập trình → Chạy thử → Sử dụng.</li><li>AI làm <b>nhiệm vụ cụ thể</b> con người giao.</li></ul>'},
-  g2b:{ghi:true, t:"Ghi bài", b:'<p class="gh">2. Những người làm ra AI</p><ul><li>Kĩ sư <b>lập trình</b> · người chuẩn bị <b>dữ liệu</b> · người <b>kiểm thử</b> · người <b>dùng</b>.</li><li>Dữ liệu sai → AI sai.</li></ul>'},
-  g3:{ghi:true, t:"Ghi bài", b:'<p class="gh">3. Con người điều khiển AI</p><ul><li>AI là <b>công cụ hỗ trợ</b>, có thể sai.</li><li><b>Con người kiểm tra, quyết định, chịu trách nhiệm</b>.</li><li>AI <b>gợi ý</b> – người <b>quyết định</b>.</li></ul>'},
-  g4:{ghi:true, t:"Ghi bài", b:'<p class="gh">Luyện tập</p><ul><li>Người: <b>giao việc – kiểm tra – chịu trách nhiệm</b>. AI: <b>làm nhanh</b> việc được giao.</li></ul>'},
-  g5:{ghi:true, t:"Ghi bài", b:'<p class="gh">Ghi nhớ</p><ul><li>AI <b>do con người</b> tạo ra, chỉ <b>hỗ trợ</b>; người dùng <b>quyết định</b>.</li></ul>'}
+  g2:{ghi:true, t:"Ghi bài", b:"<p class=\"gh\">1. AI do con người tạo ra</p><ul><li>Quy trình làm ra AI: <b>Nhiệm vụ → Dữ liệu → Lập trình → Chạy thử → Sử dụng</b>.</li><li>AI chỉ làm được <b>nhiệm vụ cụ thể</b> mà con người giao cho nó.</li></ul>"},
+  g2b:{ghi:true, t:"Ghi bài", b:"<p class=\"gh\">2. Những người làm ra AI</p><ul><li>Kĩ sư <b>lập trình</b>, người chuẩn bị <b>dữ liệu</b>, người <b>kiểm thử</b> và người <b>dùng</b> đều góp phần làm ra AI.</li><li>Dữ liệu chuẩn bị <b>sai</b> thì AI học sai và làm <b>sai</b>.</li></ul>"},
+  g3:{ghi:true, t:"Ghi bài", b:"<p class=\"gh\">3. Con người điều khiển AI</p><ul><li>AI là <b>công cụ hỗ trợ</b>, làm nhanh nhưng <b>có thể sai</b>.</li><li><b>Con người</b> kiểm tra kết quả, <b>quyết định</b> và <b>chịu trách nhiệm</b>: AI gợi ý – người quyết định.</li></ul>"},
+  g4:{ghi:true, t:"Ghi bài", b:"<p class=\"gh\">Luyện tập</p><ul><li>Việc của người: <b>giao việc, kiểm tra, chịu trách nhiệm</b>.</li><li>Việc của AI: <b>làm nhanh</b> phần việc được giao.</li></ul>"},
+  g5:{ghi:true, t:"Ghi bài", b:"<p class=\"gh\">Ghi nhớ</p><ul><li>AI <b>do con người tạo ra</b> và chỉ <b>hỗ trợ</b> con người.</li><li>Người dùng luôn là người <b>quyết định</b> cuối cùng.</li></ul>"}
 };
 const TASK_IDS = Object.keys(TASKS);
 const L = ["A","B","C","D"];

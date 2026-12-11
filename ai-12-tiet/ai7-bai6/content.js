@@ -259,27 +259,27 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bốn bước huấn luyện</p><ul><li>Thu thập, gán nhãn → Cho máy học → Kiểm tra trên dữ liệu mới → Điều chỉnh</li></ul>"
+  "b": "<p class=\"gh\">Bốn bước huấn luyện AI</p><ul><li><b>Thu thập, gán nhãn dữ liệu → cho máy học → kiểm tra trên dữ liệu mới → điều chỉnh</b>.</li><li>Kiểm tra trên <b>dữ liệu mới</b> (máy chưa học) mới biết AI tốt thật hay không.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Dữ liệu tốt</p><ul><li><b>Đủ – Đúng nhãn – Đa dạng – Hợp pháp</b>.</li></ul>"
+  "b": "<p class=\"gh\">Dữ liệu tốt</p><ul><li>Dữ liệu huấn luyện cần: <b>Đủ – Đúng nhãn – Đa dạng – Hợp pháp</b>.</li><li>Thiếu một yêu cầu → AI dễ <b>sai</b> hoặc <b>gây hại</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ba cách học</p><ul><li>Từ dữ liệu có nhãn</li><li>Tự tìm quy luật</li><li>Thử – sai – rút kinh nghiệm</li></ul>"
+  "b": "<p class=\"gh\">Ba cách AI học</p><ul><li>Học từ <b>dữ liệu có nhãn</b> (có đáp án); <b>tự tìm quy luật</b> trong dữ liệu không nhãn.</li><li>Học bằng <b>thử – sai – rút kinh nghiệm</b> (được thưởng khi làm đúng).</li></ul>"
  },
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vấn đề đạo đức</p><ul><li>Thiếu đa dạng → phân biệt đối xử.</li><li>Lấy không được phép → xâm phạm riêng tư.</li></ul>"
+  "b": "<p class=\"gh\">Vấn đề đạo đức</p><ul><li>Dữ liệu <b>thiếu đa dạng</b> → AI <b>phân biệt đối xử</b> với một số nhóm người.</li><li>Lấy dữ liệu <b>không được phép</b> → <b>xâm phạm quyền riêng tư</b>.</li></ul>"
  },
  "g6": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Dữ liệu đủ, đa dạng, hợp pháp.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Dữ liệu huấn luyện phải <b>đủ, đúng, đa dạng, hợp pháp</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

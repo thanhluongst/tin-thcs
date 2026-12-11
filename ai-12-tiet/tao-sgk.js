@@ -98,6 +98,8 @@ function build(dir){
   if(GHIBAI){const tk=STEPS.findIndex(s=>/Tổng kết/i.test(s.t));const gm=GHIBAI.muc.filter(x=>x.step===tk||/Ghi nhớ/i.test(x.h));
     if(gm.length&&lastG){const b=gm.map(x=>`<p class="gh">${x.h}</p><ul>${(x.it||[]).map(i=>`<li>${i}</li>`).join('')}</ul>`).join('');if(!CON[lastG.g].b.includes(b))CON[lastG.g].b+=b;}}
   if(them.ghinho&&lastG) CON[lastG.g].b+=`<p class="gh">Ghi nhớ</p><ul>${them.ghinho.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  /* ghi bài viết tay (ghi-bai.js) thay bản sinh tự động */
+  {const GB=require("./ghi-bai.js")[dir]; if(GB) Object.entries(GB).forEach(([k,t])=>{if(CON[k]) CON[k].b=require("./ghi-bai.js").toHtml(t);});}
   /* STAGES */
   const STAGES=sections.map(sec=>({id:sec.id,code:sec.code,step:(sec.id==='mo-dau'?'Bước 1':sec.id==='luyen-tap'?'Bước 3':sec.id==='van-dung'?'Bước 4':'Bước 2')+(tiet>1&&sec.tiet?' · Tiết '+sec.tiet:''),title:sec.title,
     acts:sec.acts.map(a=>({title:(sec.id==='mo-dau'?'Khởi động':sec.id==='luyen-tap'?'Luyện tập':sec.id==='van-dung'?'Vận dụng':a.hd)+': '+a.title,tasks:a.tasks})).concat(sec.g?[{title:'Ghi bài',tasks:[],concept:sec.g,ghi:true}]:[])}));

@@ -168,22 +168,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bốn nhóm dấu hiệu</p><ul><li>Nét mặt, giọng nói là <b>dữ liệu cá nhân</b>.</li></ul>"
+  "b": "<p class=\"gh\">Bốn nhóm dấu hiệu</p><ul><li>AI đoán cảm xúc qua <b>nét mặt</b>, <b>giọng nói</b>, <b>từ ngữ</b>, <b>cử chỉ</b>.</li><li>Nét mặt, giọng nói là <b>dữ liệu cá nhân</b>, cần bảo vệ.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Nhiều dấu hiệu vẫn có thể sai</p><ul><li>Tự tin cao <b>chưa chắc đúng</b>. Muốn biết bạn thấy thế nào – <b>hỏi bạn</b>.</li></ul>"
+  "b": "<p class=\"gh\">Nhiều dấu hiệu vẫn có thể sai</p><ul><li>AI báo độ <b>tự tin cao</b> vẫn <b>chưa chắc đúng</b> (cười khi buồn, giọng to khi vui…).</li><li>Muốn biết bạn thấy thế nào – <b>hỏi trực tiếp bạn</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Sơ đồ</p><ul><li>Dấu hiệu → So với dữ liệu đã học → Nhãn dự kiến → Con người kiểm tra</li></ul>"
+  "b": "<p class=\"gh\">Sơ đồ nhận diện cảm xúc</p><ul><li><b>Dấu hiệu → so với dữ liệu đã học → nhãn dự kiến → con người kiểm tra</b>.</li><li>Kết quả chỉ là <b>dự đoán</b>, không phải sự thật.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Có nên bật camera?</p><ul><li>Không bật camera, micro cho ứng dụng lạ – <b>khuôn mặt, giọng nói là dữ liệu cá nhân</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Không bật camera, micro cho ứng dụng lạ.</li></ul>"
+  "b": "<p class=\"gh\">Có nên bật camera?</p><ul><li><b>Không</b> bật camera, micro cho <b>ứng dụng lạ</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li><b>Khuôn mặt, giọng nói là dữ liệu cá nhân</b>; cảm xúc thật cần được hỏi, không chỉ đoán.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

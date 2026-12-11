@@ -267,17 +267,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Năm tiêu chí</p><ul></ul>"
+  "b": "<p class=\"gh\">Năm tiêu chí đánh giá ứng dụng AI</p><ul><li><b>An toàn</b> – <b>Riêng tư</b> – <b>Minh bạch</b> – <b>Công bằng</b> – <b>Trách nhiệm</b>.</li><li>Chấm từng tiêu chí để biết ứng dụng có <b>đáng tin</b> không.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Năm tiêu chí</p><ul><li><b>An toàn – Riêng tư – Minh bạch – Công bằng – Trách nhiệm</b>.</li></ul>"
+  "b": "<p class=\"gh\">Năm tiêu chí</p><ul><li><b>An toàn</b>: không gây hại · <b>Riêng tư</b>: bảo vệ dữ liệu · <b>Minh bạch</b>: nói rõ cách hoạt động.</li><li><b>Công bằng</b>: không phân biệt đối xử · <b>Trách nhiệm</b>: có người chịu trách nhiệm khi sai.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Hành động của người dùng</p><ul><li>Báo lỗi; không dùng ứng dụng độc hại; yêu cầu minh bạch.</li></ul>"
+  "b": "<p class=\"gh\">Hành động của người dùng</p><ul><li><b>Báo lỗi</b> khi AI sai; <b>không dùng</b> ứng dụng độc hại.</li><li><b>Yêu cầu minh bạch</b>: hỏi ứng dụng lấy dữ liệu gì, dùng vào việc gì.</li></ul>"
  },
  "g4": {
   "ghi": true,
@@ -287,7 +287,7 @@ const CONCEPTS = {
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vận dụng</p><ul><li>Chấm trước khi dùng; <b>báo cáo</b> ứng dụng có hại.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Đánh giá trước khi dùng.</li></ul>"
+  "b": "<p class=\"gh\">Vận dụng</p><ul><li><b>Chấm</b> ứng dụng theo 5 tiêu chí <b>trước khi dùng</b>; <b>báo cáo</b> ứng dụng có hại.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li><b>Đánh giá trước khi dùng</b>; mỗi người dùng góp phần xây dựng môi trường AI <b>có đạo đức</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

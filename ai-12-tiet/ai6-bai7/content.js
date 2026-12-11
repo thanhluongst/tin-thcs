@@ -154,17 +154,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ba câu hỏi trước khi dùng AI</p><ul><li>Có giúp em tốt hơn?</li><li>Em vẫn tự làm, tự quyết?</li><li>Có an toàn, được phép?</li></ul>"
+  "b": "<p class=\"gh\">Ba câu hỏi trước khi dùng AI</p><ul><li>(1) AI có giúp em <b>học tốt hơn</b> không? (2) Em có <b>vẫn tự làm, tự quyết</b> không?</li><li>(3) Việc dùng AI có <b>an toàn</b> và <b>được phép</b> không? Ba câu đều “có” mới dùng.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Đèn tín hiệu</p><ul></ul>"
+  "b": "<p class=\"gh\">Đèn tín hiệu</p><ul><li><b>Xanh</b>: nên dùng (tra từ, luyện tập, gợi ý ý tưởng). <b>Vàng</b>: cẩn thận, cần kiểm tra, hỏi người lớn.</li><li><b>Đỏ</b>: không dùng (làm bài kiểm tra thay em, nhập dữ liệu cá nhân, việc chưa được phép).</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>AI hỗ trợ, <b>không làm thay</b>; nói rõ phần AI giúp.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>AI <b>hỗ trợ</b>, <b>không làm thay</b> em.</li><li>Khi nộp bài, <b>nói rõ</b> phần nào AI đã giúp.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

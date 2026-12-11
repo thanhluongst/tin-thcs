@@ -229,27 +229,27 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Dạy máy phân loại quả</p><ul><li>Máy đoán dựa vào <b>dữ liệu đã học</b>: nhiều dữ liệu tốt → đoán đúng hơn.</li></ul>"
+  "b": "<p class=\"gh\">Dạy máy phân loại quả</p><ul><li>Máy đoán loại quả dựa vào <b>dữ liệu đã học</b> (ảnh có ghi tên).</li><li>Cho máy học <b>nhiều dữ liệu tốt</b> thì máy đoán <b>đúng hơn</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Dữ liệu quyết định chất lượng</p><ul><li>Nhiều dữ liệu tốt → đoán đúng hơn; dữ liệu sai → AI sai.</li></ul>"
+  "b": "<p class=\"gh\">Dữ liệu quyết định chất lượng</p><ul><li><b>Chất lượng dữ liệu</b> quyết định chất lượng AI.</li><li>Dữ liệu <b>sai nhãn</b>, <b>ít</b> hoặc <b>lệch</b> → AI đoán <b>sai</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">AI học từ dữ liệu</p><ul><li><b>Dữ liệu có nhãn → Học → Đoán</b>.</li><li>Dữ liệu ít, sai, thiếu đa dạng → đoán sai.</li></ul>"
+  "b": "<p class=\"gh\">AI học từ dữ liệu</p><ul><li>Cách AI học: <b>dữ liệu có nhãn → học → đoán</b> với dữ liệu mới.</li><li>Dữ liệu <b>ít, sai, thiếu đa dạng</b> → AI dễ đoán sai.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Công nghệ AI quanh em</p><ul><li>Nhận dạng ảnh, giọng nói ↔ văn bản, dịch, gợi ý.</li></ul>"
+  "b": "<p class=\"gh\">Công nghệ AI quanh em</p><ul><li>Một số công nghệ AI: <b>nhận dạng ảnh</b>, chuyển <b>giọng nói ↔ văn bản</b>, <b>dịch</b> ngôn ngữ, <b>gợi ý</b> nội dung.</li><li>Các công nghệ này đều <b>học từ dữ liệu</b> nên có thể sai.</li></ul>"
  },
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Chỉ đưa dữ liệu cần thiết, được phép; luôn kiểm chứng.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Chỉ đưa cho AI dữ liệu <b>cần thiết</b> và <b>được phép</b>.</li><li>Luôn <b>kiểm chứng</b> kết quả của AI.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

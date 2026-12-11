@@ -143,17 +143,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bốn cách cải thiện</p><ul><li>Bổ sung thiếu → Loại trùng → Sửa sai → Gán nhãn lại → Kiểm thử lại</li></ul>"
+  "b": "<p class=\"gh\">Bốn cách cải thiện dữ liệu</p><ul><li><b>Bổ sung</b> dữ liệu thiếu, <b>loại trùng</b>, <b>sửa sai</b>, <b>gán nhãn lại</b>.</li><li>Sau khi sửa phải <b>kiểm thử lại</b> để biết AI đã tốt hơn chưa.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Lỗi dữ liệu</p><ul><li><b>Nhãn sai – Mất cân bằng – Trùng lặp – Thiếu đa dạng</b>.</li></ul>"
+  "b": "<p class=\"gh\">Lỗi dữ liệu thường gặp</p><ul><li><b>Nhãn sai</b> và <b>trùng lặp</b>.</li><li><b>Mất cân bằng</b> (nhóm nhiều, nhóm ít) và <b>thiếu đa dạng</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Dữ liệu tốt → sản phẩm AI tốt.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li><b>Dữ liệu tốt → sản phẩm AI tốt</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

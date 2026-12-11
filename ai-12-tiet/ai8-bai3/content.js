@@ -377,27 +377,27 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Người phát triển và người dùng</p><ul><li>Quyết định dùng kết quả của AI và trách nhiệm với kết quả đó thuộc về <span class=\"red\">con người</span>.</li></ul>"
+  "b": "<p class=\"gh\">Người phát triển và người dùng</p><ul><li>Người <b>phát triển</b> làm ra AI; người <b>dùng</b> quyết định dùng kết quả AI vào việc gì.</li><li>Quyết định và trách nhiệm với kết quả thuộc về <span class=\"red\">con người</span>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ai chịu trách nhiệm khi AI gây hậu quả?</p><ul><li>Tuỳ hành vi, thiếu sót mà người sáng tạo, nhà cung cấp hay người sử dụng phải chịu trách nhiệm; có thể nhiều bên cùng chịu.</li><li><span class=\"red\">Không đổ lỗi cho AI</span>: AI là công cụ do con người làm ra và sử dụng.</li></ul>"
+  "b": "<p class=\"gh\">Ai chịu trách nhiệm khi AI gây hậu quả?</p><ul><li>Tuỳ lỗi mà <b>người sáng tạo</b>, <b>nhà cung cấp</b> hay <b>người dùng</b> chịu trách nhiệm; có thể nhiều bên cùng chịu.</li><li><span class=\"red\">Không đổ lỗi cho AI</span>: AI là công cụ do con người làm ra và sử dụng.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Trách nhiệm giải trình khi dùng AI</p><ul><li>Cho biết bài có dùng AI và dùng ở phần nào.</li><li>Nói rõ công cụ AI đã dùng khi được hỏi.</li><li>Tự kiểm tra nội dung AI tạo ra, ghi nguồn đối chiếu.</li><li>Chịu trách nhiệm với sản phẩm cuối cùng.</li><li>Dùng AI → Tự kiểm tra → Khai báo → Chịu trách nhiệm</li></ul>"
+  "b": "<p class=\"gh\">Trách nhiệm giải trình khi dùng AI</p><ul><li><b>Khai báo</b> bài có dùng AI, dùng ở phần nào, công cụ gì.</li><li><b>Tự kiểm tra</b>, ghi nguồn đối chiếu và <b>chịu trách nhiệm</b> với sản phẩm cuối cùng.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ứng phó nội dung giả mạo do AI tạo</p><ul><li><b>Kiểm chứng trước khi chia sẻ</b>; mỗi người chia sẻ lại đều có trách nhiệm.</li><li>Gặp ảnh, video, tin nhắn giả mạo: không chia sẻ, báo ngay thầy cô, cha mẹ.</li><li>Thấy tin lạ → Dừng lại → Kiểm chứng → Báo người lớn</li></ul>"
+  "b": "<p class=\"gh\">Ứng phó nội dung giả mạo do AI tạo</p><ul><li>Thấy tin lạ: <b>Dừng lại → Kiểm chứng → Báo người lớn</b>; mỗi người chia sẻ lại đều có trách nhiệm.</li><li>Gặp ảnh, video, tin nhắn giả mạo: <b>không chia sẻ</b>, báo ngay thầy cô, cha mẹ.</li></ul>"
  },
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Mẫu khai báo dùng AI</p><ul><li>Mỗi bài có dùng AI đều ghi khai báo theo mẫu:</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>AI là công cụ; con người quyết định và chịu trách nhiệm.</li><li>Kiểm tra trước khi dùng – kiểm chứng trước khi chia sẻ – khai báo trung thực.</li></ul>"
+  "b": "<p class=\"gh\">Mẫu khai báo dùng AI</p><ul><li>Mỗi bài có dùng AI đều ghi: <b>công cụ – phần AI hỗ trợ – phần em tự làm – cách kiểm chứng</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>AI là công cụ; <b>con người quyết định và chịu trách nhiệm</b>.</li><li>Kiểm tra trước khi dùng – kiểm chứng trước khi chia sẻ – <b>khai báo trung thực</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

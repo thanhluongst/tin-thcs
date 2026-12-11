@@ -184,17 +184,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bảy bước xem xét</p><ul><li>Vấn đề → Nhu cầu → Dữ liệu → Khả năng AI → Giải pháp khác → Rủi ro → Con người quyết định</li></ul>"
+  "b": "<p class=\"gh\">Bảy bước xem xét</p><ul><li><b>Vấn đề → Nhu cầu → Dữ liệu → Khả năng AI</b>.</li><li><b>→ Giải pháp khác → Rủi ro → Con người quyết định</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Khi nào đáng dùng AI?</p><ul><li>AI làm được + có dữ liệu phù hợp + <b>lợi ích rõ hơn</b> giải pháp đơn giản + rủi ro kiểm soát được.</li></ul>"
+  "b": "<p class=\"gh\">Khi nào đáng dùng AI?</p><ul><li>AI <b>làm được</b> việc đó và có <b>dữ liệu phù hợp</b>.</li><li><b>Lợi ích rõ hơn</b> giải pháp đơn giản, và <b>rủi ro kiểm soát được</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Kế hoạch sơ bộ</p><ul><li>Kế hoạch có đủ: <b>vấn đề, đối tượng, dữ liệu, khả năng AI, giải pháp khác, rủi ro, người quyết định</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Con người <b>quyết định và chịu trách nhiệm</b>.</li></ul>"
+  "b": "<p class=\"gh\">Kế hoạch sơ bộ</p><ul><li>Ghi đủ: <b>vấn đề, đối tượng, dữ liệu, khả năng AI</b>.</li><li>Thêm: <b>giải pháp khác, rủi ro, người quyết định</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Không phải vấn đề nào cũng cần AI; con người <b>quyết định và chịu trách nhiệm</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

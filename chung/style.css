@@ -684,3 +684,6 @@ body.tt-ol-mo .outline{transform:none;visibility:visible}
 body.tt-khung .layout{display:block;max-width:none}
 body.tt-khung .layout main .wrap{max-width:1000px;margin:0 auto;padding-inline:20px}
 body.tt-khung .tt-nut{display:none!important}
+/* Ghi bài: học sinh tự mở/đóng */
+.btn.ghi-mo{justify-self:start;border:2px dashed var(--accent);color:var(--accent);background:var(--surface);font-weight:700}
+.btn.ghi-mo[aria-expanded="true"]{border-style:solid;background:var(--accent-soft)}

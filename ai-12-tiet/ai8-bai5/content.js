@@ -161,22 +161,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Máy \"nhìn\"</p><ul><li>Ảnh → các ô → <b>số</b> → so với mẫu đã học → kết quả.</li><li>Đầu vào → Xử lí → Đầu ra</li></ul>"
+  "b": "<p class=\"gh\">Máy \"nhìn\"</p><ul><li>Ảnh được chia thành các ô → đổi thành <b>số</b> → so với <b>mẫu đã học</b> → cho kết quả.</li><li>Mọi hệ thống AI đều theo sơ đồ: <b>Đầu vào → Xử lí → Đầu ra</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Máy \"nghe\"</p><ul><li>Lỗi bước đầu truyền sang bước sau.</li><li>Thu âm → Giọng nói → chữ → \"Đọc\" chữ → Thực hiện</li></ul>"
+  "b": "<p class=\"gh\">Máy \"nghe\" và \"đọc\"</p><ul><li><b>Thu âm → giọng nói thành chữ → \"đọc\" hiểu chữ → thực hiện</b>.</li><li>Bước đầu sai (nghe nhầm) thì <b>lỗi truyền sang</b> các bước sau.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ba sơ đồ</p><ul></ul>"
+  "b": "<p class=\"gh\">Ba sơ đồ</p><ul><li><b>Nhìn</b>: ảnh → số → so mẫu → nhãn. <b>Nghe</b>: âm thanh → chữ → lệnh.</li><li><b>Đọc</b>: chữ → tách từ → tìm ý → trả lời. Cả ba đều <b>biến dữ liệu thành số</b> để xử lí.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Giải thích một ứng dụng quen thuộc</p><ul><li>Mọi kết quả AI \"đọc, nghe, nhìn\" đều <b>cần người kiểm tra</b> trước khi dùng.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>AI so khớp số, <b>không hiểu như người</b> → có thể sai, cần kiểm tra.</li></ul>"
+  "b": "<p class=\"gh\">Giải thích một ứng dụng quen thuộc</p><ul><li>Mọi kết quả AI \"đọc, nghe, nhìn\" đều <b>cần người kiểm tra</b> trước khi dùng.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>AI <b>so khớp số</b>, <b>không hiểu như người</b> → có thể sai.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

@@ -180,22 +180,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Khai báo 5 ý</p><ul><li>Công cụ → Mục đích → Phần được hỗ trợ → Cách kiểm chứng → Phần tự làm</li></ul>"
+  "b": "<p class=\"gh\">Khai báo 5 ý</p><ul><li>Khi dùng AI, ghi rõ: <b>Công cụ → Mục đích → Phần được hỗ trợ → Cách kiểm chứng → Phần tự làm</b>.</li><li>Khai báo giúp thầy cô biết <b>đâu là phần của em</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Khai báo</p><ul><li><b>Công cụ – Việc – Phần – Đã sửa – Tự làm</b>.</li></ul>"
+  "b": "<p class=\"gh\">Mẫu khai báo</p><ul><li><b>Công cụ</b> gì – dùng cho <b>việc</b> gì – AI giúp <b>phần</b> nào – em <b>đã sửa</b> gì – em <b>tự làm</b> phần nào.</li><li>Khai báo <b>trung thực</b>, không giấu việc dùng AI.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Dùng có trách nhiệm</p><ul><li>Được phép mới dùng; giữ thông tin cá nhân; kiểm chứng; tự làm phần cần rèn luyện.</li></ul>"
+  "b": "<p class=\"gh\">Dùng AI có trách nhiệm</p><ul><li>Chỉ dùng khi <b>được phép</b>; <b>giữ bí mật</b> thông tin cá nhân.</li><li>Luôn <b>kiểm chứng</b> kết quả; <b>tự làm</b> phần cần rèn luyện.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>AI gợi ý – em kiểm chứng – em khai báo – em chịu trách nhiệm.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li><b>AI gợi ý – em kiểm chứng – em khai báo – em chịu trách nhiệm</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

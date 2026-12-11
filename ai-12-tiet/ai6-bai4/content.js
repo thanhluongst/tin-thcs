@@ -255,22 +255,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Hai mặt của gợi ý video</p><ul></ul>"
+  "b": "<p class=\"gh\">Hai mặt của gợi ý video</p><ul><li>Mặt tốt: AI gợi ý video <b>hợp sở thích</b>, giúp em tìm nội dung nhanh.</li><li>Mặt hạn chế: dễ <b>xem quá lâu</b>, chỉ thấy <b>một kiểu nội dung</b>, ảnh hưởng học tập và sức khoẻ.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Tác động hai chiều</p><ul><li>Dùng có mục đích, kiểm tra lại.</li></ul>"
+  "b": "<p class=\"gh\">Tác động hai chiều</p><ul><li>AI vừa có <b>lợi ích</b> vừa có <b>tác hại</b>, tuỳ cách con người sử dụng.</li><li>Dùng AI <b>có mục đích</b>, đặt <b>giới hạn thời gian</b> và <b>kiểm tra lại</b> kết quả.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Giới hạn của AI</p><ul><li>Nhanh, nhiều dữ liệu – nhưng <b>không cảm xúc</b>, <b>không hiểu hoàn cảnh</b>, có thể <b>sai</b>.</li></ul>"
+  "b": "<p class=\"gh\">Giới hạn của AI</p><ul><li>AI <b>nhanh</b>, xử lí được <b>nhiều dữ liệu</b>.</li><li>Nhưng AI <b>không có cảm xúc</b>, <b>không hiểu hoàn cảnh</b> như người và <b>có thể sai</b>.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Giới hạn của AI</p><ul><li>Không có cảm xúc thật; chỉ tạo từ dữ liệu đã có; không nắm hết hoàn cảnh.</li></ul>"
+  "b": "<p class=\"gh\">Giới hạn của AI</p><ul><li>AI chỉ tạo ra nội dung <b>từ dữ liệu đã học</b>, không có cảm xúc thật.</li><li>AI <b>không nắm hết hoàn cảnh</b> nên việc quan trọng cần người quyết định.</li></ul>"
  },
  "g5": {
   "ghi": true,
@@ -280,7 +280,7 @@ const CONCEPTS = {
  "g6": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vận dụng</p><ul><li>AI có <b>hai mặt</b> → dùng <b>có giới hạn</b>, con người <b>quyết định</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Dùng AI có mục đích và giới hạn.</li></ul>"
+  "b": "<p class=\"gh\">Vận dụng</p><ul><li>AI có <b>hai mặt</b> → em dùng <b>có giới hạn</b>, con người <b>quyết định</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Dùng AI <b>có mục đích</b> và <b>có giới hạn</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

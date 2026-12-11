@@ -364,8 +364,16 @@ document.querySelectorAll("[data-concept]").forEach(slot => {
     row.appendChild(pj);
   }
   slot.append(row, wait, box);
-  renders.push(() => { const rev = isRev(id), T = isTeacher();
-    box.hidden = !rev; wait.hidden = rev || T; row.hidden = !T;
+  /* Ghi bài: học sinh tự mở/đóng (mặc định thu gọn), không cần thầy cô chốt – chép trước ở nhà được */
+  let mo = false, tg = null;
+  if (d.ghi) {
+    tg = el("button", {class:"btn ghi-mo", type:"button", "aria-expanded":"false"});
+    tg.addEventListener("click", () => { mo = !mo; renderAll(); });
+    slot.insertBefore(tg, wait);
+  }
+  renders.push(() => { const rev = isRev(id), T = isTeacher(), hsGhi = d.ghi && !T;
+    box.hidden = !(rev || (hsGhi && mo)); wait.hidden = rev || T || hsGhi; row.hidden = !T;
+    if (tg) { tg.hidden = !hsGhi || rev; tg.textContent = mo ? "📒 Ghi bài ▲ Thu gọn" : "📒 Ghi bài ▼ Bấm để xem nội dung cần ghi"; tg.setAttribute("aria-expanded", String(mo)); }
     b.textContent = rev ? "Ẩn " + d.t.toLowerCase() : "GV chốt " + d.t.toLowerCase(); });
   b.addEventListener("click", () => setRev(id, !isRev(id)));
 });

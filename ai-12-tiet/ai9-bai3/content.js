@@ -273,22 +273,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Dấu hiệu giả mạo</p><ul><li>Thúc giục – nguồn lạ – chi tiết bất thường – cảm xúc mạnh.</li><li>Dừng → Kiểm chứng kênh chính thức → Hỏi người có thẩm quyền</li></ul>"
+  "b": "<p class=\"gh\">Dấu hiệu giả mạo</p><ul><li><b>Thúc giục</b> gấp, <b>nguồn lạ</b>, <b>chi tiết bất thường</b>, gây <b>cảm xúc mạnh</b>.</li><li>Cách xử lí: <b>Dừng → kiểm chứng qua kênh chính thức → hỏi người có thẩm quyền</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Kiểm tra nguồn</p><ul><li><b>Ai – Khi nào – Nguồn chính thức – Bất thường – Giục gấp?</b></li></ul>"
+  "b": "<p class=\"gh\">Kiểm tra nguồn</p><ul><li>Hỏi: <b>Ai</b> đăng? <b>Khi nào</b>? Có <b>nguồn chính thức</b> không?</li><li>Có gì <b>bất thường</b>, có <b>giục gấp</b> không?</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ứng phó</p><ul><li>Không lan truyền; báo cáo; nhắc bạn bè kiểm chứng.</li></ul>"
+  "b": "<p class=\"gh\">Ứng phó</p><ul><li><b>Không lan truyền</b> nội dung giả; <b>báo cáo</b> trên nền tảng.</li><li><b>Nhắc bạn bè</b> kiểm chứng trước khi chia sẻ.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Trách nhiệm người dùng</p><ul><li>Kiểm soát kết quả cuối; khai báo; gắn nhãn \"do AI tạo\".</li></ul>"
+  "b": "<p class=\"gh\">Trách nhiệm người dùng</p><ul><li><b>Kiểm soát</b> kết quả cuối cùng do AI tạo ra.</li><li><b>Khai báo</b> khi dùng AI, <b>gắn nhãn \"do AI tạo\"</b> khi chia sẻ.</li></ul>"
  },
  "g5": {
   "ghi": true,

@@ -199,22 +199,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Đề xuất một chiều, thao túng</p><ul><li>AI chọn <b>nội dung</b> và <b>thời điểm</b> để giữ chân người dùng.</li></ul>"
+  "b": "<p class=\"gh\">Đề xuất một chiều, thao túng</p><ul><li>AI chọn <b>nội dung</b> và <b>thời điểm</b> gửi để <b>giữ chân</b> người dùng lâu nhất.</li><li>Xem mãi một kiểu nội dung → suy nghĩ <b>một chiều</b>, dễ bị <b>thao túng</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Chuỗi dữ liệu</p><ul><li>Thu thập → Phân tích → Sử dụng → Tác động</li></ul>"
+  "b": "<p class=\"gh\">Chuỗi dữ liệu</p><ul><li><b>Thu thập → Phân tích → Sử dụng → Tác động</b> trở lại người dùng.</li><li>Mỗi lượt xem, bấm thích, tìm kiếm đều là <b>dữ liệu</b> về em.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bốn hiện tượng AI kiểm soát người dùng</p><ul></ul>"
+  "b": "<p class=\"gh\">Bốn hiện tượng AI kiểm soát người dùng</p><ul><li><b>Theo dõi</b> hành vi (vị trí, lịch sử xem) và <b>đề xuất một chiều</b>.</li><li><b>Gây nghiện</b> (cuộn mãi, thông báo liên tục) và <b>thao túng</b> lựa chọn, cảm xúc.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Tình huống của Linh</p><ul><li>Giữ quyền tự chủ: <b>tắt quyền không cần</b>, <b>chủ động chọn nội dung</b>, <b>đặt giờ dùng</b>, <b>hỏi người lớn</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Nhận ra dấu hiệu → <b>tắt quyền, chủ động chọn, hỏi người lớn</b>.</li></ul>"
+  "b": "<p class=\"gh\">Giữ quyền tự chủ</p><ul><li><b>Tắt quyền không cần</b> (vị trí, micro), <b>chủ động chọn</b> nội dung, <b>đặt giờ dùng</b>.</li><li>Thấy bất thường → <b>hỏi người lớn</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Nhận ra dấu hiệu bị theo dõi, thao túng để <b>tự bảo vệ</b> mình.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

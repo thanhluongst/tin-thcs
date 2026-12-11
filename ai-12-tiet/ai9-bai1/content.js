@@ -239,17 +239,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bốn dấu hiệu tác động lớn</p><ul><li>Nhiều người → Tự động, nhanh → Cùng một quy tắc → Khó nhận ra</li></ul>"
+  "b": "<p class=\"gh\">Bốn dấu hiệu AI tác động lớn</p><ul><li>AI ảnh hưởng <b>nhiều người</b>, chạy <b>tự động, nhanh</b>.</li><li>Áp <b>cùng một quy tắc</b> cho mọi người và lỗi <b>khó nhận ra</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Thách thức</p><ul><li><b>Tốc độ / an toàn – Dữ liệu – Việc làm – Trách nhiệm</b>.</li></ul>"
+  "b": "<p class=\"gh\">Thách thức của AI với xã hội</p><ul><li><b>Tốc độ / an toàn</b>, <b>dữ liệu</b> cá nhân.</li><li><b>Việc làm</b> thay đổi, <b>trách nhiệm</b> khi AI sai.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Thành kiến – thiên vị</p><ul><li>Thành kiến: cách nhìn định sẵn, không công bằng.</li><li>AI học lại từ dữ liệu → bất công hàng loạt.</li></ul>"
+  "b": "<p class=\"gh\">Thành kiến – thiên vị</p><ul><li><b>Thành kiến</b>: cách nhìn định sẵn, không công bằng về một nhóm người.</li><li>AI học lại thành kiến <b>từ dữ liệu</b> → gây <b>bất công hàng loạt</b> (thiên vị).</li></ul>"
  },
  "g4": {
   "ghi": true,
@@ -259,7 +259,7 @@ const CONCEPTS = {
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vận dụng</p><ul><li>Đánh giá AI cần <b>dẫn chứng</b>; giảm thiên vị bằng <b>dữ liệu cân bằng + kiểm tra theo nhóm</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Xem kết quả theo từng nhóm.</li></ul>"
+  "b": "<p class=\"gh\">Vận dụng</p><ul><li>Đánh giá AI cần <b>dẫn chứng</b>, không cảm tính.</li><li>Giảm thiên vị bằng <b>dữ liệu cân bằng</b> và <b>kiểm tra kết quả theo từng nhóm</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

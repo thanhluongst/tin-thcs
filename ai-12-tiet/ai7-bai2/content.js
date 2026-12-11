@@ -147,17 +147,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Chuỗi hậu quả khi không có quy định</p><ul><li>Công cụ có hại → Bị dùng sai → Người bị hại → Hậu quả kéo dài</li></ul>"
+  "b": "<p class=\"gh\">Chuỗi hậu quả khi không có quy định</p><ul><li><b>Công cụ có hại → bị dùng sai → người bị hại → hậu quả kéo dài</b>.</li><li>Vì vậy cần <b>quy định pháp lý</b> để ngăn chặn từ đầu.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Quy định cần có</p><ul><li>Cấm công cụ chuyên để lừa đảo, giả mạo.</li><li>Cho người dùng biết đang tương tác với AI; gắn nhãn nội dung AI.</li><li>Bên làm ra công cụ chịu trách nhiệm.</li></ul>"
+  "b": "<p class=\"gh\">Quy định cần có</p><ul><li><b>Cấm</b> công cụ AI chuyên dùng để <b>lừa đảo, giả mạo</b>; nội dung do AI tạo phải được <b>gắn nhãn</b>.</li><li>Người dùng được biết mình <b>đang nói chuyện với AI</b>; bên làm ra công cụ phải <b>chịu trách nhiệm</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Việt Nam đã có Luật Trí tuệ nhân tạo.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Việt Nam đã có <b>Luật Trí tuệ nhân tạo</b> để quản lí AI.</li><li>Gặp công cụ AI có hại → <b>không dùng</b>, <b>báo</b> người lớn hoặc cơ quan chức năng.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

@@ -149,12 +149,12 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vì sao cần dữ liệu đa dạng</p><ul><li>Dữ liệu dễ lấy nhất thường bỏ sót nhóm cần phục vụ.</li><li>Công bằng về cơ hội, kết quả, quy trình.</li></ul>"
+  "b": "<p class=\"gh\">Vì sao cần dữ liệu đa dạng</p><ul><li>Dữ liệu <b>dễ lấy nhất</b> thường <b>bỏ sót</b> nhóm người cần phục vụ → AI làm sai với nhóm đó.</li><li>AI công bằng cần công bằng về <b>cơ hội</b>, <b>kết quả</b> và <b>quy trình</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Thu thập công bằng</p><ul><li>Đủ các nhóm → Đa dạng → Xin đồng ý → Kiểm thử theo nhóm</li></ul>"
+  "b": "<p class=\"gh\">Thu thập dữ liệu công bằng</p><ul><li><b>Đủ các nhóm → đa dạng → xin đồng ý</b> người có dữ liệu.</li><li>Cuối cùng <b>kiểm thử theo từng nhóm</b> để phát hiện chỗ AI còn thiên vị.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

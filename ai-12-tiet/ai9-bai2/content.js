@@ -241,27 +241,27 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Mục tiêu học tập</p><ul><li>AI giúp em luyện tập; em tự làm, kiểm chứng; cụ thể, có thời hạn.</li></ul>"
+  "b": "<p class=\"gh\">Mục tiêu học tập</p><ul><li>AI giúp em <b>luyện tập</b>; em <b>tự làm</b> và <b>kiểm chứng</b>.</li><li>Mục tiêu đặt ra phải <b>cụ thể</b>, <b>có thời hạn</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Mục tiêu học tập</p><ul><li><b>Cụ thể – Đo được – Vừa sức – Liên quan – Có thời hạn</b>; AI <b>hỗ trợ</b>, em <b>tự làm</b>.</li></ul>"
+  "b": "<p class=\"gh\">Mục tiêu học tập tốt</p><ul><li><b>Cụ thể – Đo được – Vừa sức – Liên quan – Có thời hạn</b>.</li><li>AI <b>hỗ trợ</b> (giải thích, ra bài luyện), em <b>tự làm</b> và tự đánh giá.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Thể hiện bản thân</p><ul><li>Ý tưởng, dấu ấn là của em; AI hỗ trợ.</li></ul>"
+  "b": "<p class=\"gh\">Thể hiện bản thân</p><ul><li><b>Ý tưởng</b> và <b>dấu ấn riêng</b> trong sản phẩm là của em.</li><li>AI chỉ <b>hỗ trợ</b>; ghi rõ phần AI giúp khi chia sẻ sản phẩm.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Nghề nghiệp</p><ul></ul>"
+  "b": "<p class=\"gh\">Nghề nghiệp trong thế giới AI</p><ul><li>AI làm thay nhiều việc <b>lặp lại</b>; xuất hiện nghề <b>mới</b> cần biết dùng và kiểm soát AI.</li><li>Kĩ năng con người vẫn cần: <b>sáng tạo, giao tiếp, hợp tác, tư duy phản biện</b>.</li></ul>"
  },
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vận dụng: Nghề em quan tâm</p><ul><li>Học để <b>làm chủ AI</b>, không để AI làm thay mình.</li></ul>"
+  "b": "<p class=\"gh\">Vận dụng: Nghề em quan tâm</p><ul><li>Tìm hiểu AI thay đổi nghề đó thế nào, cần <b>học thêm</b> kĩ năng gì.</li><li>Học để <b>làm chủ AI</b>, không để AI làm thay mình.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

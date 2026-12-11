@@ -258,27 +258,27 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Cấu trúc kịch bản</p><ul><li>Chào, nêu phạm vi → Tiếp nhận → Hỏi thêm → Trả lời / Không hiểu / Chuyển người → Kết thúc</li></ul>"
+  "b": "<p class=\"gh\">Cấu trúc kịch bản hội thoại</p><ul><li><b>Chào, nêu phạm vi → tiếp nhận → hỏi thêm</b>.</li><li><b>→ trả lời / báo không hiểu / chuyển người thật → kết thúc</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Người dùng tác động AI</p><ul><li>Phản hồi, dữ liệu người dùng được dùng để <b>huấn luyện tiếp</b>.</li><li>Phản hồi trung thực → AI tốt lên.</li></ul>"
+  "b": "<p class=\"gh\">Người dùng tác động AI</p><ul><li>Phản hồi, dữ liệu người dùng được dùng để <b>huấn luyện tiếp</b> chatbot.</li><li>Phản hồi <b>trung thực</b> → AI tốt lên; dữ liệu xấu → AI xấu đi.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Lời thoại tốt</p><ul><li><b>Ngắn – Lịch sự – Không hỏi dữ liệu thừa – Có lối thoát</b>.</li></ul>"
+  "b": "<p class=\"gh\">Lời thoại tốt</p><ul><li><b>Ngắn gọn – lịch sự</b>, dễ hiểu với người dùng.</li><li><b>Không hỏi dữ liệu thừa</b>; luôn có <b>lối thoát</b> (gặp người thật, dừng lại).</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Lưu đồ</p><ul><li>Dự kiến tình huống <b>không hiểu, thiếu thông tin, cần con người</b>.</li></ul>"
+  "b": "<p class=\"gh\">Lưu đồ kịch bản</p><ul><li>Dự kiến các nhánh: <b>không hiểu</b>, <b>thiếu thông tin</b>, <b>cần con người</b>.</li></ul>"
  },
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Trình bày và góp ý</p><ul><li>Chatbot <b>không thay thế trách nhiệm của con người</b>; thiết kế để <b>bảo vệ dữ liệu</b> người dùng.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Cấu trúc + nhánh + <b>điểm kiểm soát của con người</b>.</li></ul>"
+  "b": "<p class=\"gh\">Trình bày và góp ý</p><ul><li>Chatbot <b>không thay thế trách nhiệm</b> của con người; thiết kế để <b>bảo vệ dữ liệu</b> người dùng.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Kịch bản tốt = <b>cấu trúc rõ + nhánh dự phòng + điểm kiểm soát của con người</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

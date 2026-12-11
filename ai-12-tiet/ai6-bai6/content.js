@@ -184,17 +184,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Có AI hay không?</p><ul></ul>"
+  "b": "<p class=\"gh\">Có AI hay không?</p><ul><li>Ứng dụng có AI thường <b>học từ dữ liệu</b> để <b>nhận dạng, dự đoán, gợi ý</b> (VD: mở khoá bằng khuôn mặt).</li><li>Máy chỉ làm theo lệnh cố định (VD: máy tính bỏ túi, đồng hồ hẹn giờ) thì <b>không phải AI</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Công cụ AI thông dụng</p><ul><li>Trợ lí ảo, bản đồ, dịch, gợi ý trên mạng xã hội.</li></ul>"
+  "b": "<p class=\"gh\">Công cụ AI thông dụng</p><ul><li>Quanh em có: <b>trợ lí ảo</b>, <b>bản đồ</b> chỉ đường, <b>dịch</b> văn bản, <b>gợi ý</b> trên mạng xã hội.</li><li>Mỗi công cụ giúp một việc cụ thể, cần dùng <b>đúng mục đích</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Hỏi trước khi dùng: ai làm ra, lấy dữ liệu gì, có an toàn.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Trước khi dùng, hỏi: <b>Ai làm ra? Lấy dữ liệu gì? Có an toàn không?</b></li><li>Ứng dụng lạ, đòi nhiều quyền → hỏi <b>người lớn</b> trước.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

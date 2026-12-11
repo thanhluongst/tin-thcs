@@ -245,27 +245,27 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">AI hỗ trợ – con người quyết định</p><ul><li>Giáo dục, y tế, nghệ thuật: AI <b>hỗ trợ</b>, con người giữ phần cần tình cảm, trách nhiệm.</li></ul>"
+  "b": "<p class=\"gh\">AI hỗ trợ – con người quyết định</p><ul><li>Trong <b>giáo dục, y tế, nghệ thuật</b>, AI chỉ <b>hỗ trợ</b>.</li><li>Con người giữ phần cần <b>tình cảm, đạo đức, trách nhiệm</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bốn tiêu chí</p><ul><li>(1) Cảm xúc, tin cậy</li><li>(2) Đạo đức, giá trị</li><li>(3) Trách nhiệm</li><li>(4) Dấu ấn sáng tạo</li></ul>"
+  "b": "<p class=\"gh\">Bốn tiêu chí AI không thay thế được con người</p><ul><li>(1) <b>Cảm xúc, sự tin cậy</b>; (2) <b>đạo đức, giá trị</b>.</li><li>(3) <b>Trách nhiệm</b>; (4) <b>dấu ấn sáng tạo</b> riêng của mỗi người.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Rủi ro khi lạm dụng AI tạo sinh</p><ul><li>Giảm <b>tư duy phản biện</b>, giảm <b>sáng tạo</b>, dùng <b>thông tin sai</b>.</li></ul>"
+  "b": "<p class=\"gh\">Rủi ro khi lạm dụng AI tạo sinh</p><ul><li>Giảm <b>tư duy phản biện</b> và khả năng <b>sáng tạo</b> vì quen để AI nghĩ thay.</li><li>Dễ dùng phải <b>thông tin sai</b> do AI bịa ra.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Lĩnh vực của em</p><ul><li>Lí do tốt nói về <b>giá trị của con người</b>, không chỉ “AI chưa giỏi”.</li></ul><p class=\"gh\">Quy trình 5 bước</p><ul><li>Tự làm trước → Hỏi AI → Kiểm chứng → Quyết định → Ghi rõ</li></ul>"
+  "b": "<p class=\"gh\">Lĩnh vực của em</p><ul><li>Lí do con người không bị thay thế là <b>giá trị của con người</b>, không chỉ vì “AI chưa giỏi”.</li></ul><p class=\"gh\">Quy trình 5 bước dùng AI tạo sinh</p><ul><li><b>Tự làm trước → hỏi AI → kiểm chứng → quyết định → ghi rõ phần AI hỗ trợ</b>.</li></ul>"
  },
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vì sao phải kiểm chứng?</p><ul><li>AI có thể <b>sai mà vẫn tự tin</b>; em chịu trách nhiệm với bài của mình.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>AI hỗ trợ, <b>không thay thế</b> con người.</li><li>Luôn <b>kiểm chứng</b> đầu ra AI.</li></ul>"
+  "b": "<p class=\"gh\">Vì sao phải kiểm chứng?</p><ul><li>AI có thể <b>sai mà vẫn tự tin</b>; em <b>chịu trách nhiệm</b> với bài của mình.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>AI <b>hỗ trợ</b>, <b>không thay thế</b> con người.</li><li>Luôn <b>kiểm chứng</b> đầu ra của AI.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

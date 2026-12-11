@@ -143,17 +143,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">AI tự động được khi</p><ul><li>Hậu quả nhỏ</li><li>Hoàn tác được</li><li>Người dùng xem lại, tắt được</li></ul>"
+  "b": "<p class=\"gh\">AI được tự động khi</p><ul><li>Việc có <b>hậu quả nhỏ</b> và <b>hoàn tác được</b> (VD: gợi ý từ khi gõ phím).</li><li>Người dùng <b>xem lại được</b> và <b>tắt được</b> chức năng tự động.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Con người quyết định</p><ul><li>Việc quan trọng: tiền bạc, học tập, sức khoẻ, quan hệ.</li></ul>"
+  "b": "<p class=\"gh\">Con người phải quyết định</p><ul><li>Việc quan trọng: <b>tiền bạc, học tập, sức khoẻ, quan hệ</b> với người khác.</li><li>Với các việc này, AI chỉ <b>gợi ý</b>, em <b>cân nhắc</b> và hỏi người lớn.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>AI gợi ý – em làm chủ.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li><b>AI gợi ý – em làm chủ</b>: em giữ <b>quyền tự chủ</b> khi dùng AI.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

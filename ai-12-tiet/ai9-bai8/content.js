@@ -224,22 +224,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Cách kiểm tra</p><ul><li>Mô hình nhận dạng: dữ liệu mới, đếm đúng/sai.</li><li>Chatbot: nhiều câu hỏi khác nhau, cả câu khó, ngoài phạm vi.</li></ul>"
+  "b": "<p class=\"gh\">Cách kiểm tra sản phẩm AI</p><ul><li>Mô hình nhận dạng: thử bằng <b>dữ liệu mới</b>, <b>đếm số đúng/sai</b>.</li><li>Chatbot: hỏi <b>nhiều câu khác nhau</b>, cả câu <b>khó</b> và câu <b>ngoài phạm vi</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Đọc kết quả</p><ul><li>Độ chính xác = <b>đúng : tổng × 100%</b>; xem <b>từng loại</b>.</li></ul>"
+  "b": "<p class=\"gh\">Đọc kết quả</p><ul><li><b>Độ chính xác = số đúng : tổng số × 100%</b>.</li><li>Xem kết quả <b>theo từng loại</b> để tìm chỗ AI hay sai.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bảng kiểm tra</p><ul></ul>"
+  "b": "<p class=\"gh\">Bảng kiểm tra</p><ul><li>Ghi từng lần thử: <b>đầu vào – kết quả mong đợi – kết quả AI – đúng/sai</b>.</li><li>Ghi thêm <b>nhận xét</b> để biết cần cải tiến gì.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vòng cải tiến</p><ul><li>Kiểm tra → Phân tích → Cải tiến → Kiểm tra lại</li></ul>"
+  "b": "<p class=\"gh\">Vòng cải tiến</p><ul><li><b>Kiểm tra → Phân tích → Cải tiến → Kiểm tra lại</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

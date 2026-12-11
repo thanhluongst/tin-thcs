@@ -141,17 +141,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vai trò con người</p><ul><li>Đồng sáng tạo: ý tưởng, yêu cầu rõ.</li><li>Dẫn dắt: kiểm chứng, quyết định giữ hay sửa.</li><li>Thiết kế → Vận hành → Phát triển</li></ul>"
+  "b": "<p class=\"gh\">Vai trò con người</p><ul><li><b>Đồng sáng tạo</b>: đưa ra ý tưởng, viết <b>yêu cầu rõ</b> cho AI.</li><li><b>Dẫn dắt</b>: <b>kiểm chứng</b>, quyết định giữ hay sửa kết quả của AI.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Con người dẫn dắt</p><ul><li><b>Thiết kế – Vận hành – Phát triển</b>: người đặt mục tiêu, kiểm tra, cải tiến.</li></ul>"
+  "b": "<p class=\"gh\">Con người dẫn dắt AI</p><ul><li>Ở cả 3 giai đoạn <b>Thiết kế – Vận hành – Phát triển</b>.</li><li>Con người <b>đặt mục tiêu</b>, <b>kiểm tra</b> và <b>cải tiến</b> AI.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Yêu cầu rõ + kiểm chứng kĩ = sản phẩm tốt.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li><b>Yêu cầu rõ + kiểm chứng kĩ = sản phẩm tốt</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

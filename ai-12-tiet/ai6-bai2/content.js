@@ -244,22 +244,22 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Kiểm tra lại kết quả AI</p><ul><li>AI có thể sai.</li><li>SGK → Nguồn tin cậy → Thầy cô</li></ul>"
+  "b": "<p class=\"gh\">Kiểm tra lại kết quả AI</p><ul><li>AI trả lời rất tự tin nhưng <b>vẫn có thể sai</b>.</li><li>Khi cần chắc chắn, em kiểm tra theo thứ tự: <b>SGK → nguồn tin cậy → hỏi thầy cô</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Kiểm chứng</p><ul><li>Đối chiếu <b>SGK – thầy cô – trang tin cậy</b>.</li><li>Không khớp → <b>không dùng</b>.</li></ul>"
+  "b": "<p class=\"gh\">Kiểm chứng</p><ul><li><b>Kiểm chứng</b> là đối chiếu câu trả lời của AI với <b>SGK, thầy cô, trang web tin cậy</b>.</li><li>Nếu thông tin <b>không khớp</b> thì <b>không dùng</b>, hỏi lại người hiểu biết.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Con người ra quyết định</p><ul><li>AI gợi ý → Con người cân nhắc → Con người quyết định</li></ul>"
+  "b": "<p class=\"gh\">Con người ra quyết định</p><ul><li>Quy trình: <b>AI gợi ý → con người cân nhắc → con người quyết định</b>.</li><li>Em là người chọn và <b>chịu trách nhiệm</b> với việc mình làm, không đổ cho AI.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Lợi ích khi dùng đúng cách</p><ul><li>Học hỏi, rèn luyện kĩ năng, mở rộng hiểu biết.</li></ul>"
+  "b": "<p class=\"gh\">Lợi ích khi dùng đúng cách</p><ul><li>Dùng AI đúng cách giúp em <b>học hỏi</b> thêm, <b>rèn kĩ năng</b> và <b>mở rộng hiểu biết</b>.</li><li>AI giúp em hiểu bài, <b>không làm bài thay</b> em.</li></ul>"
  },
  "g5": {
   "ghi": true,
@@ -269,7 +269,7 @@ const CONCEPTS = {
  "g6": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Vận dụng</p><ul><li>Hỏi – <b>kiểm chứng</b> – rồi mới <b>dùng</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Kiểm chứng trước khi dùng; AI gợi ý – <b>em quyết định</b>.</li></ul>"
+  "b": "<p class=\"gh\">Vận dụng</p><ul><li>Khi hỏi AI ở nhà: <b>hỏi – kiểm chứng – rồi mới dùng</b>.</li></ul><p class=\"gh\">Ghi nhớ</p><ul><li>Luôn <b>kiểm chứng</b> trước khi dùng kết quả của AI.</li><li>AI chỉ gợi ý – <b>em quyết định</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

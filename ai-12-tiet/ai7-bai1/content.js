@@ -247,27 +247,27 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ba lí do</p><ul><li>Công bằng – An toàn – Bảo vệ quyền lợi con người.</li><li>AI gợi ý → Con người kiểm tra → Con người quyết định</li></ul>"
+  "b": "<p class=\"gh\">Ba lí do con người giữ quyền quyết định</p><ul><li>Để bảo đảm <b>công bằng</b>, <b>an toàn</b> và <b>bảo vệ quyền lợi</b> của con người.</li><li>Quy trình: <b>AI gợi ý → con người kiểm tra → con người quyết định</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Xác thực</p><ul><li>Tự tin chưa chắc đúng.</li><li>Nguồn tin cậy → Người có trách nhiệm → Tính lại → Ghi cách kiểm chứng</li></ul>"
+  "b": "<p class=\"gh\">Xác thực kết quả AI</p><ul><li>AI trả lời <b>tự tin chưa chắc đúng</b>.</li><li>Cách xác thực: <b>nguồn tin cậy → hỏi người có trách nhiệm → tự tính lại → ghi lại cách kiểm chứng</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ba lí do</p><ul><li><b>Công bằng – An toàn – Trách nhiệm</b>.</li></ul>"
+  "b": "<p class=\"gh\">Ba lí do</p><ul><li><b>Công bằng – An toàn – Trách nhiệm</b>: AI không chịu trách nhiệm được, con người phải chịu.</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Tác hại khi AI quyết định cuối cùng</p><ul><li>Sai không được sửa; không ai giải thích; không rõ trách nhiệm; sai hàng loạt.</li></ul>"
+  "b": "<p class=\"gh\">Tác hại khi để AI quyết định cuối cùng</p><ul><li>Lỗi <b>không được sửa</b>, <b>không ai giải thích</b> được vì sao.</li><li><b>Không rõ ai chịu trách nhiệm</b>, và lỗi có thể lặp lại <b>hàng loạt</b>.</li></ul>"
  },
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Luôn có <b>điểm dừng</b> kiểm tra.</li></ul>"
+  "b": "<p class=\"gh\">Ghi nhớ</p><ul><li>Mọi quy trình dùng AI cần có <b>điểm dừng</b> để con người <b>kiểm tra</b>.</li><li>Con người <b>quyết định</b> và <b>chịu trách nhiệm</b> cuối cùng.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

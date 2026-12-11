@@ -276,27 +276,27 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ai quyết định?</p><ul><li>Dữ liệu là tài sản của mỗi người; người đó quyết định.</li></ul>"
+  "b": "<p class=\"gh\">Ai quyết định dữ liệu cá nhân?</p><ul><li><b>Dữ liệu cá nhân</b> (họ tên, ảnh, địa chỉ, số điện thoại…) là tài sản riêng của mỗi người.</li><li>Chính <b>người đó</b> (và bố mẹ, với học sinh) quyết định có chia sẻ hay không.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Quyền riêng tư</p><ul><li>Bị lộ, bị dùng sai → báo bố mẹ, thầy cô.</li></ul>"
+  "b": "<p class=\"gh\">Quyền riêng tư</p><ul><li>Mỗi người có <b>quyền riêng tư</b>: thông tin của mình không bị người khác tự ý xem, dùng.</li><li>Thấy thông tin bị <b>lộ</b> hoặc bị <b>dùng sai</b> → báo ngay <b>bố mẹ, thầy cô</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Bảo vệ tài khoản</p><ul><li>Mật khẩu <b>mạnh</b>, <b>giữ bí mật</b>.</li><li>Chỉ cấp <b>quyền cần thiết</b>.</li></ul>"
+  "b": "<p class=\"gh\">Bảo vệ tài khoản</p><ul><li>Đặt mật khẩu <b>mạnh</b> (dài, có chữ, số, kí hiệu) và <b>giữ bí mật</b>, không đưa cho bạn bè.</li><li>Chỉ cấp cho ứng dụng <b>quyền cần thiết</b> (camera, micro, vị trí khi thật sự cần).</li></ul>"
  },
  "g4": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Kiểm tra ứng dụng AI trước khi dùng</p><ul><li>Hỏi trước khi dùng: <b>Ai làm ra? Lấy dữ liệu gì? An toàn không? Cần người lớn đồng ý?</b></li></ul>"
+  "b": "<p class=\"gh\">Kiểm tra ứng dụng AI trước khi dùng</p><ul><li>Hỏi 4 câu: <b>Ai làm ra? Lấy dữ liệu gì? Có an toàn không? Có cần người lớn đồng ý?</b></li><li>Chưa trả lời được → <b>chưa dùng</b>, hỏi bố mẹ hoặc thầy cô.</li></ul>"
  },
  "g5": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Quy tắc 4 bước</p><ul><li>Dừng → Hỏi → Kiểm tra → Quyết định</li></ul>"
+  "b": "<p class=\"gh\">Quy tắc 4 bước</p><ul><li>Gặp ứng dụng lạ hoặc yêu cầu lạ: <b>Dừng → Hỏi → Kiểm tra → Quyết định</b>.</li><li>Không nhập dữ liệu cá nhân của mình và của bạn khi <b>chưa được phép</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);

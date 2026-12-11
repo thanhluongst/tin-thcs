@@ -153,17 +153,17 @@ const CONCEPTS = {
  "g1": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Ý tưởng tốt</p><ul><li>Mới → AI làm đúng một việc → Hợp với dữ liệu → Có người quyết định → Xử lí rủi ro</li></ul>"
+  "b": "<p class=\"gh\">Ý tưởng tốt</p><ul><li><b>Mới</b>, AI làm <b>đúng một việc</b> rõ ràng, <b>hợp với dữ liệu</b> có được.</li><li>Có <b>người quyết định</b> cuối cùng và có cách <b>xử lí rủi ro</b>.</li></ul>"
  },
  "g2": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Lọc ý tưởng</p><ul><li><b>Mới – AI làm 1 việc – Có dữ liệu – Người quyết định</b>.</li></ul>"
+  "b": "<p class=\"gh\">Lọc ý tưởng</p><ul><li>Giữ ý tưởng đạt: <b>Mới – AI làm 1 việc – Có dữ liệu – Người quyết định</b>.</li><li>Ý tưởng thiếu tiêu chí nào thì <b>sửa</b> hoặc <b>bỏ</b>.</li></ul>"
  },
  "g3": {
   "ghi": true,
   "t": "Ghi bài",
-  "b": "<p class=\"gh\">Góp ý</p><ul><li>Phải kiểm; lời khen không phải bằng chứng.</li></ul>"
+  "b": "<p class=\"gh\">Góp ý</p><ul><li>Góp ý cần <b>cụ thể</b>; ý tưởng phải được <b>kiểm tra</b> bằng thử nghiệm.</li><li><b>Lời khen không phải bằng chứng</b>.</li></ul>"
  }
 };
 const TASK_IDS = Object.keys(TASKS);
