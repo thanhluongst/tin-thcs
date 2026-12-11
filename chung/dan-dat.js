@@ -9,6 +9,9 @@ const LES = window.LESSON; if (!LES) return;
 const ACTS = LES.STAGES.flatMap(st => st.acts.map(a => ({st, a, t: st.code + " · " + (a.ghi ? "Ghi bài: " + st.title : a.title)})));
 const N = ACTS.length;
 const esc = LES.esc;
+/* ✅ Chốt theo hoạt động + 📝 nhận xét tự động cả lớp (chung/chot-hd.js), nạp kèm cho cả trang HS và GV */
+if (!window.ChotHD) { const sc = document.createElement("script"), me = [...document.scripts].find(x => /chung\/dan-dat\.js/.test(x.src));
+  sc.src = me ? me.src.replace(/dan-dat\.js.*$/, "chot-hd.js?v=1") : "../chung/chot-hd.js?v=1"; document.head.appendChild(sc); }
 const moOf = rev => { let m = 0; Object.keys(rev || {}).forEach(k => { const x = /^mo\.(\d+)$/.exec(k); if (x && rev[k]) m = Math.max(m, +x[1]); }); return m; };
 const css = document.createElement("style");
 css.textContent = `
