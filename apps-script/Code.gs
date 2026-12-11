@@ -43,7 +43,8 @@ function doGet(e) {
       case "ver": if (p.hot === "1") hot_(id_(p.bai), id_(p.buoi)); return { v: getVer_(id_(p.bai), id_(p.buoi)) };
       case "checkpin": checkPin_(p.pin); return {};
       case "class": checkPin_(p.pin); return { docs: getClass_(id_(p.bai), id_(p.buoi)) };
-      case "load": return loadGroup_(id_(p.bai), id_(p.buoi), id_(p.clientId));
+      case "load": return loadGroup_(id_(p.bai), id_(p.buoi), id_(p.clientId), p.m);
+      case "roster": return { list: roster_(id_(p.bai), id_(p.buoi)) };
       default: throw new Error("Hành động không hợp lệ");
     }
   });
@@ -52,8 +53,9 @@ function doGet(e) {
 /* Dự án STEM nhiều tiết: nhóm mở lại bài đã lưu ở tiết trước, trên bất kì máy nào.
    Mã máy của nhóm STEM là "g-<tên nhóm không dấu>", nên cùng mã buổi + cùng tên nhóm = cùng một hàng.
    Chỉ mở cho các bài "stem-…" (bài học thường không cho đọc lại bài của nhóm khác). */
-function loadGroup_(bai, buoi, cid) {
-  if (bai.indexOf("stem-") !== 0) throw new Error("Bài này không hỗ trợ mở lại trên máy khác");
+function loadGroup_(bai, buoi, cid, m) {
+  /* bài thường: chỉ máy đã chọn tên này ở "Học tiếp buổi trước" (claim) mới đọc lại được */
+  if (bai.indexOf("stem-") !== 0) { const c = claims_(bai, buoi)[cid]; if (!c || c[0] !== String(m || "")) throw new Error("Bài này không hỗ trợ mở lại trên máy khác"); }
   const sh = SpreadsheetApp.getActive().getSheetByName(bai);
   const r = sh ? findRow_(sh, bai + "|" + buoi + "|" + cid) : 0;
   if (!r) return { found: false };
@@ -75,6 +77,9 @@ function doPost(e) {
       case "hocsinh": checkPin_(b.pin); return { hs: getHocSinh_() };
       case "react": return { mine: react_(b) };
       case "banHide": checkPin_(b.pin); banHide_(b); return {};
+      case "nxMany": checkPin_(b.pin); return { all: nxMany_(b) };
+      case "claim": return claim_(b);
+      case "sessions": checkPin_(b.pin); return { list: sessions_(id_(b.bai)) };
       default: throw new Error("Hành động không hợp lệ");
     }
   });
@@ -269,6 +274,92 @@ function setComment_(b) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* Nhận xét / khen / yêu cầu làm lại cho nhiều nhóm trong MỘT lần gọi (⚡ Chấm nhanh).
+   items: [{clientId, group, set: {khoá: nội dung | "" để xoá}}] */
+function nxMany_(b) {
+  const bai = id_(b.bai), buoi = id_(b.buoi);
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 120);
+  const out = {}, cache = CacheService.getScriptCache();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheet_(SHEET_NX, NX_HEADERS);
+    const last = sh.getLastRow();
+    const keys = last >= 2 ? sh.getRange(2, 1, last - 1, 1).getValues().map(r => String(r[0])) : [];
+    const jsons = last >= 2 ? sh.getRange(2, 6, last - 1, 1).getValues().map(r => r[0]) : [];
+    items.forEach(it => {
+      const cid = id_(it.clientId), key = bai + "|" + buoi + "|" + cid, i = keys.indexOf(key);
+      let nx = {};
+      if (i >= 0) { try { nx = JSON.parse(jsons[i] || "{}"); } catch (err) {} }
+      Object.keys(it.set || {}).slice(0, 60).forEach(k => {
+        if (!ID_RE.test(k)) return;
+        const t = String(it.set[k] == null ? "" : it.set[k]).trim().slice(0, 2000);
+        if (t) nx[k] = t; else delete nx[k];
+      });
+      const summary = Object.keys(nx).map(k => k + ": " + nx[k]).join("\n");
+      const row = [key, bai, buoi, safe_(String(it.group || "").slice(0, 80)), cid, JSON.stringify(nx), safe_(summary), new Date()];
+      if (i >= 0) { sh.getRange(i + 2, 1, 1, row.length).setValues([row]); jsons[i] = row[5]; }
+      else { sh.appendRow(row); keys.push(key); jsons.push(row[5]); }
+      try { cache.put("nx|" + key, JSON.stringify(nx), CACHE_S); } catch (err) {}
+      out[cid] = nx;
+    });
+    cache.remove("nxall|" + bai + "|" + buoi);
+    hot_(bai, buoi);
+  } finally {
+    lock.releaseLock();
+  }
+  return out;
+}
+
+/* ---------- 📂 Học tiếp buổi trước ----------
+   Tuần sau học sinh mở link ?buoi=MÃ&tiep=1, chọn đúng tên nhóm đã làm → máy đó nhận lại bài cũ và làm tiếp.
+   Tên đã có máy chọn thì khoá lại (claim), thầy cô "thả" được nếu chọn nhầm. Lưu trong Thuộc tính tập lệnh. */
+function claims_(bai, buoi) {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("claim|" + bai + "|" + buoi) || "{}"); } catch (err) { return {}; }
+}
+function roster_(bai, buoi) {
+  const cl = claims_(bai, buoi), out = [];
+  rows_(SpreadsheetApp.getActive().getSheetByName(bai)).forEach(v => {
+    if (String(v[1]) !== bai || String(v[2]) !== buoi) return;
+    let data = {};
+    try { data = JSON.parse(v[COL_JSON - 1] || "{}"); } catch (err) {}
+    const sub = data.sub || {};
+    out.push({ cid: String(v[4]), group: unq_(v[3]), t: v[5] instanceof Date ? v[5].getTime() : 0,
+      n: Object.keys(sub).filter(k => sub[k]).length, claimed: !!cl[String(v[4])] });
+  });
+  return out;
+}
+function claim_(b) {
+  const bai = id_(b.bai), buoi = id_(b.buoi), cid = id_(b.clientId);
+  if (b.release) checkPin_(b.pin);
+  const props = PropertiesService.getScriptProperties(), pk = "claim|" + bai + "|" + buoi;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const cl = claims_(bai, buoi);
+    if (b.release) { delete cl[cid]; props.setProperty(pk, JSON.stringify(cl)); return {}; }
+    const m = id_(b.m);
+    if (cl[cid] && cl[cid][0] !== m) throw new Error("Tên này đã có máy khác chọn. Em báo thầy cô để mở lại nhé.");
+    cl[cid] = [m, Date.now()];
+    props.setProperty(pk, JSON.stringify(cl));
+  } finally {
+    lock.releaseLock();
+  }
+  return loadGroup_(bai, buoi, cid, b.m);
+}
+/* Các buổi đã dạy của một bài (trang giáo viên: chọn lại buổi cũ) */
+function sessions_(bai) {
+  const by = {};
+  rows_(SpreadsheetApp.getActive().getSheetByName(bai)).forEach(v => {
+    if (String(v[1]) !== bai) return;
+    const ma = String(v[2]), t = v[5] instanceof Date ? v[5].getTime() : 0;
+    let n = 0; try { const s = JSON.parse(v[COL_JSON - 1] || "{}").sub || {}; n = Object.keys(s).filter(k => s[k]).length; } catch (err) {}
+    const x = by[ma] = by[ma] || { ma: ma, nhom: 0, nop: 0, dau: t, cuoi: 0 };
+    x.nhom++; x.nop += n; x.dau = Math.min(x.dau || t, t); x.cuoi = Math.max(x.cuoi, t);
+  });
+  return Object.keys(by).map(k => by[k]).sort((a, b) => b.cuoi - a.cuoi);
 }
 
 /* ---------- Thống kê theo bài (trang mục lục tin-thcs) ----------

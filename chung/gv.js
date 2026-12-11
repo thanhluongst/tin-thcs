@@ -505,6 +505,21 @@ async function gvLike(id, cid){
   else { doc.nx = Object.assign({}, doc.nx); if (liked) delete doc.nx[LIKE(id)]; else doc.nx[LIKE(id)] = "Thích"; }
   renderTable(); renderPanel(id); gvChanged();
 }
+/* ⚡ Chấm nhanh: list = [{cid, set: {khoá: nội dung | ""}}]. Báo tức thì cho từng máy, rồi lưu một lần (Code.gs cũ: gửi từng cái) */
+async function gvMany(list, prog){
+  list = list.filter(x => DOCS.some(d => d.clientId === x.cid) && Object.keys(x.set || {}).length);
+  if (!list.length) return 0;
+  list.forEach(x => { const d = DOCS.find(y => y.clientId === x.cid), nx = Object.assign({}, d.nx || {});
+    Object.keys(x.set).forEach(k => { if (x.set[k]) nx[k] = x.set[k]; else delete nx[k]; }); d.nx = nx;
+    if (TT) { try { TT.send(TT.path(BAI, BUOI, "hs/" + x.cid), {t: Date.now(), nx}); } catch(e) {} } });
+  renderTable(); TASK_IDS.forEach(renderPanel); gvChanged();
+  const all = await API.nxMany(BAI, BUOI, PIN, list.map(x => ({clientId: x.cid, group: (DOCS.find(d => d.clientId === x.cid) || {}).name || "", set: x.set})));
+  if (all) Object.keys(all).forEach(cid => { const d = DOCS.find(y => y.clientId === cid); if (d && all[cid] && typeof all[cid] === "object") d.nx = all[cid]; });
+  else { let i = 0; for (const x of list) { const d = DOCS.find(y => y.clientId === x.cid); if (prog) prog(++i, list.length);
+    for (const k of Object.keys(x.set)) await API.setComment(BAI, BUOI, PIN, x.cid, d.name, k, x.set[k]); } }
+  renderTable(); TASK_IDS.forEach(renderPanel); gvChanged();
+  return list.length;
+}
 function gvChanged(){ try { document.dispatchEvent(new Event("gv-update")); } catch(e) {} }
 /* Cầu nối cho "Trình chiếu hoạt động" (chieu-hd.js): câu trả lời của lớp, thống kê, nhận xét, khen ngay trên màn chiếu */
 window.GV = {
@@ -520,7 +535,13 @@ window.GV = {
   /* chung/dan-dat.js: đọc / đặt khoá "mo.<n>" (thầy cô mở đến hoạt động thứ n) */
   keys: () => Object.assign({}, REV),
   setKeys: o => { REV = Object.assign({}, REV, o); Object.keys(REV).forEach(k => { if (REV[k] === null) delete REV[k]; }); pushRev(); gvChanged(); },
-  ctx: () => ({bai: BAI, buoi: BUOI})
+  ctx: () => ({bai: BAI, buoi: BUOI}),
+  commentMany: gvMany,
+  /* 📂 Học tiếp buổi trước */
+  roster: () => API.roster(BAI, BUOI),
+  release: cid => API.release(BAI, BUOI, PIN, cid),
+  sessions: pin => API.sessions(BAI, pin || PIN),
+  pin: () => PIN
 };
 if ($("chieu-all") && window.TrungBay) {
   const b = el("button", {class:"btn tb-btn", type:"button", id:"tb-all"}, TB_ICON + "Trưng bày bài nhóm");

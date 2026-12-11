@@ -398,6 +398,7 @@ function drawLop(p){
     if (chua.length) h += '<p class="hd-chua">Chưa nộp (' + chua.length + "): " + (LOP.anon ? "" : chua.map(x => esc(x.name)).join(", ")) + "</p>";
   }
   p.innerHTML = h;
+  if (show && window.ChamNhanh && R.sub.length) { const hd = p.querySelector(".hd-lop-h"); if (hd) hd.after(window.ChamNhanh.bar([id])); }
   drawHead(p);
 }
 document.addEventListener("click", async e => {

@@ -654,3 +654,9 @@ main select{max-width:100%}
 .gt-hist .chip{font-size:13px;background:var(--sunk);color:var(--fg)}.gt-hist .chip.cur{background:#5b3fc4;color:#fff}
 @media (prefers-reduced-motion:reduce){.gt-card.win{animation:none}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gt-card.has,:root:not([data-theme="light"]) .gt-card.win{background:linear-gradient(180deg,var(--surface),#2a2150)}:root:not([data-theme="light"]) .gt-name-big{color:#b9a8ff}}
+/* 📂 Học tiếp buổi trước (chung/hs.js) */
+.tiep-nen{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:12px}
+.tiep-hop{background:#fff;color:#0f172a;border-radius:16px;padding:18px 20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.tiep-hop h2{margin:0 0 6px}.tiep-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0}
+.tiep-ten{display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;padding:10px 12px;border:2px solid #0c665e;border-radius:12px;background:#e6f4f1;cursor:pointer}
+.tiep-ten:hover:not(:disabled){background:#c9ebe4}.tiep-ten span{font-size:13px;color:#475569}.tiep-ten:disabled{opacity:.5;border-color:#94a3b8;background:#f1f5f9;cursor:not-allowed}

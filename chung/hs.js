@@ -44,6 +44,7 @@ const HEART = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="
 let myWriter = null;
 const classDocs = [];
 if (!S.clientId) S.clientId = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+if (!S.mayId) S.mayId = S.clientId;   /* mã riêng của máy này (giữ nguyên khi "Học tiếp" nhận mã của nhóm tuần trước) */
 /* Chế độ LAN (may-chu-lan/): học sinh đã đăng nhập bằng số căn cước → mã máy = mã học sinh; máy dùng chung thì bạn khác đăng nhập là xoá bài của bạn trước khỏi máy */
 const LAN = window.LAN_HS || null;
 if (LAN) { if (S.lanId !== LAN.id) { S = fresh(); S.lanId = LAN.id; } S.clientId = LAN.id; S.name = LAN.ten + " – " + LAN.lop; }
@@ -586,7 +587,19 @@ function applyStatus(rev, nx, ban){
   const changedKeys = Object.keys(nx).filter(k => nx[k] !== NX[k]);
   const newLike = changedKeys.some(k => k.indexOf("like.") === 0), newNx = changedKeys.some(k => k.indexOf("like.") !== 0);
   const banMore = Object.keys(ban || {}).some(k => { const a = ban[k], b = BAN[k] || {n: 0, cm: []}; return a.n > b.n || (a.cm || []).length > (b.cm || []).length; });
+  /* 🔁 Thầy cô yêu cầu làm lại câu nào: mở lại câu đó để nhóm sửa và nộp lại (mỗi yêu cầu chỉ mở một lần) */
+  S.laiDa = S.laiDa || {}; const redo = [];
+  Object.keys(nx).forEach(k => { if (k.indexOf("lai.") !== 0) return; const id = k.slice(4);
+    if (!TASKS[id] || S.laiDa[id] === nx[k]) return; S.laiDa[id] = nx[k]; if (S.sub[id]) { S.sub[id] = false; redo.push(id); } });
+  /* 🎉 Thầy cô khen cả lớp */
+  const kl = Object.keys(rev || {}).find(k => /^kl\.\d+\./.test(k) && rev[k] && !REV[k]);
   REV = rev; NX = nx; BAN = ban || {}; renderAll(); celebrateNew();
+  if (redo.length) { changed(); setSync("🔁 Thầy cô yêu cầu nhóm em xem lại và nộp lại: " + redo.map(id => TASKS[id].label || id).join(", ") + ". Đọc nhận xét dưới câu hỏi nhé.");
+    const e = document.querySelector('[data-task="' + redo[0] + '"]'); if (e) e.scrollIntoView({behavior: "smooth", block: "center"}); return; }
+  const lanDau = !applyStatus.da; applyStatus.da = true;   /* lần đầu nhận chốt sau khi vào buổi: không bắn lại lời khen cũ */
+  if (kl && !lanDau && window.Khen && window.Khen.lop) {
+    const L = ["Cả lớp làm rất tốt! 👏", "Các nhóm hợp tác rất tích cực! 🤝", "Cả lớp hoàn thành xuất sắc hoạt động này! 🌟", "Thầy cô rất tự hào về cả lớp! 💪"];
+    window.Khen.lop(L[+kl.split(".")[1]] || L[0]); }
   revEvt();
   if (banMore && !(newNx || newLike)) setSync("Các bạn vừa bình chọn bài của em lúc " + stamp() + ".");
   if (newNx || newLike) setSync("Thầy cô vừa " + (newNx && newLike ? "gửi nhận xét và khen" : newLike ? "khen câu trả lời của em" : "gửi nhận xét mới") + " lúc " + stamp() + ".");
@@ -628,8 +641,10 @@ async function pollReveal(){
   pollTimer = setTimeout(pollReveal, hot ? 2000 + Math.random() * 1000 : 6000 + Math.random() * 3000);
 }
 
+let RESUME = null;   /* bài cũ vừa nhận ở "Học tiếp buổi trước": gộp vào trước khi gửi lần đầu */
 function goOnline(){
   mode = "online"; S.teacher = false;
+  if (RESUME) { const R = RESUME; RESUME = null; ["ans","sub","mcq","sort","match","order"].forEach(f => { if (R[f]) S[f] = Object.assign({}, S[f] || {}, R[f]); }); }
   myWriter = makeWriter();
   saveLocal(); renderAll();
   if (LAN) {   /* đăng nhập lại / đổi máy: lấy bài đã lưu trên máy thầy cô trước, rồi mới gửi (để không ghi đè bằng bài trống) */
@@ -660,7 +675,7 @@ function joinSession(){
   S.active = k;
   GF.forEach(f => S[f] = clone(g[f]));
   S.name = name; nm.value = name;
-  REV = {}; NX = {}; BAN = {}; revEvt();
+  REV = {}; NX = {}; BAN = {}; applyStatus.da = false; revEvt();
   goOnline();
 }
 function leaveSession(){
@@ -697,6 +712,38 @@ outline = window.Outline.mount({
   chot: a => a.tasks.length ? a.tasks.every(t => isRev(t)) : isRev(a.concept)
 });
 renderAll(); saveHoSo();
+/* 📂 HỌC TIẾP BUỔI TRƯỚC: link ?buoi=MÃ&tiep=1 → chọn đúng tên nhóm tuần trước, nhận lại bài cũ trên máy này */
+const qTiep = new URLSearchParams(location.search).get("tiep") === "1" && qBuoi && !API.demo && !LAN;
+function hocTiep(){
+  const box = el("div", {class: "tiep-nen", role: "dialog", "aria-modal": "true", "aria-label": "Học tiếp buổi trước"});
+  box.innerHTML = '<div class="tiep-hop"><h2>📂 Học tiếp buổi trước</h2><p>Em bấm vào <b>đúng tên nhóm (hoặc tên em)</b> đã làm ở tiết trước để làm tiếp phần còn lại.</p>'
+    + '<div class="tiep-ds">Đang tải danh sách…</div><p class="tiep-msg status bad"></p>'
+    + '<div class="row"><button class="btn" type="button" data-moi>Em chưa làm buổi trước (vào như bạn mới)</button></div></div>';
+  document.body.appendChild(box);
+  const ds = box.querySelector(".tiep-ds"), msg = box.querySelector(".tiep-msg");
+  const dong = () => box.remove();
+  box.querySelector("[data-moi]").onclick = () => { dong(); $("buoi").value = qBuoi; setSync("Nhập tên nhóm rồi bấm Vào buổi học."); nm.focus(); };
+  const ve = async () => {
+    try { const L = await API.roster(window.LESSON.id, qBuoi);
+      L.sort((a, b) => String(a.group).localeCompare(String(b.group), "vi", {numeric: true}));
+      ds.innerHTML = L.length ? L.map(x => '<button type="button" class="tiep-ten" data-cid="' + esc(x.cid) + '"' + (x.claimed && x.cid !== S.clientId ? " disabled" : "") + "><b>" + esc(x.group || "(chưa có tên)") + "</b><span>"
+        + (x.claimed && x.cid !== S.clientId ? "đang dùng ở máy khác" : "đã nộp " + x.n + "/" + TASK_IDS.length + " câu") + "</span></button>").join("") : "<p>Buổi này chưa có nhóm nào làm. Em vào như bạn mới nhé.</p>";
+      ds.querySelectorAll("[data-cid]").forEach(b => b.onclick = () => chon(b.dataset.cid, b));
+    } catch (e) { ds.textContent = "Chưa tải được danh sách: " + e.message; } };
+  const chon = async (cid, b) => {
+    msg.textContent = "Đang lấy lại bài…"; box.querySelectorAll("button").forEach(x => x.disabled = true);
+    try {
+      const j = await API.claim(window.LESSON.id, qBuoi, cid, S.mayId);
+      if (S.session && String(S.active).indexOf("on:") === 0) leaveSession();
+      S.clientId = cid; S.name = (j && j.group) || b.querySelector("b").textContent; nm.value = S.name; nm.dataset.touched = "1";
+      RESUME = (j && j.found && j.data) || null; S.laiDa = {};
+      $("buoi").value = qBuoi; joinSession(); dong();
+      setSync("✓ Đã lấy lại bài của " + S.name + ". Em làm tiếp các câu còn lại nhé.");
+    } catch (e) { msg.textContent = e.message; ve(); box.querySelector("[data-moi]").disabled = false; }
+  };
+  ve();
+}
+if (qTiep && !(S.session === qBuoi && String(S.active).indexOf("on:") === 0)) setTimeout(hocTiep, 0);
 /* Có cả tên và mã buổi trên link: tự vào buổi học (đổi sang buổi mới nếu máy đang ở buổi khác) */
 if (LAN && LAN.buoi) {
   if (S.session === LAN.buoi && String(S.active).indexOf("on:") === 0) { $("buoi").value = S.session; goOnline(); }

@@ -77,6 +77,9 @@ if (!window.GV) {
 
 /* ================= GIÁO VIÊN ================= */
 const GV = window.GV;
+/* ⚡ Chấm nhanh + 📂 Học tiếp buổi trước (chung/cham-nhanh.js), nạp kèm để không phải sửa từng trang */
+if (!window.ChamNhanh) { const sc = document.createElement("script"), me = [...document.scripts].find(x => /chung\/dan-dat\.js/.test(x.src));
+  sc.src = me ? me.src.replace(/dan-dat\.js.*$/, "cham-nhanh.js?v=1") : "../chung/cham-nhanh.js?v=1"; document.head.appendChild(sc); }
 /* Gợi ý trước khi đăng nhập: các công cụ chỉ hiện sau khi nhập mã giáo viên và mở buổi học */
 (function(){ const dn = document.getElementById("dang-nhap"), app = document.getElementById("app"); if (!dn || !app || !app.hidden) return;
   const h = document.createElement("div");
@@ -95,6 +98,7 @@ pan.innerHTML = `<h4>🧭 Dẫn dắt lớp <span><button class="btn" type="butt
   <div class="row"><select data-jump>${ACTS.map((x, i) => `<option value="${i + 1}">${i + 1}. ${esc(x.t)}</option>`).join("")}</select></div>
  </div>
  <div class="row"><button class="btn" type="button" data-rep2>📊 Báo cáo kết quả học sinh</button></div>
+ <div class="row"><button class="btn" type="button" data-tiep2>📂 Mời học tiếp buổi này</button></div>
 </div>`;
 (document.getElementById("app") || document.body).prepend(pan);
 const q = s => pan.querySelector(s);
@@ -107,6 +111,7 @@ function draw(){
     q("[data-prev]").disabled = m <= 1; q("[data-next]").disabled = m >= N; }
 }
 pan.querySelectorAll('input[name="dd-m"]').forEach(r => r.addEventListener("change", () => setMo(r.value === "gv" ? 1 : 0)));
+q("[data-tiep2]").onclick = () => window.ChamNhanh && ChamNhanh.moiHocTiep();
 q("[data-prev]").onclick = () => setMo(Math.max(1, mo() - 1));
 q("[data-next]").onclick = () => setMo(Math.min(N, mo() + 1));
 q("[data-all]").onclick = () => setMo(N);
@@ -199,7 +204,7 @@ function tcOpen(){
    <button class="btn" type="button" data-cl>📋 Chép link</button><button class="btn" type="button" data-qr>QR</button>
    <button class="btn" type="button" data-tk>📊 Thống kê HĐ</button><button class="btn" type="button" data-bc>📊 Cả bài</button>
    <button class="btn" type="button" data-chot title="Học sinh thấy đáp án đúng và phần chốt kiến thức của các câu trong hoạt động này">✅ Hiện đáp án HĐ</button><button class="btn" type="button" data-ban>❤️ Mở bình chọn HĐ này</button>
-   <button class="btn" type="button" data-xh>🏆 Xếp hạng</button>
+   <button class="btn" type="button" data-xh>🏆 Xếp hạng</button><button class="btn" type="button" data-tiep title="Link cho lớp làm tiếp bài của buổi này ở tiết sau">📂 Mời học tiếp</button>
    <button class="btn" type="button" data-z="-1">A−</button><button class="btn" type="button" data-z="1">A+</button>
    <button class="btn" type="button" data-full>⛶</button><button class="btn" type="button" data-x>✕ Đóng</button></div>`;
   document.body.appendChild(w); const bar = w.querySelector(".tc-bar"), ifr = w.querySelector("iframe");
@@ -228,6 +233,7 @@ function tcOpen(){
   bar.querySelector("[data-chot]").onclick = () => { const ids = tcIds(tcAct()), on = ids.every(id => GV.keys()[id]), o = {}; ids.forEach(id => o[id] = on ? null : true); GV.setKeys(o); setTimeout(tcSync, 200); };
   bar.querySelector("[data-ban]").onclick = () => { const ids = tcIds(tcAct()), on = ids.every(id => GV.keys()["ban." + id]), o = {}; ids.forEach(id => o["ban." + id] = on ? null : true); GV.setKeys(o); setTimeout(tcSync, 200); };
   bar.querySelector("[data-xh]").onclick = () => xepHang();
+  bar.querySelector("[data-tiep]").onclick = () => window.ChamNhanh && ChamNhanh.moiHocTiep();
   bar.querySelector("[data-ghi]").onclick = () => { const cg = (tcAct() || document).querySelector("[data-concept]"); if (cg) ghiBai(cg.dataset.concept); };
   bar.querySelector("[data-qr]").onclick = tcQR;
   bar.querySelector("[data-cl]").onclick = e => { const b = e.currentTarget, l = tcLink();
@@ -307,7 +313,9 @@ function thongKe(ids, tieuDe, cuon){
    <h2>📊 ${esc(tieuDe)}</h2><div>Buổi ${esc(GV.ctx().buoi || "")} · ${docs.length} nhóm/học sinh · Viết nhận xét đại diện cho một nhóm, các nhóm còn lại dùng ô nhận xét chung.</div>
    ${bieuDo(ids, "Biểu đồ tỉ lệ đúng / sai")}
    ${ids.length ? ids.map(one).join("") : "<p>Hoạt động này không có câu hỏi để thống kê.</p>"}</div>`;
+  if (window.ChamNhanh && ids.length) { box.querySelector("h2").nextElementSibling.after(ChamNhanh.bar(ids)); }
   document.body.appendChild(box);
+  if (window.ChamNhanh) ChamNhanh.hint(box);
   if (cuon) box.scrollTop = cuon;
   const msg = m => { box.querySelector(".tk-msg").textContent = m; };
   const lai = () => { const y = box.scrollTop; box.remove(); thongKe(ids, tieuDe, y); };

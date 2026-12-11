@@ -80,6 +80,9 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "
 
 window.Khen = {
   STAR,
+  /* 🎉 Thầy cô khen cả lớp */
+  lop(text){ confetti(); chime(); card([{label: text}], 0);
+    if (toast) { toast.querySelector(".khen-tx").innerHTML = "<b>🎉 Thầy cô khen cả lớp!</b><span>" + esc(text) + "</span>"; const g = toast.querySelector("[data-go]"); if (g) g.remove(); } },
   celebrate(list, total){
     if (!list || !list.length) return;
     confetti(); chime(); card(list, total || list.length);

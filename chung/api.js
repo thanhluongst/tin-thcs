@@ -69,7 +69,24 @@ async function demoCall(action, p){
   if (action === "comment") { dPin(p.pin); const k = p.bai + "|" + p.buoi + "|" + p.clientId; const nx = d.nx[k] || {};
     const t = String(p.text || "").trim(); if (t) nx[p.task] = t; else delete nx[p.task]; d.nx[k] = nx; d.hot = d.hot || {}; d.hot[p.bai + "|" + p.buoi] = Date.now(); dSave(d); return {ok: true, nx}; }
   if (action === "checkpin") { dPin(p.pin); return {ok: true}; }
-  if (action === "load") { if (String(p.bai).indexOf("stem-") !== 0) throw new Error("Bài này không hỗ trợ mở lại trên máy khác");
+  if (action === "nxMany") { dPin(p.pin); const all = {};
+    (p.items || []).forEach(it => { const k = p.bai + "|" + p.buoi + "|" + it.clientId, nx = d.nx[k] || {};
+      Object.keys(it.set || {}).forEach(t => { const v = String(it.set[t] == null ? "" : it.set[t]).trim(); if (v) nx[t] = v; else delete nx[t]; }); d.nx[k] = all[it.clientId] = nx; });
+    d.hot = d.hot || {}; d.hot[p.bai + "|" + p.buoi] = Date.now(); dSave(d); return {ok: true, all}; }
+  if (action === "roster") { const cl = (d.claim || {})[p.bai + "|" + p.buoi] || {};
+    return {ok: true, list: Object.values(d.bai).filter(x => x.bai === p.bai && x.buoi === p.buoi).map(x => ({cid: x.clientId, group: x.group, t: x.t,
+      n: Object.keys((x.data && x.data.sub) || {}).filter(k => x.data.sub[k]).length, claimed: !!cl[x.clientId]}))}; }
+  if (action === "claim") { const ck = p.bai + "|" + p.buoi; d.claim = d.claim || {}; const cl = d.claim[ck] = d.claim[ck] || {};
+    if (p.release) { dPin(p.pin); delete cl[p.clientId]; dSave(d); return {ok: true}; }
+    if (cl[p.clientId] && cl[p.clientId][0] !== p.m) throw new Error("Tên này đã có máy khác chọn. Em báo thầy cô để mở lại nhé.");
+    cl[p.clientId] = [p.m, Date.now()]; dSave(d);
+    const x = d.bai[ck + "|" + p.clientId]; return x ? {ok: true, found: true, group: x.group, t: x.t, data: x.data} : {ok: true, found: false}; }
+  if (action === "sessions") { dPin(p.pin); const by = {};
+    Object.values(d.bai).filter(x => x.bai === p.bai).forEach(x => { const b = by[x.buoi] = by[x.buoi] || {ma: x.buoi, nhom: 0, nop: 0, dau: x.t, cuoi: 0};
+      b.nhom++; b.nop += Object.keys((x.data && x.data.sub) || {}).filter(k => x.data.sub[k]).length; b.dau = Math.min(b.dau, x.t); b.cuoi = Math.max(b.cuoi, x.t); });
+    return {ok: true, list: Object.values(by).sort((a, b) => b.cuoi - a.cuoi)}; }
+  if (action === "load") { const c = ((d.claim || {})[p.bai + "|" + p.buoi] || {})[p.clientId];
+    if (String(p.bai).indexOf("stem-") !== 0 && !(c && c[0] === p.m)) throw new Error("Bài này không hỗ trợ mở lại trên máy khác");
     const x = d.bai[p.bai + "|" + p.buoi + "|" + p.clientId]; return x ? {ok: true, found: true, group: x.group, t: x.t, data: x.data} : {ok: true, found: false}; }
   if (action === "stats") { dPin(p.pin); const by = {};
     Object.values(d.bai).forEach(x => { const s = by[x.bai] = by[x.bai] || {bai: x.bai, cau: 0, nop: 0, tong: 0, du: 0, last: 0, m: {}};
@@ -109,8 +126,16 @@ window.API = {
     .then(j => j.nx || null)
     .catch(e => { if (/Hành động không hợp lệ/i.test(e.message)) throw new Error("Cần cập nhật Code.gs trong Apps Script để lưu nhận xét (xem README)"); throw e; }),
   checkPin: pin => call("GET", "checkpin", {pin}),
+  /* ⚡ Chấm nhanh: nhiều nhận xét / khen / yêu cầu làm lại trong một lần gửi. Code.gs cũ chưa có thì trả null (trang tự gửi từng cái) */
+  nxMany: (bai, buoi, pin, items) => call("POST", "nxMany", {bai, buoi, pin, items}).then(j => j.all || {})
+    .catch(e => { if (/Hành động không hợp lệ/i.test(e.message)) return null; throw e; }),
+  /* 📂 Học tiếp buổi trước: danh sách nhóm của buổi, chọn tên (khoá tên cho máy này, trả về bài cũ), thầy cô thả tên */
+  roster: (bai, buoi) => call("GET", "roster", {bai, buoi}).then(j => j.list || []).catch(newGs),
+  claim: (bai, buoi, clientId, m) => call("POST", "claim", {bai, buoi, clientId, m}).catch(newGs),
+  release: (bai, buoi, pin, clientId) => call("POST", "claim", {bai, buoi, pin, clientId, release: 1}).catch(newGs),
+  sessions: (bai, pin) => call("POST", "sessions", {bai, pin}).then(j => j.list || []).catch(newGs),
   /* Dự án STEM nhiều tiết: đọc lại bài nhóm đã lưu (Code.gs cũ chưa có thì báo cần cập nhật) */
-  load: (bai, buoi, clientId) => call("GET", "load", {bai, buoi, clientId}).catch(newGs),
+  load: (bai, buoi, clientId, m) => call("GET", "load", m ? {bai, buoi, clientId, m} : {bai, buoi, clientId}).catch(newGs),
   /* Số phiên bản của buổi học: đổi khi có bài nộp mới (Code.gs cũ chưa có thì báo lỗi "không hợp lệ") */
   /* hot = thầy cô đang trình chiếu: máy học sinh hỏi nhanh (2–3 giây) để nhận chốt / khen gần như ngay */
   ver: (bai, buoi, hot) => call("GET", "ver", hot ? {bai, buoi, hot: "1"} : {bai, buoi}).then(j => String(j.v || "0")),
