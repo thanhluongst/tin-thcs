@@ -412,7 +412,12 @@ function updateModeUI(){
   if ($("gt-btn")) $("gt-btn").hidden = !T;
   $("theo-doi").hidden = !dashOn(); $("toc-dash").hidden = !dashOn();
   $("group-bar").hidden = !groupsOn();
-  $("name-label").textContent = groupsOn() ? "Tên nhóm / học sinh:" : "Họ tên / Nhóm:";
+  $("name-label").textContent = "Tên các bạn ngồi máy này:";
+  const nm = $("hs-name"); nm.placeholder = "Ví dụ: An - Bình";
+  let hd = $("hs-name-hd"); if (!hd) { hd = el("div", {id: "hs-name-hd", class: "status"}); hd.style.cssText = "flex-basis:100%;font-size:14px;color:#475569;margin-top:2px"; nm.parentNode.appendChild(hd); }
+  hd.innerHTML = "✍️ Ghi <b>tên riêng của các bạn</b> ngồi máy này, <b>viết hoa chữ cái đầu</b>, có dấu, cách nhau dấu gạch nối <b>-</b>. Ví dụ: <b>An - Bình</b>, <b>Minh Anh - Quốc Bảo</b>.";
+  /* học trực tuyến: không để sẵn "Nhóm 1", học sinh ghi tên các bạn trong máy */
+  if (/^Nhóm \d+$/.test(nm.value) && !nm.dataset.touched && document.activeElement !== nm) nm.value = "";
   $("dash-open-h").textContent = groupsOn() ? "Mở bài" : "";
 }
 function renderGroups(){
@@ -439,6 +444,9 @@ const nm = $("hs-name");
 nm.value = S.name || "";
 if (LAN) nm.readOnly = true;
 nm.addEventListener("input", () => { S.name = nm.value; changed(); });
+/* gõ xong: chuẩn hoá dấu cách quanh gạch nối ("An-Bình", "An – Bình" → "An - Bình") */
+nm.addEventListener("change", () => { const v = nm.value.replace(/\s*[-–—,;]\s*/g, " - ").replace(/\s+/g, " ").replace(/^ - | - $/g, "").trim()
+    .replace(/(^|[\s-])(\p{Ll})/gu, (m, a, c) => a + c.toLocaleUpperCase("vi"));   /* viết hoa chữ cái đầu mỗi tiếng */ if (v !== nm.value) { nm.value = v; S.name = v; changed(); } });
 
 /* PIN giáo viên (chế độ một máy) */
 /* Nhận mã giáo viên thật (MA_GIAO_VIEN trong Apps Script, kiểm tra qua máy chủ) và mã dự phòng TEACHER_PIN */
@@ -664,7 +672,7 @@ function joinSession(){
   const msg = $("join-msg");
   if (!code) { msg.textContent = "Em hãy nhập mã buổi học thầy cô cho."; return; }
   if (!(S.name || "").trim() || /^Nhóm \d+$/.test(S.name) && !$("hs-name").dataset.touched) {
-    msg.textContent = "Em hãy nhập tên nhóm hoặc tên của em trước."; $("hs-name").focus(); return; }
+    msg.textContent = "Em hãy ghi tên các bạn ngồi máy này, cách nhau dấu gạch nối. Ví dụ: An - Bình"; $("hs-name").focus(); return; }
   msg.textContent = "";
   const name = S.name;
   stash();
