@@ -208,8 +208,8 @@ function trinhChieu(){
   /* 6. Chế độ TRÌNH CHIẾU (tập trung nội dung): ẩn đầu trang, mục lục, thanh tiến trình, chân trang;
         chữ to; toàn màn hình. Bật/tắt: nút "Trình chiếu" hoặc phím F; Esc để thoát; ← → chuyển phần. */
   const body = document.body;
-  const tcBtn = el("button", {class: "tt-nut", type: "button", title: "Trình chiếu – tập trung nội dung (phím F)"});
-  const lab = () => { const on = body.classList.contains("tt"); tcBtn.innerHTML = on ? "✕ Thoát trình chiếu" : "⛶ Trình chiếu"; tcBtn.setAttribute("aria-pressed", on); };
+  const tcBtn = el("button", {class: "tt-nut", type: "button", title: "Toàn màn hình – tập trung nội dung bài (phím F; T: thanh tiến trình)"});
+  const lab = () => { const on = body.classList.contains("tt"); tcBtn.innerHTML = on ? "✕ Thoát toàn màn hình" : "⛶ Toàn màn hình"; tcBtn.setAttribute("aria-pressed", on); };
   function tt(on){
     if (on === body.classList.contains("tt")) return;
     body.classList.toggle("tt", on); lab();
@@ -227,7 +227,7 @@ function trinhChieu(){
   document.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    if (document.querySelector(".chieu, .zoom-ov, .dd-rep, .tiep-nen")) return;
+    if (body.classList.contains("tt-khung") || document.querySelector(".chieu, .zoom-ov, .dd-rep, .tiep-nen")) return;
     const on = body.classList.contains("tt");
     if (e.key === "f" || e.key === "F") { e.preventDefault(); tt(!on); }
     else if (on && e.key === "Escape") tt(false);
@@ -239,5 +239,40 @@ function trinhChieu(){
   });
 
 }
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trinhChieu); else trinhChieu();
+/* Bảng nổi (thống kê, báo cáo, QR, ghi bài, khen…) gắn vào <body>: nếu đang toàn màn hình một khung con
+   (vd. khung "Trình chiếu" của trang GV) thì chuyển bảng vào khung đó để vẫn nhìn thấy. */
+function noiToanManHinh(){
+  const NOI = ".dd-rep,.zoom-ov,.tiep-nen,.khen-toast,.khen-cv";
+  const fs = () => { const f = document.fullscreenElement; return f && f !== document.documentElement && f !== document.body && f.tagName !== "IFRAME" ? f : null; };
+  new MutationObserver(ms => { const f = fs(); if (!f) return;
+    ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.parentNode === document.body && n.matches(NOI)) f.appendChild(n); }));
+  }).observe(document.body, {childList: true});
+  document.addEventListener("fullscreenchange", () => { const f = fs();
+    if (f) document.querySelectorAll("body > :is(" + NOI + ")").forEach(n => f.appendChild(n));
+    else document.querySelectorAll(":fullscreen :is(" + NOI + "), .tc :is(" + NOI + "), .chieu :is(" + NOI + ")").forEach(n => { if (n.parentNode !== document.body) document.body.appendChild(n); });
+  });
+}
+/* Thanh tiến trình bên trái khi trình chiếu: ẩn sẵn, nút ☰ (phím T) mở ra; con trỏ rời khỏi thì tự ẩn. */
+function ngan(){
+  const aside = document.querySelector(".outline"); if (!aside) return;
+  const b = document.createElement("button"); b.type = "button"; b.className = "tt-ol"; b.textContent = "☰ Tiến trình"; b.title = "Hiện / ẩn thanh tiến trình bài học (phím T)";
+  document.body.appendChild(b);
+  const set = on => { document.body.classList.toggle("tt-ol-mo", on); if (on) { const d = aside.querySelector("details.ol"); if (d) d.open = true; } };
+  b.addEventListener("click", () => set(!document.body.classList.contains("tt-ol-mo")));
+  aside.addEventListener("mouseleave", () => { if (matchMedia("(hover:hover)").matches) set(false); });
+  aside.addEventListener("click", e => { if (e.target.closest("a[href^='#']")) setTimeout(() => set(false), 150); });
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !/^(tt|tt-khung)$/.test([...document.body.classList].find(c => c === "tt" || c === "tt-khung") || "")) return;
+    const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.key === "t" || e.key === "T") { e.preventDefault(); set(!document.body.classList.contains("tt-ol-mo")); }
+    else if (e.key === "Escape" && document.body.classList.contains("tt-ol-mo")) { e.stopImmediatePropagation(); set(false); }
+  }, true);
+}
+function khoiDong(){
+  trinhChieu(); noiToanManHinh();
+  /* trang HS nằm trong khung chiếu của trang GV (?xem=gv): thanh tiến trình dạng ngăn kéo */
+  if (window.top !== window && /[?&]xem=gv\b/.test(location.search)) document.body.classList.add("tt-khung");
+  setTimeout(ngan, 0);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", khoiDong); else khoiDong();
 })();

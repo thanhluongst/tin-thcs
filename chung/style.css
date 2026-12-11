@@ -666,7 +666,7 @@ main select{max-width:100%}
 .tt-nut{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(10px,env(safe-area-inset-right,0px));z-index:60;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
 .tt-nut:hover{opacity:1;border-color:var(--accent)}
 body.tt .tt-nut{opacity:.35}body.tt .tt-nut:hover{opacity:1}
-body.tt header.hero,body.tt nav.toc,body.tt .outline,body.tt footer.foot{display:none!important}
+body.tt header.hero,body.tt nav.toc,body.tt footer.foot{display:none!important}
 body.tt .layout{display:block;max-width:none;padding:0}
 body.tt .layout main .wrap{max-width:1100px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px));padding-top:18px}
 body.tt .pager{position:sticky;bottom:0;z-index:4;background:var(--surface);padding-inline:10px;margin-inline:-10px}
@@ -675,3 +675,12 @@ body.tt .pager{position:sticky;bottom:0;z-index:4;background:var(--surface);padd
 @media (max-width:640px){.tt-nut{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);right:10px;padding:6px 11px;font-size:13px}body.tt .tt-nut{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}}
 @media print{.tt-nut{display:none!important}}
 @media (min-width:641px){nav.toc .wrap{padding-right:160px}}
+/* Thanh tiến trình dạng ngăn kéo khi trình chiếu (body.tt) hoặc trong khung chiếu của GV (body.tt-khung) */
+.tt-ol{display:none}
+body.tt .tt-ol,body.tt-khung .tt-ol{display:block;position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 10px);z-index:61;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.45}
+body.tt .tt-ol:hover,body.tt-khung .tt-ol:hover,body.tt-ol-mo .tt-ol{opacity:1}
+body.tt .outline,body.tt-khung .outline{position:fixed!important;left:0;top:0;bottom:0;width:min(330px,88vw);max-height:none!important;z-index:59;overflow:auto;background:var(--surface);border-right:1px solid var(--line);box-shadow:4px 0 18px rgba(0,0,0,.18);padding:58px 12px 16px!important;transform:translateX(-105%);transition:transform .2s ease;visibility:hidden}
+body.tt-ol-mo .outline{transform:none;visibility:visible}
+body.tt-khung .layout{display:block;max-width:none}
+body.tt-khung .layout main .wrap{max-width:1000px;margin:0 auto;padding-inline:20px}
+body.tt-khung .tt-nut{display:none!important}
