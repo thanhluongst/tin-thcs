@@ -19,6 +19,7 @@ var css = ".ve-nut{border:2px solid var(--accent,#0f7a6c);background:var(--surfa
  + ".ve-hd{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:166;max-width:min(440px,94vw);background:#fffbe6;color:#111;border:1px solid #e6c84f;border-radius:10px;padding:10px 14px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)}"
  + ".ve-hd ul{margin:6px 0 0;padding-left:18px}"
  + ".ve-chu{position:absolute;z-index:167;border:1px dashed #888;background:rgba(255,255,255,.85);padding:0 2px;min-width:140px}"
+ + "@media (max-width:600px){.ve-nut{height:32px;padding:0 9px;opacity:.6}.ve-nut:hover,.ve-nut.on{opacity:1}.ve-ch{display:none}}"
  + "@media print{.ve-nut,.ve-cc,.ve-hd{display:none}}";
 var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -158,7 +159,7 @@ function mo(){
   try { if (!localStorage.getItem("ve.daXemHD2")) { hd.hidden = false; localStorage.setItem("ve.daXemHD2", "1"); } } catch(e){}
 }
 
-var nut = document.createElement("button"); nut.type = "button"; nut.className = "ve-nut"; nut.textContent = "✏ Vẽ";
+var nut = document.createElement("button"); nut.type = "button"; nut.className = "ve-nut"; nut.innerHTML = '✏<span class="ve-ch"> Vẽ</span>'; nut.title = nut.title || "Vẽ chú thích trực tiếp lên trang";
 nut.title = "Vẽ chú thích trực tiếp lên trang"; nut.onclick = mo;
 function gan(){
   taoLop();

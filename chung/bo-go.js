@@ -106,7 +106,8 @@ function ghep(a, dau){
 /* ---------- trạng thái ---------- */
 function doc(k, d){ try { var v = localStorage.getItem("bogo." + k); return v == null ? d : v; } catch(e){ return d; } }
 function ghi(k, v){ try { localStorage.setItem("bogo." + k, v); } catch(e){} }
-var bat = doc("on", "0") === "1", kieu = doc("kieu", "telex"), dangGo = false;
+var cham = matchMedia("(pointer:coarse), (max-width:600px)").matches;
+var bat = doc("on", cham ? "0" : "1") === "1", kieu = doc("kieu", "telex"), dangGo = false;
 
 /* ---------- gõ ---------- */
 var CHU = /[\p{L}]+$/u, KIEU_O = /^(text|search|url|tel|)$/i;
@@ -159,22 +160,30 @@ var css = ".bg-o{position:fixed;left:max(64px,calc(env(safe-area-inset-left) + 6
  + ".bg-o button:hover,.bg-o button:focus-visible{background:var(--accent,#0f7a6c);color:var(--accent-ink,#fff);outline:none}"
  + ".bg-thanh{display:none;align-items:center;gap:4px;background:var(--surface,#fff);border:2px solid var(--accent,#0f7a6c);border-radius:22px;height:40px;padding:0 4px 0 10px;box-shadow:0 3px 10px rgba(0,0,0,.18);color:var(--fg,#111)}"
  + ".bg-o.bat .bg-thanh{display:flex}.bg-o.bat .bg-mo{display:none}"
+ + ".bg-o .bg-nho{display:none;height:26px;width:26px;padding:0;border-radius:50%;font-size:10px;border-width:1px;opacity:.45;box-shadow:none}.bg-o .bg-nho:hover{opacity:1}"
+ + ".bg-o.an .bg-thanh,.bg-o.an .bg-mo{display:none}.bg-o.an .bg-nho{display:block}"
  + ".bg-thanh b{color:#c0262d;font-size:13px}.bg-thanh select{font:inherit;font-size:13px;border:1px solid #bbb;border-radius:6px;padding:3px 2px;background:#fff;color:#111}"
  + ".bg-thanh button{height:30px;padding:0 10px;box-shadow:none;border-width:1px;font-size:13px}"
  + ".bg-keo{cursor:grab;padding:0 4px;color:#888;font-size:18px;touch-action:none;user-select:none}"
  + ".bg-bao{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;z-index:170;font:14px system-ui,sans-serif;max-width:90vw}"
+ + "@media (max-width:600px){.bg-ch{display:none}.bg-o button{height:32px;padding:0 10px}.bg-thanh{height:34px}}"
  + "@media print{.bg-o,.bg-bao{display:none}}";
 var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 var hop = document.createElement("div"); hop.className = "bg-o"; hop.id = "bg-o";
-hop.innerHTML = '<button type="button" class="bg-mo" title="Bật bộ gõ tiếng Việt (Alt+Z)">⌨ Gõ tiếng Việt</button>'
+hop.innerHTML = '<button type="button" class="bg-nho" title="Hiện bộ gõ tiếng Việt">VI</button><button type="button" class="bg-mo" title="Bật bộ gõ tiếng Việt (Alt+Z)">⌨<span class="bg-ch"> Gõ tiếng Việt</span></button>'
  + '<span class="bg-thanh" role="group" aria-label="Bộ gõ tiếng Việt"><b title="Đang gõ tiếng Việt">VI</b>'
  + '<select aria-label="Kiểu gõ"><option value="telex">Telex</option><option value="vni">VNI</option></select>'
  + '<button type="button" class="bg-tat" title="Tắt bộ gõ (Alt+Z)">Tắt</button>'
+ + '<button type="button" class="bg-an" title="Ẩn thanh này (bộ gõ vẫn chạy). Bấm chấm VI nhỏ để hiện lại">Ẩn</button>'
  + '<span class="bg-keo" title="Kéo để dời chỗ">⠿</span></span>';
 var chon = hop.querySelector("select"); chon.value = kieu;
 chon.onchange = function(){ kieu = chon.value; ghi("kieu", kieu); };
 hop.querySelector(".bg-mo").onclick = function(){ datBat(true); bao(kieu === "vni" ? "Đã bật VNI: Vie65t → Việt" : "Đã bật Telex: tieengs Vieetj → tiếng Việt"); };
 hop.querySelector(".bg-tat").onclick = function(){ datBat(false); };
+/* Ẩn: thu thành chấm "VI" nhỏ, mờ ở góc; bộ gõ vẫn bật */
+function datAn(v){ ghi("an", v ? "1" : "0"); hop.classList.toggle("an", v); }
+hop.querySelector(".bg-an").onclick = function(){ datAn(true); bao(bat ? "Đã ẩn — bộ gõ vẫn đang bật. Bấm chấm VI ở góc để hiện lại." : "Đã ẩn. Bấm chấm VI ở góc để hiện lại."); };
+hop.querySelector(".bg-nho").onclick = function(){ datAn(false); };
 function datBat(v){ bat = v; ghi("on", v ? "1" : "0"); hop.classList.toggle("bat", v); }
 var hen;
 function bao(t){ var b = document.querySelector(".bg-bao") || document.createElement("div"); b.className = "bg-bao"; b.textContent = t; document.body.appendChild(b); clearTimeout(hen); hen = setTimeout(function(){ b.remove(); }, 3500); }
@@ -192,7 +201,7 @@ function datViTri(x, y){
   hop.style.left = x + "px"; hop.style.top = y + "px"; hop.style.bottom = "auto";
 }
 function gan(){
-  document.body.appendChild(hop); datBat(bat);
+  document.body.appendChild(hop); datBat(bat); datAn(doc("an", cham ? "1" : "0") === "1");
   var p = doc("pos", ""); if (p) { var v = p.split(","); datViTri(+v[0], +v[1]); }
 }
 if (document.body) gan(); else document.addEventListener("DOMContentLoaded", gan);
