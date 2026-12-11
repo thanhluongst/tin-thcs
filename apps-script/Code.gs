@@ -80,6 +80,8 @@ function doPost(e) {
       case "nxMany": checkPin_(b.pin); return { all: nxMany_(b) };
       case "claim": return claim_(b);
       case "sessions": checkPin_(b.pin); return { list: sessions_(id_(b.bai)) };
+      case "logBuoi": checkPin_(b.pin); logBuoi_(b); return {};
+      case "buoiDay": checkPin_(b.pin); return { list: buoiDay_() };
       default: throw new Error("Hành động không hợp lệ");
     }
   });
@@ -360,6 +362,29 @@ function sessions_(bai) {
     x.nhom++; x.nop += n; x.dau = Math.min(x.dau || t, t); x.cuoi = Math.max(x.cuoi, t);
   });
   return Object.keys(by).map(k => by[k]).sort((a, b) => b.cuoi - a.cuoi);
+}
+
+/* ---------- Sổ buổi dạy: giáo viên nào mở mã buổi nào, bài nào, ngày nào ----------
+   Trang giáo viên gửi "logBuoi" khi mở buổi; trang thong-ke-gv.html đọc lại bằng "buoiDay". */
+const SHEET_BD = "BuoiDay";
+const BD_HEADERS = ["Khóa", "Giáo viên", "Bài", "Mã buổi", "Lớp", "Khối", "Ngày", "Cập nhật"];
+function logBuoi_(b) {
+  const gv = String(b.gv || "").trim().slice(0, 60) || "(chưa ghi tên)", bai = id_(b.bai), buoi = id_(b.buoi);
+  const now = new Date(), ngay = Utilities.formatDate(now, "Asia/Ho_Chi_Minh", "yyyy-MM-dd");
+  const m = /^([6-9])([A-Z][A-Z0-9]*)/.exec(buoi), km = /^tin([6-9])/.exec(bai);
+  const lop = m ? m[1] + m[2] : "", khoi = m ? m[1] : (km ? km[1] : "");
+  const key = "bd|" + gv + "|" + bai + "|" + buoi + "|" + ngay;
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const sh = sheet_(SHEET_BD, BD_HEADERS), r = findRow_(sh, key);
+    const row = [key, safe_(gv), bai, buoi, lop, khoi, ngay, now];
+    if (r) sh.getRange(r, 8).setValue(now); else sh.appendRow(row);
+  } finally { lock.releaseLock(); }
+}
+function buoiDay_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_BD);
+  if (!sh) return [];
+  return rows_(sh).map(v => [unq_(v[1]), String(v[2]), String(v[3]), v[7] instanceof Date ? v[7].getTime() : 0, String(v[6] instanceof Date ? Utilities.formatDate(v[6], "Asia/Ho_Chi_Minh", "yyyy-MM-dd") : v[6])]);
 }
 
 /* ---------- Thống kê theo bài (trang mục lục tin-thcs) ----------

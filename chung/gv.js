@@ -44,6 +44,11 @@ let REV = {}, DOCS = [], pollTimer = null, lessonReady = false;
 /* ================= ĐĂNG NHẬP ================= */
 $("conn-text").textContent = API.demo ? "Chế độ thử: chưa nối Google Sheets." : "Đã nối Google Sheets.";
 $("buoi").value = BUOI;
+/* Tên giáo viên: ghi vào sổ buổi dạy để xem thống kê riêng (trang thong-ke-gv.html) */
+(function(){ const r = $("buoi").closest(".row"); if (!r || $("gv-ten")) return;
+  const d = el("div", {class: "row"}, '<label for="gv-ten">Tên giáo viên</label><input id="gv-ten" type="text" autocomplete="name" placeholder="Ví dụ: Cô Lan" style="width:160px" maxlength="60">');
+  r.after(d); $("gv-ten").value = ls("gv-ten") || ""; })();
+function logBuoi(){ const k = "gv-log|" + BAI + "|" + BUOI + "|" + new Date().toDateString(); if (ls(k)) return; ls(k, "1"); API.logBuoi(PIN, ls("gv-ten") || "", BAI, BUOI); }
 function suggest(){ const d = new Date(); return "LOP-" + String(d.getDate()).padStart(2, "0") + String(d.getMonth() + 1).padStart(2, "0") + "-" + Math.random().toString(36).slice(2, 5).toUpperCase(); }
 $("gen").addEventListener("click", () => { $("buoi").value = suggest(); });
 
@@ -56,7 +61,8 @@ async function login(){
   try { await API.checkPin(pin); } catch(e) { msg.textContent = e.message; return; }
   msg.textContent = "";
   PIN = pin; BUOI = buoi; ss("gv-pin", pin); ls("gv-buoi", buoi); $("pin").value = "";
-  start();
+  const ten = $("gv-ten") ? $("gv-ten").value.trim() : ""; if (ten !== (ls("gv-ten") || "")) { ls("gv-ten", ten || null); }
+  start(); logBuoi();
 }
 $("login").addEventListener("click", login);
 $("pin").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
@@ -582,5 +588,5 @@ if (API.demo) {
     "<li>Bấm <b>GV nhận xét &amp; chốt</b> ở từng câu, hoặc <b>Chốt tất cả</b>.</li></ol>" +
     "<p class=\"status\" style=\"margin-top:10px\">Muốn học sinh làm trên máy riêng và gửi bài về cho thầy cô, cần nối Google Sheets (xem README).</p>";
   sec.appendChild(box);
-} else if (PIN && BUOI) start();
+} else if (PIN && BUOI) { start(); logBuoi(); }
 })();

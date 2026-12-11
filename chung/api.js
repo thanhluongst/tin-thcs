@@ -95,6 +95,9 @@ async function demoCall(action, p){
       b.nhom++; b.tong += n; b.dau = Math.min(b.dau, x.t); b.cuoi = Math.max(b.cuoi, x.t);
       s.nop++; s.tong += n; s.last = Math.max(s.last, x.t || 0); });
     return {ok: true, bai: Object.values(by).map(s => { s.buoi = Object.values(s.m).sort((a, b) => b.cuoi - a.cuoi); delete s.m; return s; })}; }
+  if (action === "logBuoi") { dPin(p.pin); d.bd = d.bd || {}; const ngay = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), gv = String(p.gv || "").trim().slice(0, 60) || "(chưa ghi tên)";
+    d.bd["bd|" + gv + "|" + p.bai + "|" + p.buoi + "|" + ngay] = [gv, p.bai, p.buoi, Date.now(), ngay]; dSave(d); return {ok: true}; }
+  if (action === "buoiDay") { dPin(p.pin); return {ok: true, list: Object.values(d.bd || {})}; }
   if (action === "ver") { if (p.hot) { d.hot = d.hot || {}; d.hot[p.bai + "|" + p.buoi] = Date.now(); dSave(d); } let v = 0; Object.values(d.bai).forEach(x => { if (x.bai === p.bai && x.buoi === p.buoi) v = Math.max(v, x.t || 0); }); return {ok: true, v: String(v)}; }
   if (action === "hocsinh") { dPin(p.pin);
     return {ok: true, hs: Object.values(d.bai).map(x => { const cols = x.cols || [], nx = d.nx[x.bai + "|" + x.buoi + "|" + x.clientId] || {};
@@ -145,6 +148,9 @@ window.API = {
   banHide: (bai, buoi, pin, task, from, to, hide) => call("POST", "banHide", {bai, buoi, pin, task, from, to, hide}).catch(newGs),
   /* Thống kê theo bài cho trang mục lục. Gửi bằng POST để mã giáo viên không nằm trên đường link. */
   /* Tiến độ từng nhóm / học sinh qua mọi bài (trang mục lục) */
+  /* Sổ buổi dạy: ghi tên giáo viên mở mã buổi (không chặn nếu Code.gs cũ), đọc lại cho trang thong-ke-gv.html */
+  logBuoi: (pin, gv, bai, buoi) => call("POST", "logBuoi", {pin, gv, bai, buoi}).catch(() => null),
+  buoiDay: pin => call("POST", "buoiDay", {pin}).then(j => j.list || []).catch(e => { if (/Hành động không hợp lệ/i.test(e.message)) return null; throw e; }),
   hocSinh: pin => call("POST", "hocsinh", {pin}).then(j => j.hs || []).catch(newGs),
   stats: pin => call("POST", "stats", {pin}).then(j => j.bai || [])
     .catch(e => { if (/Hành động không hợp lệ/i.test(e.message)) throw new Error("Cần dán Code.gs mới vào Apps Script và triển khai phiên bản mới (xem README)"); throw e; })
