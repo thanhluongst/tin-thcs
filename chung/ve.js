@@ -20,7 +20,10 @@ var css = ".ve-nut{border:2px solid var(--accent,#0f7a6c);background:var(--surfa
  + ".ve-hd ul{margin:6px 0 0;padding-left:18px}"
  + ".ve-chu{position:absolute;z-index:167;border:1px dashed #888;background:rgba(255,255,255,.85);padding:0 2px;min-width:140px}"
  + "@media (max-width:600px){.ve-nut{height:32px;padding:0 9px;opacity:.6}.ve-nut:hover,.ve-nut.on{opacity:1}.ve-ch{display:none}}"
- + "@media print{.ve-nut,.ve-cc,.ve-hd{display:none}}";
+ + ".ve-hoi{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:175;background:var(--surface,#fff);color:var(--fg,#111);border:2px solid var(--accent,#0f7a6c);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:8px;min-width:240px;max-width:90vw;font:15px system-ui,'Segoe UI',sans-serif}"
+ + ".ve-hoi button{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#111;cursor:pointer;text-align:left}.ve-hoi button:hover{background:#e6f4f1}"
+ + ".ve-hoi .ve-hoi-chinh{background:var(--accent,#0f7a6c);color:#fff;border-color:transparent}"
+ + "@media print{.ve-nut,.ve-cc,.ve-hd,.ve-hoi{display:none}}";
 var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
 var KHOA = "ve.trang:" + location.pathname;
@@ -118,7 +121,7 @@ function taoThanh(){
   MAU.forEach(function(m){ h += '<button type="button" class="ve-mau" data-mau="' + m + '" title="Đổi màu" style="background:' + m + '"></button>'; });
   h += '<span class="ve-tach"></span><input type="range" min="1" max="20" value="4" title="Cỡ nét"><span class="ve-tach"></span>'
     + '<button type="button" data-lam="hoantac" title="Hoàn tác (Ctrl+Z)">↶</button><button type="button" data-lam="xoa" title="Xoá hết nét vẽ trên trang">🗑</button>'
-    + '<button type="button" data-lam="an" title="Ẩn / hiện nét vẽ">👁</button><button type="button" data-lam="hd" title="Hướng dẫn">?</button><button type="button" data-lam="dong" title="Thôi vẽ (nét vẫn giữ)">✕</button>';
+    + '<button type="button" data-lam="an" title="Ẩn / hiện nét vẽ">👁</button><button type="button" data-lam="hd" title="Hướng dẫn">?</button><button type="button" data-lam="dong" title="Thôi vẽ: chọn xoá hay giữ nét vẽ">✕</button>';
   cc.innerHTML = h;
   hd = document.createElement("div"); hd.className = "ve-hd"; hd.hidden = true;
   hd.innerHTML = "<b>Vẽ chú thích lên trang</b><ul>"
@@ -126,7 +129,7 @@ function taoThanh(){
     + "<li>Hình: nhấn giữ rồi kéo. Chữ: bấm chỗ cần viết, gõ, Enter.</li>"
     + "<li>Muốn cuộn trang: lăn chuột, hoặc bấm ✋ rồi cuộn/bấm như thường.</li>"
     + "<li>Sai: ↶ (Ctrl+Z). Xoá hết: 🗑. Tạm giấu nét vẽ: 👁.</li>"
-    + "<li>✕ là thôi vẽ — nét vẫn nằm trên trang và được nhớ khi mở lại.</li></ul>";
+    + "<li>✕ là thôi vẽ: em chọn <b>Xoá nét vẽ</b> (trang sạch lại) hoặc <b>Giữ nét vẽ</b> (lần sau mở trang vẫn còn, muốn xoá thì bấm ✏ rồi 🗑).</li></ul>";
   cc.addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.cong) chonCong(b.dataset.cong);
@@ -143,11 +146,29 @@ function taoThanh(){
 function chonCong(c){ cong = c; cc.querySelectorAll("[data-cong]").forEach(function(b){ b.classList.toggle("on", b.dataset.cong === c); }); lop.classList.toggle("ve-dang", c !== "tay"); lop.style.cursor = c === "chu" ? "text" : ""; }
 function chonMau(m){ mau = m; cc.querySelectorAll(".ve-mau").forEach(function(b){ b.classList.toggle("on", b.dataset.mau === m); }); if (cong === "tay") chonCong("but"); }
 function lam(v){
-  if (v === "dong") { cc.remove(); hd.remove(); lop.classList.remove("ve-dang"); nut.classList.remove("on"); return; }
+  if (v === "dong") { var co1 = false; try { co1 = !!localStorage.getItem(KHOA); } catch(e){}
+    if (co1) { hoiDong(); return; } dong(); return; }
   if (v === "hd") { hd.hidden = !hd.hidden; return; }
   if (v === "an") { an = !an; lop.style.visibility = an ? "hidden" : ""; return; }
   if (v === "hoantac") { if (lichSu.length) { ctx.putImageData(lichSu.pop(), 0, 0); luuLai(); } return; }
   if (v === "xoa") { if (!confirm("Xoá hết nét vẽ trên trang này?")) return; chup(); ctx.clearRect(0, 0, lop.width, lop.height); try { localStorage.removeItem(KHOA); } catch(e){} }
+}
+function dong(){ cc.remove(); hd.remove(); var h = document.querySelector(".ve-hoi"); if (h) h.remove(); lop.classList.remove("ve-dang"); nut.classList.remove("on"); }
+function xoaHet(){ ctx.clearRect(0, 0, lop.width, lop.height); lichSu = []; try { localStorage.removeItem(KHOA); } catch(e){} }
+/* Thôi vẽ: hỏi xoá (mặc định) hay giữ nét vẽ trên trang */
+function hoiDong(){
+  if (document.querySelector(".ve-hoi")) return;
+  var h = document.createElement("div"); h.className = "ve-hoi"; h.setAttribute("role", "dialog"); h.setAttribute("aria-label", "Thôi vẽ");
+  h.innerHTML = "<b>Thôi vẽ – em muốn làm gì với nét vẽ?</b>"
+    + '<button type="button" data-h="xoa" class="ve-hoi-chinh">🗑 Xoá nét vẽ</button>'
+    + '<button type="button" data-h="giu">📌 Giữ nét vẽ trên trang</button>'
+    + '<button type="button" data-h="huy">↩ Vẽ tiếp</button>';
+  document.body.appendChild(h);
+  h.querySelector("[data-h=xoa]").focus();
+  h.onclick = function(e){ var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.h === "xoa") { xoaHet(); dong(); }
+    else if (b.dataset.h === "giu") dong();
+    else h.remove(); };
 }
 function mo(){
   if (cc && cc.isConnected) { lam("dong"); return; }
