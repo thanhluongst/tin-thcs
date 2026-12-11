@@ -18,7 +18,7 @@ bias(){
     let ka=0,kb=0; const row=(p,ic)=>[...Array(20)].map(()=>{const ok=Math.random()<p; if(ok){ic==='A'?ka++:kb++} return ok?'✅':'❌';}).join('');
     e.querySelector('.ga').textContent=row(pA,'A'); e.querySelector('.gb').textContent=row(pB,'B');
     const A=ka*5,B=kb*5;
-    e.querySelector('.out').innerHTML=SIMS_BAI._m('Nhận đúng nhóm A',A,'#2563eb')+SIMS_BAI._m('Nhận đúng nhóm B',B,'#db2777')+`<p class="hint">${A-B>=25?'⚠ Máy thiên vị: dữ liệu lệch → kết luận sai với nhóm ít ảnh. Bạn nhóm B có thể bị ghi "vắng" oan.':'Dữ liệu cân bằng hơn → máy công bằng hơn (nhưng vẫn có thể sai).'}</p>`;
+    e.querySelector('.out').innerHTML=SIMS._m('Nhận đúng nhóm A',A,'#2563eb')+SIMS._m('Nhận đúng nhóm B',B,'#db2777')+`<p class="hint">${A-B>=25?'⚠ Máy thiên vị: dữ liệu lệch → kết luận sai với nhóm ít ảnh. Bạn nhóm B có thể bị ghi "vắng" oan.':'Dữ liệu cân bằng hơn → máy công bằng hơn (nhưng vẫn có thể sai).'}</p>`;
     st.hist.unshift([a+'/'+b,A+'%',B+'%',(A-B)+'%']); st.hist=st.hist.slice(0,6); histTable(e,st.hist,(v,j)=>j===3?(parseInt(v)>=25?'r':'g'):'');
     if(window.FX) FX.play('ding');};
   return e;
@@ -58,7 +58,7 @@ council(){
     Object.keys(M).forEach(k=>{if(st.on[k]){n++;const d=M[k][1];dl-=d.dl||0;tt-=d.tt||0;sl-=d.sl||0;}});
     dl=Math.max(5,dl);tt=Math.max(5,tt);sl=Math.max(5,sl); const mx=Math.max(dl,tt,sl);
     const g=mx>=60?'Không triển khai':mx>=30?'Triển khai có điều kiện':'Có thể triển khai, tiếp tục giám sát';
-    e.querySelector('.out').innerHTML=SIMS_BAI._m('🔒 Rủi ro dữ liệu, quyền riêng tư',dl,'#dc2626')+SIMS_BAI._m('⚖️ Rủi ro thiên vị, nhận sai',tt,'#d97706')+SIMS_BAI._m('📢 Rủi ro thông tin sai lệch (ghi vắng oan)',sl,'#7c3aed')+`<p><b>Gợi ý:</b> ${g}</p>`;
+    e.querySelector('.out').innerHTML=SIMS._m('🔒 Rủi ro dữ liệu, quyền riêng tư',dl,'#dc2626')+SIMS._m('⚖️ Rủi ro thiên vị, nhận sai',tt,'#d97706')+SIMS._m('📢 Rủi ro thông tin sai lệch (ghi vắng oan)',sl,'#7c3aed')+`<p><b>Gợi ý:</b> ${g}</p>`;
     st.hist.unshift([n,dl+'%',tt+'%',sl+'%',g]); st.hist=st.hist.slice(0,6); histTable(e,st.hist,(v,j)=>j>=1&&j<=3&&parseInt(v)>=60?'r':'');
     if(window.FX) FX.play('ding');};
   return e;
