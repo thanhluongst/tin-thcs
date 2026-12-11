@@ -167,10 +167,15 @@ var css = ".bg-o{position:fixed;left:max(64px,calc(env(safe-area-inset-left) + 6
  + ".bg-keo{cursor:grab;padding:0 4px;color:#888;font-size:18px;touch-action:none;user-select:none}"
  + ".bg-bao{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;z-index:170;font:14px system-ui,sans-serif;max-width:90vw}"
  + "@media (max-width:600px){.bg-ch{display:none}.bg-o button{height:32px;padding:0 10px}.bg-thanh{height:34px}}"
+ /* gọn: nút tròn nhỏ ở mép phải, không che thanh tiến trình bên trái */
+ + ".bg-o{left:auto;right:max(10px,env(safe-area-inset-right));bottom:max(72px,calc(env(safe-area-inset-bottom) + 72px));gap:4px}"
+ + ".bg-o button.bg-mo,.bg-o .ve-nut{width:30px;height:30px;padding:0;border-width:1.5px;border-radius:50%;font-size:11px;box-shadow:0 1px 4px rgba(0,0,0,.15);opacity:.75}"
+ + ".bg-o button.bg-mo:hover,.bg-o .ve-nut:hover,.bg-o .ve-nut.on{opacity:1}.bg-ch{display:none}"
+ + ".bg-thanh{height:32px}.bg-thanh button{height:24px;padding:0 8px;font-size:12px}"
  + "@media print{.bg-o,.bg-bao{display:none}}";
 var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 var hop = document.createElement("div"); hop.className = "bg-o"; hop.id = "bg-o";
-hop.innerHTML = '<button type="button" class="bg-nho" title="Hiện bộ gõ tiếng Việt">VI</button><button type="button" class="bg-mo" title="Bật bộ gõ tiếng Việt (Alt+Z)">⌨<span class="bg-ch"> Gõ tiếng Việt</span></button>'
+hop.innerHTML = '<button type="button" class="bg-nho" title="Hiện bộ gõ tiếng Việt">VI</button><button type="button" class="bg-mo" title="Bật bộ gõ tiếng Việt (Alt+Z)">VI<span class="bg-ch"> Gõ tiếng Việt</span></button>'
  + '<span class="bg-thanh" role="group" aria-label="Bộ gõ tiếng Việt"><b title="Đang gõ tiếng Việt">VI</b>'
  + '<select aria-label="Kiểu gõ"><option value="telex">Telex</option><option value="vni">VNI</option></select>'
  + '<button type="button" class="bg-tat" title="Tắt bộ gõ (Alt+Z)">Tắt</button>'
@@ -193,7 +198,7 @@ keo.addEventListener("pointerdown", function(e){
   e.preventDefault(); keo.setPointerCapture(e.pointerId);
   var r = hop.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
   function di(ev){ datViTri(ev.clientX - dx, ev.clientY - dy); }
-  function tha(){ keo.removeEventListener("pointermove", di); keo.removeEventListener("pointerup", tha); var q = hop.getBoundingClientRect(); ghi("pos", Math.round(q.left) + "," + Math.round(q.top)); }
+  function tha(){ keo.removeEventListener("pointermove", di); keo.removeEventListener("pointerup", tha); var q = hop.getBoundingClientRect(); ghi("pos2", Math.round(q.left) + "," + Math.round(q.top)); }
   keo.addEventListener("pointermove", di); keo.addEventListener("pointerup", tha);
 });
 function datViTri(x, y){
@@ -202,7 +207,7 @@ function datViTri(x, y){
 }
 function gan(){
   document.body.appendChild(hop); datBat(bat); datAn(doc("an", cham ? "1" : "0") === "1");
-  var p = doc("pos", ""); if (p) { var v = p.split(","); datViTri(+v[0], +v[1]); }
+  var p = doc("pos2", ""); if (p) { var v = p.split(","); datViTri(+v[0], +v[1]); }
 }
 if (document.body) gan(); else document.addEventListener("DOMContentLoaded", gan);
 window.BoGo = {bienDoi: bienDoi, bat: function(v){ datBat(v !== false); }, hop: hop};

@@ -8,8 +8,9 @@
 "use strict";
 if (window.BangVe) return;
 var css = ".ve-nut{border:2px solid var(--accent,#0f7a6c);background:var(--surface,#fff);color:var(--accent,#0f7a6c);border-radius:22px;height:40px;padding:0 14px;cursor:pointer;font:600 14px/1 system-ui,'Segoe UI',sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.18)}"
+ + ".ve-nut .ve-ch{display:none}.ve-nut{font-size:13px}"
  + ".ve-nut:hover,.ve-nut:focus-visible,.ve-nut.on{background:var(--accent,#0f7a6c);color:var(--accent-ink,#fff);outline:none}"
- + ".ve-rieng{position:fixed;left:64px;bottom:62px;z-index:160}"
+ + ".ve-rieng{position:fixed;right:10px;bottom:110px;z-index:160;width:30px;height:30px;padding:0!important;border-radius:50%!important;font-size:13px!important}"
  + ".ve-lop{position:absolute;left:0;top:0;z-index:140;pointer-events:none}.ve-lop.ve-dang{pointer-events:auto;touch-action:none;cursor:crosshair}"
  + ".ve-cc{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:165;display:flex;flex-wrap:wrap;justify-content:center;gap:3px;align-items:center;max-width:96vw;padding:5px 7px;background:#fff;color:#111;border:2px solid #0f7a6c;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);font:14px system-ui,'Segoe UI',sans-serif}"
  + ".ve-cc button{min-width:34px;height:34px;border:1px solid #c5c9ce;background:#fff;border-radius:8px;cursor:pointer;font:15px system-ui,sans-serif;padding:0 6px;color:#111}"
@@ -180,7 +181,7 @@ function mo(){
   try { if (!localStorage.getItem("ve.daXemHD2")) { hd.hidden = false; localStorage.setItem("ve.daXemHD2", "1"); } } catch(e){}
 }
 
-var nut = document.createElement("button"); nut.type = "button"; nut.className = "ve-nut"; nut.innerHTML = '✏<span class="ve-ch"> Vẽ</span>'; nut.title = nut.title || "Vẽ chú thích trực tiếp lên trang";
+var nut = document.createElement("button"); nut.type = "button"; nut.className = "ve-nut"; nut.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="ve-ch"> Vẽ</span>'; nut.title = nut.title || "Vẽ chú thích trực tiếp lên trang";
 nut.title = "Vẽ chú thích trực tiếp lên trang"; nut.onclick = mo;
 function gan(){
   taoLop();
