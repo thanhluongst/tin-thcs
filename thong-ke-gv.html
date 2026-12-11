@@ -83,12 +83,14 @@ tr.wk td{background:var(--sunk);font-weight:600;text-align:left;font-size:13px;c
     <p class="msg" id="msg">Nhập mã giáo viên và tên đã ghi khi mở buổi học (ô “Tên giáo viên” trên trang giáo viên của mỗi bài). Để trống tên để xem của mọi giáo viên.</p>
   </section>
   <section class="card" id="loc" hidden>
+    <div class="row" style="margin-bottom:8px"><span class="sm">Chương trình</span><span class="chips" id="f-ct"></span></div>
     <div class="row">
       <span class="sm">Khối</span><span class="chips" id="f-khoi"></span>
       <label class="sm" for="f-lop">Lớp</label><select id="f-lop"></select>
       <label class="sm" for="f-tuan">Tuần</label><select id="f-tuan"></select>
     </div>
     <div class="sum" id="sum"></div>
+    <div class="row"><button class="btn ghost" id="dl-loc" type="button">⬇ Tải báo cáo theo bộ lọc (kèm bài làm)</button><span class="sm" id="dl-loc-msg"></span></div>
   </section>
   <section class="card" id="cap" hidden></section>
   <section class="card" id="tong" hidden>
@@ -101,6 +103,7 @@ tr.wk td{background:var(--sunk);font-weight:600;text-align:left;font-size:13px;c
 <script src="chung/config.js"></script>
 <script src="chung/giao-dien.js?v=1"></script>
 <script src="chung/api.js?v=31"></script>
-<script src="chung/thong-ke-gv.js?v=1"></script>
+<script src="chung/bao-cao.js?v=1"></script>
+<script src="chung/thong-ke-gv.js?v=2"></script>
 </body>
 </html>

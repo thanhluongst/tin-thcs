@@ -390,7 +390,7 @@ function buoiDay_() {
 /* ---------- Thống kê theo bài (trang mục lục tin-thcs) ----------
    Đọc mọi trang tính có tên dạng "tin9-bai2": số buổi, số lượt nộp, mức hoàn thành.
    Số câu của bài = số cột câu hỏi (các cột sau cột "Dữ liệu"). */
-const BAI_RE = /^tin\d+-bai[0-9a-z]+$/;
+const BAI_RE = /^(tin\d+-bai[0-9a-z]+|ai[6-9]-bai\d+|stem-[a-z0-9-]+)$/;   /* SGK, AI 12 tiết, STEM */
 function getStats_() {
   const out = [];
   SpreadsheetApp.getActive().getSheets().forEach(sh => {

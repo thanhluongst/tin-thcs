@@ -120,6 +120,10 @@ header{border-bottom:6px solid var(--accent)}
 .tk .pc i b{display:block;height:100%;background:var(--s-dang)}
 .tk .sm{color:var(--muted);font-size:12.5px}
 .tk-meta{color:var(--s-dang);font-weight:600}
+.tk tr.tk-ct td{background:var(--accent-soft);font-family:var(--font-display);font-weight:700;font-size:15.5px;color:var(--accent)}
+.tk tr.tk-khoi td{background:var(--sunk);font-weight:600}
+.tk-dl{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:6px;padding:0 8px;cursor:pointer}
+.tk-dl:hover{border-color:var(--accent)}
 /* Tiến độ và xếp hạng học sinh */
 .hs-tools{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .hs-tools select,.hs-tools input{font:inherit;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:0}
@@ -254,6 +258,7 @@ var v=0;try{v=localStorage.getItem(K)=='1'}catch(e){}open(v);
 <script src="chung/mo-trinh-duyet.js?v=1"></script>
 <script src="chung/giao-dien.js?v=1"></script>
 <script src="chung/api.js?v=31"></script>
+<script src="chung/bao-cao.js?v=1"></script>
 <script src="chung/nls-atm.js?v=1"></script>
 <script>
 (function(){
@@ -329,27 +334,54 @@ function tenBai(id){ const b = BY_ID[id]; return b ? "Tin " + b.lop + " – Bài
 function sortKey(id){ const b = BY_ID[id]; return b ? b.lop * 1000 + all.indexOf(b) : 1e9; }
 let tkRows = [];
 function renderTK(){
-  const host = document.getElementById("tk-body");
+  const host = document.getElementById("tk-body"), BC = window.BAO_CAO;
   if (!tkRows.length) { host.innerHTML = '<p class="tk-msg">Chưa có bài nào được nộp.</p>'; return; }
   const sum = tkRows.reduce((a, r) => (a.buoi += r.buoi.length, a.nop += r.nop, a.last = Math.max(a.last, r.last), a), {buoi: 0, nop: 0, last: 0});
   let h = '<div class="tk-sum"><div><b>' + tkRows.length + '</b><span>Bài đã dạy</span></div><div><b>' + sum.buoi + '</b><span>Buổi học</span></div><div><b>'
     + sum.nop + '</b><span>Lượt nộp (nhóm / HS)</span></div><div><b>' + fmtD(sum.last) + "</b><span>Nộp gần nhất</span></div></div>";
-  h += '<div class="tk-wrap"><table><thead><tr><th>Bài</th><th>Số câu</th><th>Buổi</th><th>Lượt nộp</th><th>Hoàn thành TB</th><th>Nộp đủ câu</th><th>Gần nhất</th></tr></thead><tbody>';
-  tkRows.forEach((r, i) => {
-    h += '<tr class="bai" data-i="' + i + '" tabindex="0" aria-expanded="false"><td>' + esc(tenBai(r.bai)) + '</td><td>' + (r.cau || "–") + "</td><td>" + r.buoi.length + "</td><td>" + r.nop
-      + "</td><td>" + pcHtml(pct(r.tong, r.cau, r.nop)) + "</td><td>" + (r.cau ? r.du + "/" + r.nop : "–") + "</td><td>" + fmtD(r.last) + "</td></tr>";
-    r.buoi.forEach(b => {
-      h += '<tr class="ct" data-p="' + i + '" hidden><td>&nbsp;&nbsp;Buổi <b>' + esc(b.ma) + '</b> <span class="sm">' + fmtD(b.dau) + (b.cuoi && fmtD(b.cuoi) !== fmtD(b.dau) ? " → " + fmtD(b.cuoi) : "")
-        + "</span></td><td></td><td></td><td>" + b.nhom + "</td><td>" + pcHtml(pct(b.tong, r.cau, b.nhom)) + "</td><td>" + (r.cau ? b.du + "/" + b.nhom : "–") + "</td><td>" + fmtD(b.cuoi) + "</td></tr>";
+  /* tải theo lớp */
+  const lops = [...new Set(tkRows.flatMap(r => r.buoi.map(b => BC.lopOf(b.ma)).filter(Boolean)))].sort((a, b) => a.localeCompare(b, "vi", {numeric: true}));
+  h += '<div class="hs-tools"><span class="sm">⬇ Tải báo cáo kèm bài làm (CSV, mở bằng Excel):</span><label class="sm" for="tk-lop">theo lớp</label><select id="tk-lop"><option value="">— chọn lớp —</option>'
+    + lops.map(l => "<option>" + esc(l) + "</option>").join("") + '</select><span class="tk-msg" id="tk-dl" style="margin:0"></span></div>';
+  const dl = (k, lab) => '<button type="button" class="tk-dl" data-dl="' + esc(k) + '" title="Tải báo cáo ' + esc(lab) + '">⬇</button>';
+  h += '<div class="tk-wrap"><table><thead><tr><th>Bài</th><th>Số câu</th><th>Buổi</th><th>Lượt nộp</th><th>Hoàn thành TB</th><th>Nộp đủ câu</th><th>Gần nhất</th><th>Tải</th></tr></thead><tbody>';
+  const groups = {};
+  tkRows.forEach((r, i) => { const l = BC.loai(r.bai); ((groups[l.ct] = groups[l.ct] || {})[l.khoi] = groups[l.ct][l.khoi] || []).push(i); });
+  BC.CT_ORDER.filter(ct => groups[ct]).forEach(ct => {
+    const ids = Object.values(groups[ct]).flat();
+    h += '<tr class="tk-ct"><td colspan="7">' + esc(BC.CT[ct]) + ' <span class="sm">· ' + ids.length + " bài</span></td><td>" + dl("ct|" + ct, BC.CT[ct]) + "</td></tr>";
+    Object.keys(groups[ct]).sort().forEach(k => {
+      const li = groups[ct][k];
+      h += '<tr class="tk-khoi"><td colspan="7">Khối ' + esc(k) + ' <span class="sm">· ' + li.length + " bài · " + li.reduce((a, i) => a + tkRows[i].buoi.length, 0) + " buổi</span></td><td>" + dl("khoi|" + ct + "|" + k, BC.CT[ct] + " khối " + k) + "</td></tr>";
+      li.forEach(i => { const r = tkRows[i];
+        h += '<tr class="bai" data-i="' + i + '" tabindex="0" aria-expanded="false"><td>' + esc(BC.ten(r.bai, BY_ID)) + '</td><td>' + (r.cau || "–") + "</td><td>" + r.buoi.length + "</td><td>" + r.nop
+          + "</td><td>" + pcHtml(pct(r.tong, r.cau, r.nop)) + "</td><td>" + (r.cau ? r.du + "/" + r.nop : "–") + "</td><td>" + fmtD(r.last) + "</td><td>" + dl("bai|" + r.bai, "bài") + "</td></tr>";
+        r.buoi.forEach(b => {
+          h += '<tr class="ct" data-p="' + i + '" hidden><td>&nbsp;&nbsp;Buổi <b>' + esc(b.ma) + '</b> <span class="sm">' + fmtD(b.dau) + (b.cuoi && fmtD(b.cuoi) !== fmtD(b.dau) ? " → " + fmtD(b.cuoi) : "")
+            + "</span></td><td></td><td></td><td>" + b.nhom + "</td><td>" + pcHtml(pct(b.tong, r.cau, b.nhom)) + "</td><td>" + (r.cau ? b.du + "/" + b.nhom : "–") + "</td><td>" + fmtD(b.cuoi) + "</td><td>" + dl("buoi|" + r.bai + "|" + b.ma, "buổi") + "</td></tr>";
+        });
+      });
     });
   });
-  host.innerHTML = h + '</tbody></table></div><p class="tk-msg">Bấm vào một bài để xem từng buổi học. “Hoàn thành TB”: tỉ lệ câu đã nộp trên tổng số câu, tính trung bình các nhóm / học sinh.</p>';
+  host.innerHTML = h + '</tbody></table></div><p class="tk-msg">Xếp theo chương trình → khối → bài. Bấm vào một bài để xem từng buổi; bấm ⬇ để tải báo cáo kèm bài làm của học sinh. “Hoàn thành TB”: tỉ lệ câu đã nộp trên tổng số câu, tính trung bình các nhóm / học sinh.</p>';
   renderNX();
   host.querySelectorAll("tr.bai").forEach(tr => {
     const tg = () => { const open = tr.getAttribute("aria-expanded") !== "true"; tr.setAttribute("aria-expanded", String(open));
       host.querySelectorAll('tr.ct[data-p="' + tr.dataset.i + '"]').forEach(x => x.hidden = !open); };
     tr.onclick = tg; tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } };
   });
+  host.querySelectorAll(".tk-dl").forEach(b => b.onclick = e => { e.stopPropagation(); taiTK(b.dataset.dl); });
+  document.getElementById("tk-lop").onchange = e => { if (e.target.value) taiTK("lop|" + e.target.value); };
+}
+/* k: ct|<ct> · khoi|<ct>|<khối> · bai|<bài> · buoi|<bài>|<mã> · lop|<lớp> */
+async function taiTK(k){
+  const BC = window.BAO_CAO, [t, a, b] = k.split("|"), list = [], pin = ss("hub-pin"), msg = document.getElementById("tk-dl");
+  tkRows.forEach(r => { const l = BC.loai(r.bai); r.buoi.forEach(x => {
+    if (t === "ct" ? l.ct === a : t === "khoi" ? l.ct === a && l.khoi === b : t === "bai" ? r.bai === a : t === "buoi" ? r.bai === a && x.ma === b : BC.lopOf(x.ma) === a) list.push({bai: r.bai, buoi: x.ma}); }); });
+  list.sort((x, y) => BC.key(x.bai) - BC.key(y.bai) || x.buoi.localeCompare(y.buoi));
+  const name = "bao-cao-" + (t === "ct" ? a : t === "khoi" ? a + "-khoi" + b : t === "lop" ? "lop-" + a : a + (b ? "-" + b : ""));
+  try { const n = await BC.tai(list, name, pin, BY_ID, (i, m) => msg.textContent = "Đang lấy bài làm " + i + "/" + m + "…"); msg.textContent = "Đã tải " + n + " dòng."; }
+  catch (e) { msg.textContent = e.message; }
 }
 function csv(){
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
@@ -574,7 +606,7 @@ async function loadTK(pin){
   try {
     const rows = await window.API.stats(pin);
     ss("hub-pin", pin);
-    tkRows = rows.filter(r => r.nop > 0).sort((a, b) => sortKey(a.bai) - sortKey(b.bai));
+    tkRows = rows.filter(r => r.nop > 0).sort((a, b) => window.BAO_CAO.key(a.bai) - window.BAO_CAO.key(b.bai));
     TK = {}; tkRows.forEach(r => TK[r.bai] = r);
     msg.textContent = "Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN") + (window.API.demo ? " (chế độ thử: dữ liệu trong trình duyệt này)" : "") + ".";
     document.getElementById("tk-csv").hidden = !tkRows.length;
