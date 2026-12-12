@@ -1,4 +1,10 @@
 {
-  "ghiChu": "Danh sách giáo viên được cấp mã riêng cho trang thống kê và trang giáo viên. Chỉ lưu mã băm SHA-256 của \"tin-thcs|<MÃ>\". Thêm/khoá bằng THEM-GIAO-VIEN.bat.",
-  "giaoVien": []
+    "ghiChu":  "Danh sách giáo viên được cấp mã riêng cho trang thống kê và trang giáo viên. Chỉ lưu mã băm SHA-256 của \"tin-thcs|\u003cMÃ\u003e\". Thêm/khoá bằng THEM-GIAO-VIEN.bat.",
+    "giaoVien":  [
+                     {
+                         "ten":  "Tran Trung Nghia",
+                         "h":  "cc9c9e1b95b79dd655340edb083f82d1ef77802aefe84d3451544231543a1452",
+                         "tao":  "2026-12-12"
+                     }
+                 ]
 }
