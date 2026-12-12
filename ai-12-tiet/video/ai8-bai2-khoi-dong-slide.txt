@@ -1,0 +1,32 @@
+TIÊU ĐỀ: AI8 Bai2 Khoi dong - Lướt mãi không dừng được
+HOOK: 5 PHÚT THÀNH | 3 TIẾNG LƯỚT VIDEO?! 📱
+KHUNG: doc
+GIỌNG: nu
+HÌNH: slide
+NHẠC: nen-nhe
+ÂM THANH: có
+KẾT: Dừng video. Em trả lời câu hỏi trên trang học tập nhé!
+
+CẢNH: Tình huống (giả định): Lướt mãi không dừng được
+LỜI: Tớ định xem năm phút thôi, ai ngờ lướt tới ba tiếng. Video nào cũng đúng ý tớ!
+NHÃN: TÌNH HUỐNG GIẢ ĐỊNH
+ICON: 📱
+
+CẢNH: THEO DÕI
+LỜI: Vì AI ghi lại cậu xem gì, dừng ở đâu, rồi đề xuất cho cậu lướt mãi không dừng!
+NHÃN: THEO DÕI
+ICON: 👁️
+
+CẢNH: Bạn thắc mắc
+LỜI: Vậy là nó theo dõi tớ hả?
+NHÃN: CÂU HỎI
+CHẬM: có
+
+CẢNH: Lời khuyên
+LỜI: Đúng! Hãy tắt bớt quyền theo dõi, đặt giờ dùng máy và tự chủ trước gợi ý của AI!
+NHÃN: GHI NHỚ
+
+CẢNH: Câu hỏi khởi động: AI theo dõi và thao túng người dùng như thế nào?
+LỜI: Cùng nhận diện nguy cơ này trong Bài hai nhé! Câu hỏi: AI theo dõi và thao túng người dùng như thế nào?
+NHÃN: CÂU HỎI
+ICON: không

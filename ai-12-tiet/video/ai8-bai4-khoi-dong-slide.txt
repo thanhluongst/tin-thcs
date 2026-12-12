@@ -1,0 +1,32 @@
+TIÊU ĐỀ: AI8 Bai4 Khoi dong - App AI chấm điểm ngoại hình
+HOOK: AI CHẤM | ĐIỂM NGOẠI HÌNH?! 😟
+KHUNG: doc
+GIỌNG: nu
+HÌNH: slide
+NHẠC: nen-nhe
+ÂM THANH: có
+KẾT: Dừng video. Em trả lời câu hỏi trên trang học tập nhé!
+
+CẢNH: Tình huống (giả định): App AI chấm điểm ngoại hình
+LỜI: Lớp mình đang rủ nhau dùng app AI chấm điểm ngoại hình, ai thấp điểm là bị chọc!
+NHÃN: TÌNH HUỐNG GIẢ ĐỊNH
+ICON: 📷
+
+CẢNH: ĐẠO ĐỨC
+LỜI: Vậy là gây tổn thương rồi. Ứng dụng AI như thế thiếu đạo đức đó!
+NHÃN: ĐẠO ĐỨC
+ICON: ⚖️
+
+CẢNH: Bạn thắc mắc
+LỜI: Nhưng nó chỉ là trò vui mà?
+NHÃN: CÂU HỎI
+CHẬM: có
+
+CẢNH: Lời khuyên
+LỜI: AI có đạo đức phải tôn trọng con người, không phân biệt, không gây hại. Mình nên từ chối và báo thầy cô!
+NHÃN: GHI NHỚ
+
+CẢNH: Câu hỏi khởi động: Thế nào là AI có đạo đức?
+LỜI: Cùng tìm hiểu trong Bài bốn nhé! Câu hỏi: thế nào là AI có đạo đức?
+NHÃN: CÂU HỎI
+ICON: không

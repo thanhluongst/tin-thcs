@@ -1,0 +1,4 @@
+{
+  "ghiChu": "Danh sách giáo viên được cấp mã riêng cho trang thống kê và trang giáo viên. Chỉ lưu mã băm SHA-256 của \"tin-thcs|<MÃ>\". Thêm/khoá bằng THEM-GIAO-VIEN.bat.",
+  "giaoVien": []
+}

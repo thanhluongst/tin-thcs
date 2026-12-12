@@ -41,7 +41,7 @@ function doGet(e) {
       case "status": return { rev: getReveal_(id_(p.bai), id_(p.buoi)), nx: getNx_(id_(p.bai), id_(p.buoi), id_(p.clientId)), ban: banFor_(id_(p.bai), id_(p.buoi), id_(p.clientId)), hot: isHot_(id_(p.bai), id_(p.buoi)) };
       case "peers": return { list: getPeers_(id_(p.bai), id_(p.buoi), id_(p.task), id_(p.clientId)) };
       case "ver": if (p.hot === "1") hot_(id_(p.bai), id_(p.buoi)); return { v: getVer_(id_(p.bai), id_(p.buoi)) };
-      case "checkpin": checkPin_(p.pin); return {};
+      case "checkpin": { const a = checkPin_(p.pin); return { ten: a.ten, admin: a.admin }; }
       case "class": checkPin_(p.pin); return { docs: getClass_(id_(p.bai), id_(p.buoi)) };
       case "load": return loadGroup_(id_(p.bai), id_(p.buoi), id_(p.clientId), p.m);
       case "roster": return { list: roster_(id_(p.bai), id_(p.buoi)) };
@@ -80,7 +80,9 @@ function doPost(e) {
       case "nxMany": checkPin_(b.pin); return { all: nxMany_(b) };
       case "claim": return claim_(b);
       case "sessions": checkPin_(b.pin); return { list: sessions_(id_(b.bai)) };
-      case "logBuoi": checkPin_(b.pin); logBuoi_(b); return {};
+      case "logBuoi": { const a = checkPin_(b.pin); if (!a.admin) b.gv = a.ten; logBuoi_(b); return {}; }
+      case "tk": return tk_(checkPin_(b.pin));
+      case "danhGia": return { dg: danhGia_(checkPin_(b.pin), b) };
       case "buoiDay": checkPin_(b.pin); return { list: buoiDay_() };
       default: throw new Error("Hành động không hợp lệ");
     }
@@ -100,13 +102,64 @@ function id_(v) {
   return s;
 }
 
+/* Mã của QUẢN TRỊ = MA_GIAO_VIEN (Thuộc tính tập lệnh). Mã của từng GIÁO VIÊN nằm trong tệp giao-vien.json
+   trên GitHub, chỉ lưu dạng băm SHA-256 của "tin-thcs|<mã>" (tạo bằng THEM-GIAO-VIEN.bat).
+   Đổi nơi đọc tệp bằng Thuộc tính tập lệnh GV_URL. Trả về {admin, ten}. */
+const GV_URL = "https://thanhluongst.github.io/tin-thcs/giao-vien.json";
+function gvList_() {
+  const c = CacheService.getScriptCache(), hit = c.get("gv-list");
+  if (hit) return JSON.parse(hit);
+  let list = [];
+  try {
+    const url = PropertiesService.getScriptProperties().getProperty("GV_URL") || GV_URL;
+    const r = UrlFetchApp.fetch(url + "?t=" + Date.now(), { muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) list = (JSON.parse(r.getContentText()).giaoVien || []).filter(g => g && g.h && g.ten && !g.khoa);
+  } catch (err) {}
+  try { c.put("gv-list", JSON.stringify(list), 300); } catch (err) {}
+  return list;
+}
+function hash_(pin) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "tin-thcs|" + pin, Utilities.Charset.UTF_8)
+    .map(b => ("0" + ((b + 256) % 256).toString(16)).slice(-2)).join("");
+}
 function checkPin_(pin) {
   const real = PropertiesService.getScriptProperties().getProperty("MA_GIAO_VIEN");
   if (!real) throw new Error("Chưa đặt MA_GIAO_VIEN trong Thuộc tính tập lệnh của Apps Script");
-  if (String(pin || "") !== real) {
-    Utilities.sleep(800);         // làm chậm việc đoán mã
-    throw new Error("Sai mã giáo viên");
+  pin = String(pin || "").trim();
+  if (pin && pin === real) return { admin: true, ten: "Quản trị" };
+  if (pin.length >= 6) { const h = hash_(pin.toUpperCase()), g = gvList_().filter(x => x.h === h)[0]; if (g) return { admin: false, ten: String(g.ten).slice(0, 60) }; }
+  Utilities.sleep(800);           // làm chậm việc đoán mã
+  throw new Error("Sai mã giáo viên");
+}
+
+/* ---------- Trang thống kê (thong-ke/): sổ buổi dạy + kết quả từng nhóm + đánh giá theo bài ----------
+   Quản trị thấy mọi giáo viên; giáo viên chỉ thấy các buổi mình đã mở. */
+const SHEET_DG = "DanhGia";
+const DG_HEADERS = ["Khóa", "Giáo viên", "Bài", "Nhận xét, đánh giá", "Cập nhật"];
+function tk_(acc) {
+  let logs = buoiDay_(), hs = getHocSinh_(), dg = danhGiaAll_();
+  if (!acc.admin) {
+    const me = acc.ten, keys = {};
+    logs = logs.filter(r => r[0] === me);
+    logs.forEach(r => keys[r[1] + "|" + r[2]] = 1);
+    hs = hs.filter(r => keys[r[0] + "|" + r[1]]);
+    dg = dg.filter(r => r[0] === me);
   }
+  return { acc: acc, logs: logs, hs: hs, dg: dg, gv: acc.admin ? gvList_().map(g => g.ten) : [] };
+}
+function danhGiaAll_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_DG);
+  return rows_(sh).map(v => [unq_(v[1]), String(v[2]), unq_(v[3]), v[4] instanceof Date ? v[4].getTime() : 0]);
+}
+function danhGia_(acc, b) {
+  const bai = id_(b.bai), text = String(b.text || "").slice(0, 3000), key = "dg|" + acc.ten + "|" + bai, now = new Date();
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const sh = sheet_(SHEET_DG, DG_HEADERS), r = findRow_(sh, key);
+    if (r) sh.getRange(r, 4, 1, 2).setValues([[safe_(text), now]]);
+    else sh.appendRow([key, safe_(acc.ten), bai, safe_(text), now]);
+  } finally { lock.releaseLock(); }
+  return [acc.ten, bai, text, now.getTime()];
 }
 
 /* Chặn công thức trong ô (=, +, -, @) để dữ liệu học sinh không chạy như công thức */

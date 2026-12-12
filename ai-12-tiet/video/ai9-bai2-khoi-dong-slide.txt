@@ -1,0 +1,32 @@
+TIÊU ĐỀ: AI9 Bai2 Khoi dong - AI chọn nghề giùm em
+HOOK: ĐỂ AI | CHỌN NGHỀ GIÙM EM?! 🎓
+KHUNG: doc
+GIỌNG: nu
+HÌNH: slide
+NHẠC: nen-nhe
+ÂM THANH: có
+KẾT: Dừng video. Em trả lời câu hỏi trên trang học tập nhé!
+
+CẢNH: Tình huống (giả định): AI chọn nghề giùm em
+LỜI: Tớ hỏi AI nên học nghề gì, nó bảo làm lập trình viên. Thế là tớ chốt luôn!
+NHÃN: TÌNH HUỐNG GIẢ ĐỊNH
+ICON: 🤖
+
+CẢNH: NGHỀ NGHIỆP
+LỜI: Khoan! AI chỉ gợi ý dựa trên dữ liệu chung, nó đâu biết cậu thích gì, giỏi gì.
+NHÃN: NGHỀ NGHIỆP
+ICON: 🎓
+
+CẢNH: Bạn thắc mắc
+LỜI: Vậy tớ nên làm sao?
+NHÃN: CÂU HỎI
+CHẬM: có
+
+CẢNH: Lời khuyên
+LỜI: Dùng AI để tìm hiểu thông tin nghề, rồi tự đánh giá bản thân, hỏi bố mẹ, thầy cô. Quyết định là của em!
+NHÃN: GHI NHỚ
+
+CẢNH: Câu hỏi khởi động: AI giúp em định hướng nghề nghiệp đến đâu?
+LỜI: Cùng tìm hiểu trong Bài hai nhé! Câu hỏi: AI giúp em định hướng nghề nghiệp đến đâu?
+NHÃN: CÂU HỎI
+ICON: không

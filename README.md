@@ -120,3 +120,10 @@ Mỗi bài có **một** hoạt động gắn công tắc **Tiếng Việt | Eng
 - Bản dịch: `cong-cu/song-ngu/en/_tin6.json` … `_tin9.json` (`task` = id câu hỏi đầu tiên của hoạt động, `tag`, `reading`, `tasks`), đoạn đọc phụ ở `_more.json`.
 - Gắn / gắn lại sau khi sửa bản dịch: `node cong-cu/song-ngu/gan.js` (hoặc `node cong-cu/song-ngu/gan.js <thư-mục-bài>`).
 - Mã dùng chung: `chung/song-ngu.js` (`SongNgu.hoatDong`). Hình SGK và mô phỏng giữ tiếng Việt.
+
+## Thống kê kế hoạch bài dạy và mã riêng của giáo viên
+
+- Trang `thong-ke/` (mở từ nút 📊 trên trang mục lục, tab riêng): theo bài dạy, theo giáo viên, theo lớp; mỗi bài xem từng lượt dạy, kết quả từng nhóm, tỉ lệ hoàn thành / chưa hoàn thành và lưu nhận xét đánh giá (trang tính `DanhGia`).
+- Mã quản trị = `MA_GIAO_VIEN` trong Thuộc tính tập lệnh: thấy mọi giáo viên.
+- Mã riêng của giáo viên: chạy `THEM-GIAO-VIEN.bat`, nhập họ tên → tạo mã, ghi mã băm vào `giao-vien.json`, tự đẩy lên GitHub, chép sẵn tin nhắn gửi thầy cô. Khoá: gõ `-khoa Tên`. Giáo viên chỉ thấy các buổi mình mở; mã này cũng mở được trang giáo viên của từng bài (tên tự ghi vào sổ buổi dạy).
+- Code.gs đọc `giao-vien.json` qua UrlFetchApp (lưu đệm 5 phút): sau khi dán Code.gs mới phải cho phép quyền "kết nối dịch vụ bên ngoài" và tạo bản triển khai mới.

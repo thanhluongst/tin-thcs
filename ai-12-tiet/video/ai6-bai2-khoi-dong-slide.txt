@@ -1,0 +1,32 @@
+TIÊU ĐỀ: AI6 Bai2 Khoi dong - AI bảo cá voi là cá
+HOOK: AI NÓI GÌ | CŨNG ĐÚNG HẾT?! 🐋
+KHUNG: doc
+GIỌNG: nu
+HÌNH: slide
+NHẠC: nen-nhe
+ÂM THANH: có
+KẾT: Dừng video. Em trả lời câu hỏi trên trang học tập nhé!
+
+CẢNH: Tình huống (giả định): AI bảo cá voi là cá
+LỜI: Tớ hỏi AI, nó bảo cá voi là loài cá. Tớ chép luôn vào bài rồi!
+NHÃN: TÌNH HUỐNG GIẢ ĐỊNH
+ICON: 💬
+
+CẢNH: KIỂM CHỨNG
+LỜI: Khoan! Cá voi là động vật có vú. AI cũng có lúc trả lời sai đó!
+NHÃN: KIỂM CHỨNG
+ICON: 🔍
+
+CẢNH: Bạn thắc mắc
+LỜI: Vậy làm sao biết AI nói đúng hay sai?
+NHÃN: CÂU HỎI
+CHẬM: có
+
+CẢNH: Lời khuyên
+LỜI: Đối chiếu với sách giáo khoa, hỏi thầy cô. Em mới là người quyết định cuối cùng!
+NHÃN: GHI NHỚ
+
+CẢNH: Câu hỏi khởi động: Vì sao phải kiểm chứng thông tin AI đưa ra?
+LỜI: Cùng học cách kiểm chứng thông tin trong Bài hai nhé! Câu hỏi: vì sao phải kiểm chứng thông tin AI đưa ra?
+NHÃN: CÂU HỎI
+ICON: không

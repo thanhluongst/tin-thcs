@@ -97,6 +97,9 @@ async function demoCall(action, p){
     return {ok: true, bai: Object.values(by).map(s => { s.buoi = Object.values(s.m).sort((a, b) => b.cuoi - a.cuoi); delete s.m; return s; })}; }
   if (action === "logBuoi") { dPin(p.pin); d.bd = d.bd || {}; const ngay = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), gv = String(p.gv || "").trim().slice(0, 60) || "(chưa ghi tên)";
     d.bd["bd|" + gv + "|" + p.bai + "|" + p.buoi + "|" + ngay] = [gv, p.bai, p.buoi, Date.now(), ngay]; dSave(d); return {ok: true}; }
+  if (action === "tk") { dPin(p.pin); const hs = (await demoCall("hocsinh", p)).hs;
+    return {ok: true, acc: {admin: true, ten: "Quản trị"}, logs: Object.values(d.bd || {}), hs, dg: Object.values(d.dg || {}), gv: []}; }
+  if (action === "danhGia") { dPin(p.pin); d.dg = d.dg || {}; const r = d.dg[p.bai] = ["Quản trị", p.bai, String(p.text || ""), Date.now()]; dSave(d); return {ok: true, dg: r}; }
   if (action === "buoiDay") { dPin(p.pin); return {ok: true, list: Object.values(d.bd || {})}; }
   if (action === "ver") { if (p.hot) { d.hot = d.hot || {}; d.hot[p.bai + "|" + p.buoi] = Date.now(); dSave(d); } let v = 0; Object.values(d.bai).forEach(x => { if (x.bai === p.bai && x.buoi === p.buoi) v = Math.max(v, x.t || 0); }); return {ok: true, v: String(v)}; }
   if (action === "hocsinh") { dPin(p.pin);
@@ -151,6 +154,11 @@ window.API = {
   /* Sổ buổi dạy: ghi tên giáo viên mở mã buổi (không chặn nếu Code.gs cũ), đọc lại cho trang thong-ke-gv.html */
   logBuoi: (pin, gv, bai, buoi) => call("POST", "logBuoi", {pin, gv, bai, buoi}).catch(() => null),
   buoiDay: pin => call("POST", "buoiDay", {pin}).then(j => j.list || []).catch(e => { if (/Hành động không hợp lệ/i.test(e.message)) return null; throw e; }),
+  /* Trang thống kê (thong-ke/): {acc:{admin,ten}, logs, hs, dg, gv}; Code.gs cũ thì tự ghép từ buoiDay + hocsinh (chỉ mã quản trị) */
+  tk: pin => call("POST", "tk", {pin}).catch(async e => { if (!/Hành động không hợp lệ/i.test(e.message)) throw e;
+    const [logs, hs] = await Promise.all([window.API.buoiDay(pin), window.API.hocSinh(pin)]);
+    return {acc: {admin: true, ten: "Quản trị"}, logs: logs || [], hs, dg: [], gv: [], cu: true}; }),
+  danhGia: (pin, bai, text) => call("POST", "danhGia", {pin, bai, text}).then(j => j.dg).catch(newGs),
   hocSinh: pin => call("POST", "hocsinh", {pin}).then(j => j.hs || []).catch(newGs),
   stats: pin => call("POST", "stats", {pin}).then(j => j.bai || [])
     .catch(e => { if (/Hành động không hợp lệ/i.test(e.message)) throw new Error("Cần dán Code.gs mới vào Apps Script và triển khai phiên bản mới (xem README)"); throw e; })

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light"><script>(function(){var t="light";try{t=localStorage.getItem("giao-dien")||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t);if(t==="dark")document.querySelector('meta[name="color-scheme"]').content="dark"})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Nguyễn Thanh Lương – Trường THCS Nhơn Mỹ, Cần Thơ">
+<title>Thống kê kế hoạch bài dạy · Tin học THCS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f3f7f6; --surface:#fff; --sunk:#e7efed; --line:#cddbd8;
+  --fg:#15302c; --muted:#58706b;
+  --accent:#0f7a6c; --accent-ink:#fff; --accent-soft:#d6efe9;
+  --s-chua:#8a9a96; --s-soan:#a16207; --s-soan-bg:#fdf2d3;
+  --s-xong:#1d4ed8; --s-xong-bg:#e1eafd; --s-dang:#15803d; --s-dang-bg:#dcf3e3;
+  --font-display:"Lexend","Be Vietnam Pro",system-ui,sans-serif;
+  --font-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1716; --surface:#152220; --sunk:#1b2b28; --line:#2b403c;
+  --fg:#e3efec; --muted:#9bb3ad; --accent:#3cc2ad; --accent-ink:#06201c; --accent-soft:#173a35;
+  --s-chua:#7d918c; --s-soan:#e8b64c; --s-soan-bg:#3a2e10;
+  --s-xong:#7aa7ff; --s-xong-bg:#17284a; --s-dang:#4ade80; --s-dang-bg:#14301f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1716; --surface:#152220; --sunk:#1b2b28; --line:#2b403c;
+  --fg:#e3efec; --muted:#9bb3ad; --accent:#3cc2ad; --accent-ink:#06201c; --accent-soft:#173a35;
+  --s-chua:#7d918c; --s-soan:#e8b64c; --s-soan-bg:#3a2e10;
+  --s-xong:#7aa7ff; --s-xong-bg:#17284a; --s-dang:#4ade80; --s-dang-bg:#14301f; color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-body)}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+h1{font-family:var(--font-display);font-size:26px;margin:4px 0 2px}
+h2{font-family:var(--font-display);font-size:19px;margin:0}
+a{color:var(--accent)}
+.sm{font-size:13px;color:var(--muted)}
+.top{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.top h1{margin-right:auto}
+.who{display:inline-flex;gap:8px;align-items:center;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 6px 4px 14px;font-weight:600}
+.who em{font-style:normal;font-size:12px;background:var(--surface);border-radius:999px;padding:1px 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
+.card.login{border:1.5px solid var(--accent);max-width:520px}
+.row{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font:inherit;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+textarea{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;line-height:1.5}
+.btn{font:inherit;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.6;cursor:wait}
+.msg{font-size:14px;color:var(--muted);margin:8px 0 0}.msg.bad{color:#b42318}.msg.good{color:var(--s-dang)}
+.chips{display:inline-flex;gap:4px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 12px;cursor:pointer}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 0}
+@media (max-width:760px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum div{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.sum b{display:block;font-family:var(--font-display);font-size:24px;font-variant-numeric:tabular-nums}
+.sum span{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 0}
+.tabs button{font:inherit;font-weight:600;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:8px 14px;cursor:pointer}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,td.l,th.l{text-align:left;white-space:normal}
+thead th{font-size:12.5px;color:var(--muted);font-weight:600}
+tr.go{cursor:pointer}tr.go:hover,tr.sel{background:var(--accent-soft)}
+.pc{display:inline-flex;align-items:center;gap:6px}.pc i{display:inline-block;width:64px;height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}.pc i b{display:block;height:100%;background:var(--accent)}
+.muc{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:99px;white-space:nowrap}
+.m-tot{color:var(--s-dang);background:var(--s-dang-bg)}.m-kha{color:var(--s-xong);background:var(--s-xong-bg)}.m-dat{color:var(--s-soan);background:var(--s-soan-bg)}.m-cd{color:#b42318;background:rgba(180,35,24,.12)}
+.ok{color:var(--s-dang)}.no{color:#b42318}
+.empty{color:var(--muted);padding:10px 0}
+.ct-head{display:flex;gap:8px 12px;align-items:flex-start;flex-wrap:wrap}
+.ct-head h2{margin-right:auto}
+.dg{border:1.5px solid var(--accent);border-radius:12px;padding:12px;background:var(--accent-soft);margin-top:12px}
+.dg h3,.ct h3{font-size:15px;margin:0 0 6px}
+.dg-o{border-top:1px solid var(--line);padding:8px 0 0;margin-top:8px;white-space:pre-wrap}
+.nhom{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px;padding:6px 4px 10px;text-align:left;white-space:normal}
+.nhom span{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:2px 0}
+tr.sub td{background:var(--bg)}
+code{background:var(--sunk);padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>📊 Thống kê kế hoạch bài dạy</h1>
+    <span class="who" id="who" hidden><span id="who-ten"></span><em id="who-vt"></em><button class="btn ghost" id="out" type="button" style="padding:2px 10px">Đăng xuất</button></span>
+  </div>
+  <p class="sm"><a href="../">← Trang mục lục</a> · Mỗi bài dạy: số lần dạy, lớp, tỉ lệ học sinh hoàn thành / chưa hoàn thành, và nhận xét đánh giá của giáo viên.</p>
+
+  <section class="card login" id="login">
+    <h2>Đăng nhập</h2>
+    <div class="row" style="margin-top:8px"><label for="pin" class="sm">Mã giáo viên</label><input id="pin" type="password" autocomplete="off" style="width:200px"><button class="btn" id="go" type="button">Xem thống kê</button></div>
+    <p class="msg" id="msg">Quản trị dùng mã quản trị (xem được mọi giáo viên). Mỗi giáo viên dùng mã riêng do quản trị cấp (chỉ thấy các buổi mình dạy). Mã riêng cũng dùng để mở trang giáo viên của từng bài.</p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <div class="row">
+        <span id="f-gv-w" class="row" hidden><label class="sm" for="f-gv">Giáo viên</label><select id="f-gv"></select></span>
+        <span class="sm">Chương trình</span><span class="chips" id="f-ct"></span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span class="sm">Khối</span><span class="chips" id="f-khoi"></span>
+        <label class="sm" for="f-lop">Lớp</label><select id="f-lop"></select>
+        <label class="sm" for="f-tg">Thời gian</label><select id="f-tg"></select>
+        <button class="btn ghost" id="reload" type="button" style="margin-left:auto">↻ Tải lại</button>
+      </div>
+      <div class="sum" id="sum"></div>
+      <p class="msg" id="msg2"></p>
+    </section>
+
+    <div class="tabs" id="tabs"></div>
+    <section class="card" id="view" style="margin-top:0;border-top-left-radius:0;border-top-right-radius:0"></section>
+    <section class="card ct" id="ct" hidden></section>
+    <section class="card" id="huong-dan" hidden>
+      <h2>Thêm giáo viên</h2>
+      <p>Trên máy của quản trị, mở thư mục <code>tin-thcs</code> và chạy <b>THEM-GIAO-VIEN.bat</b> → nhập họ tên (ví dụ <i>Thầy Trần Trung Nghĩa</i>). Tệp tự tạo mã riêng, lưu vào <code>giao-vien.json</code> (chỉ lưu dạng băm, không lộ mã) và đẩy lên GitHub. Sau khoảng 1–5 phút, gửi mã cho thầy cô để đăng nhập trang này và trang giáo viên của từng bài.</p>
+      <p class="sm">Khoá một giáo viên: chạy <code>THEM-GIAO-VIEN.bat</code> và gõ <code>-khoa Tên giáo viên</code>. Cấp lại mã: nhập lại đúng tên đó.</p>
+    </section>
+  </div>
+</div>
+<script>document.write('<script src="../danh-muc.js?t=' + Date.now() + '"><\/script>');</script>
+<script src="../chung/config.js"></script>
+<script src="../chung/giao-dien.js?v=1"></script>
+<script src="../chung/api.js?v=32"></script>
+<script src="../chung/bao-cao.js?v=1"></script>
+<script src="thong-ke.js?v=1"></script>
+</body>
+</html>

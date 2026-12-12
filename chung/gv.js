@@ -58,7 +58,8 @@ async function login(){
   if (!pin) { msg.textContent = "Nhập mã giáo viên."; return; }
   if (!buoi) { msg.textContent = "Nhập hoặc tạo mã buổi học."; return; }
   msg.textContent = "Đang kiểm tra…";
-  try { await API.checkPin(pin); } catch(e) { msg.textContent = e.message; return; }
+  let acc; try { acc = await API.checkPin(pin); } catch(e) { msg.textContent = e.message; return; }
+  if (acc && acc.ten && !acc.admin && $("gv-ten")) $("gv-ten").value = acc.ten;   /* mã riêng của giáo viên: tên lấy theo tài khoản */
   msg.textContent = "";
   PIN = pin; BUOI = buoi; ss("gv-pin", pin); ls("gv-buoi", buoi); $("pin").value = "";
   const ten = $("gv-ten") ? $("gv-ten").value.trim() : ""; if (ten !== (ls("gv-ten") || "")) { ls("gv-ten", ten || null); }

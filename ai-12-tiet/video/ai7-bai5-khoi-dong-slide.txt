@@ -1,0 +1,32 @@
+TIÊU ĐỀ: AI7 Bai5 Khoi dong - Bài văn điểm mười của AI
+HOOK: BÀI VĂN ĐIỂM 10 | MÀ KHÔNG PHẢI EM VIẾT?! ✍️
+KHUNG: doc
+GIỌNG: nu
+HÌNH: slide
+NHẠC: nen-nhe
+ÂM THANH: có
+KẾT: Dừng video. Em trả lời câu hỏi trên trang học tập nhé!
+
+CẢNH: Tình huống (giả định): Bài văn điểm mười của AI
+LỜI: Tớ nhờ AI viết nguyên bài văn, nộp lên được điểm mười luôn!
+NHÃN: TÌNH HUỐNG GIẢ ĐỊNH
+ICON: 🤖
+
+CẢNH: TRUNG THỰC
+LỜI: Nhưng đó đâu phải bài của cậu. Không ghi rõ là đã dùng AI là thiếu trung thực đó!
+NHÃN: TRUNG THỰC
+ICON: 📝
+
+CẢNH: Bạn thắc mắc
+LỜI: Vậy là không được dùng AI để học hả?
+NHÃN: CÂU HỎI
+CHẬM: có
+
+CẢNH: Lời khuyên
+LỜI: Được chứ! Dùng AI để gợi ý, rồi tự viết và ghi rõ phần nào có AI giúp. Thế mới là có trách nhiệm!
+NHÃN: GHI NHỚ
+
+CẢNH: Câu hỏi khởi động: Vì sao phải khai báo trung thực khi dùng AI?
+LỜI: Cùng tìm hiểu trong Bài năm nhé! Câu hỏi: vì sao phải khai báo trung thực khi dùng AI?
+NHÃN: CÂU HỎI
+ICON: không
