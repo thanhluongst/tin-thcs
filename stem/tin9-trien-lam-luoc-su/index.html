@@ -64,6 +64,19 @@ window.DU_AN = {
     ]
   },
 
+  /* Các vòng chấm chéo riêng cho từng sản phẩm (thầy cô mở từng vòng ở trang giáo viên) */
+  vong: [
+    { task: "mm", ten: "🧠 Sơ đồ tư duy", rubric: [
+      ["Bố cục, phân cấp", "Ít nhánh, lộn xộn.", "Đủ nhánh chính, có nhánh con.", "Phân cấp rõ, cân đối, dễ đọc."],
+      ["Nội dung chính xác", "Còn sai hoặc thiếu nhiều.", "Đúng, còn thiếu vài ý.", "Đúng, đủ ý, có máy tiêu biểu từng thời kì."],
+      ["Đính kèm, liên kết", "Chưa có.", "Có nhưng chưa đúng chỗ.", "Tệp, liên kết gắn đúng nhánh, hữu ích."],
+      ["Thẩm mĩ, sáng tạo", "Đơn điệu.", "Gọn, dễ nhìn.", "Màu sắc, kiểu sơ đồ đẹp, có nét riêng."]] },
+    { task: "tc", ten: "📽 Bài trình chiếu và thuyết trình", rubric: [
+      ["Nội dung trang chiếu", "Ít trang, thiếu ý.", "Đủ 6 trang, đủ ý chính.", "Đủ ý, có dòng thời gian, sơ đồ, biểu đồ rõ ràng."],
+      ["Trình bày trang chiếu", "Chữ nhiều, khó đọc.", "Rõ ràng, thống nhất.", "Đẹp, thống nhất, mỗi trang ít chữ, dễ theo dõi."],
+      ["Thuyết trình", "Đọc lại chữ trên màn hình.", "Nói rõ ràng, đủ ý.", "Tự tin, hấp dẫn, đúng giờ, trả lời được câu hỏi."],
+      ["Hợp tác nhóm", "Một bạn làm hết.", "Nhiều bạn tham gia.", "Cả nhóm cùng trình bày, phân công rõ."]] }
+  ],
   tieuChiNhom: {
     viDu: "VD: Khách xem 3 phút trả lời đúng ít nhất 2/3 câu hỏi của nhóm.",
     goiY: "Tiêu chí phải kiểm tra được: đo thời gian, đếm số câu trả lời đúng của khách, đếm số tệp…"
@@ -451,6 +464,18 @@ window.DU_AN = {
           }
         };
       },
+      /* sản phẩm cho từng vòng chấm chéo: hình xem trước + điểm hệ thống tự chấm (thang 10) */
+      sanPham: function () {
+        var nh = W.mm.nhanh, d = demDk(), con = nh.filter(function (b) { return (b.con || []).some(function (c) { return (c.ten || "").trim(); }); }).length;
+        var dMm = Math.min(10, (nh.length >= 4 ? 3 : nh.length * 0.75) + (nh.length ? 3 * con / nh.length : 0) + Math.min(2, d.t * 2 / 3) + (d.l ? 1 : 0) + ((W.mmMau || 0) ? 1 : 0.5));
+        var ds = W.tc.ds, coTd = ds.filter(function (x) { return (x.t || "").trim(); }).length, y = ds.filter(function (x) { return (x.k === "nd" || x.k === "bia") && String(x.nd || "").trim(); }).length;
+        var dTc = Math.min(10, Math.min(3, ds.length / 2) + 2 * coTd / Math.max(1, ds.length) + (ds.some(function (x) { return x.k === "tg"; }) ? 1.5 : 0) + (ds.some(function (x) { return x.k === "sd"; }) ? 1.5 : 0) + (ds.some(function (x) { return x.k === "kc"; }) && tgDung() ? 1 : 0) + Math.min(1, y / 3));
+        var mm = soDoNho().replace(/<svg /, '<svg style="width:100%;height:auto;border:1px solid #cbd5e1;border-radius:8px" ');
+        return {
+          mm: { d: Math.round(dMm * 10) / 10, sp: '<div class="mm-anh">' + mm + "</div>" },
+          tc: { d: Math.round(dTc * 10) / 10, sp: "<style>" + TC_CSS + ".tc-bc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}</style><div class=\"tc-bc\">" + ds.map(function (x) { return trang(x, mm); }).join("") + "</div>" }
+        };
+      },
       baoCao: function () {
         function ds(n, cap) {
           var con = cap === 0 ? n.nhanh : n.con || [];
@@ -460,8 +485,6 @@ window.DU_AN = {
           "<p><b>Sơ đồ tư duy:</b></p><ul>" + ds(W.mm, 0) + "</ul>" +
           "<p><b>Khoảng cách thời gian:</b></p><table><tr><th>Từ mốc → đến mốc</th><th>Số năm</th></tr>" +
           KC.map(function (r) { return "<tr><td>" + r.t + "</td><td>" + esc(W.kc[r.k] || "") + "</td></tr>"; }).join("") + "</table>" +
-          "<p><b>Hình sơ đồ tư duy:</b></p><div class=\"mm-anh\">" + soDoNho().replace(/<svg /, '<svg style="width:100%;height:auto;border:1px solid #cbd5e1;border-radius:8px" ') + "</div>" +
-          "<p><b>Các trang trình chiếu:</b></p><style>" + TC_CSS + ".tc-bc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}</style><div class=\"tc-bc\">" + W.tc.ds.map(function (x) { return trang(x, soDoNho()); }).join("") + "</div>" +
           "<p><b>Bài trình chiếu (" + W.tc.ds.length + " trang):</b></p><ol>" + W.tc.ds.map(function (x) { return "<li><b>" + esc(x.t || "…") + "</b> <i>(" + BO[x.k] + ")</i>" + (x.nd && (x.k === "nd" || x.k === "bia") ? ": " + esc(x.nd).replace(/\n/g, "; ") : "") + "</li>"; }).join("") + "</ol>";
       }
     };
@@ -473,10 +496,10 @@ window.DU_AN = {
 <script src="../../chung/tuc-thi.js?v=2"></script>
 <script src="../../chung/nls-atm.js?v=1"></script>
 <script src="../gv-khoa.js?v=1"></script>
-<script src="../khung.js?v=12"></script>
+<script src="../khung.js?v=13"></script>
 <script src="../../chung/khbd-loi.js?v=11"></script>
 <script src="../khbd.js?v=6"></script>
-<script src="../truc-tuyen.js?v=4"></script>
+<script src="../truc-tuyen.js?v=5"></script>
 <script src="../../chung/sw-dk.js?v=1"></script>
 <script src="../../chung/len-xuong.js?v=5"></script>
 </body>

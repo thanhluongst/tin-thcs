@@ -58,8 +58,14 @@
   new MutationObserver(themKhoi).observe($("#chi-tiet"), { childList: true });
 
   /* ---------- chiếu sản phẩm (các trang trình chiếu, sơ đồ) của một nhóm, toàn màn hình ---------- */
+  /* toàn bộ sản phẩm của nhóm: sản phẩm dự án + sản phẩm từng vòng (sơ đồ tư duy, trang chiếu…) */
+  function spDu(x) {
+    var A = (x.d.data && x.d.data.ans) || {}, h = x.a.sp || "";
+    Object.keys(A).forEach(function (k) { if (k !== "duan" && A[k] && A[k].sp) h += "<h4>" + ({ mm: "Sơ đồ tư duy", tc: "Bài trình chiếu" }[k] || k) + (A[k].d != null ? " (hệ thống chấm " + String(A[k].d).replace(".", ",") + "/10)" : "") + "</h4>" + A[k].sp; });
+    return h;
+  }
   function chieuNhom(x) {
-    var sp = x.a.sp || ""; if (!sp) { G.bao("Nhóm chưa lưu sản phẩm (hoặc sản phẩm quá dài). Nhắc nhóm bấm 💾 Lưu ngay."); return; }
+    var sp = spDu(x); if (!sp) { G.bao("Nhóm chưa lưu sản phẩm (hoặc sản phẩm quá dài). Nhắc nhóm bấm 💾 Lưu ngay."); return; }
     var dom = new DOMParser().parseFromString("<div>" + sp + "</div>", "text/html");
     var css = [].map.call(dom.querySelectorAll("style"), function (s) { return s.textContent; }).join("\n");
     var tr = [].map.call(dom.querySelectorAll(".tc-tr"), function (t) { return t.outerHTML; });

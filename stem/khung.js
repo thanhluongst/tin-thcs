@@ -392,7 +392,7 @@
   }
   if (S.cham) cham(true, true);
   /* cho phần trực tuyến (truc-tuyen.js): nộp sản phẩm, đánh giá chéo */
-  window.STEM = { D: D, S: S, KHOA: KHOA, luu: luu, bao: bao, esc: esc, baoCao: function () { return X.baoCao ? X.baoCao() : ""; }, cham: function () { return cham(false); } };
+  window.STEM = { D: D, S: S, KHOA: KHOA, luu: luu, bao: bao, esc: esc, baoCao: function () { return X.baoCao ? X.baoCao() : ""; }, sanPham: function () { return X.sanPham ? X.sanPham() : {}; }, cham: function () { return cham(false); } };
 
   // báo cáo
   function inBaoCao() {
