@@ -94,6 +94,7 @@ table.xh tr.chon td { background: var(--lam-nhat); }
         <span class="dong-ho" id="dong-ho">--:--</span>
         <button class="btn" id="chieu">🏆 Chiếu bảng xếp hạng</button>
         <button class="btn" id="csv">⬇ Tải bảng điểm (CSV)</button>
+        <span id="mc-nut"></span>
       </div>
       <p class="goi-y" style="margin:8px 0 0">Bấm <b>Mở</b> để bắt đầu đếm giờ. Hết giờ, trang tự <b>đóng đánh giá chéo</b> (học sinh không sửa được điểm nữa) và chiếu bảng xếp hạng.</p>
       <div class="trong-so" style="margin-top:10px"><b>Cách tính điểm tổng:</b>
@@ -361,6 +362,8 @@ table.xh tr.chon td { background: var(--lam-nhat); }
     a.download = "xep-hang-" + DA + "-" + BUOI + ".csv"; document.body.appendChild(a); a.click(); a.remove();
   });
 
+  window.STEMGV = { tinh: tinh, du: function () { return DU; }, buoi: function () { return BUOI; }, bai: function () { return BAI; }, pin: function () { return PIN; }, da: function () { return DA; }, tai: tai, bao: bao, gio: gio, so: so, esc: esc,
+    chon: function () { return CHON; } };
   /* vào lại ngay nếu đã có mã trong phiên này; hẹn giờ còn chạy thì chạy tiếp */
   if (PIN && $("#buoi").value) {
     vao();
@@ -368,6 +371,8 @@ table.xh tr.chon td { background: var(--lam-nhat); }
   }
 })();
 </script>
+<script src="../chung/khbd-loi.js?v=11"></script>
+<script src="minh-chung.js?v=1"></script>
 <script src="../chung/len-xuong.js?v=7"></script>
 </body>
 </html>
