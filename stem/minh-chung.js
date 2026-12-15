@@ -45,7 +45,7 @@
           [1, 2, 3].map(function (m) { return '<option value="' + m + '"' + (v.muc === m ? " selected" : "") + ">" + MUC[m] + "</option>"; }).join("") +
           '</select></td><td><input data-n="' + i + '" maxlength="200" value="' + esc(v.nx) + '" placeholder="Ví dụ: Lập trình chính, trình bày tự tin"></td></tr>';
       }).join("") + "</tbody></table>" +
-      '<p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0"><button class="btn chinh" data-luu-tv>💾 Lưu đánh giá thành viên</button><button class="btn" data-in-nhom>🖨 In / lưu PDF minh chứng nhóm này</button></p>';
+      '<p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0"><button class="btn chinh" data-luu-tv>💾 Lưu đánh giá thành viên</button><button class="btn" data-in-nhom>🖨 In / lưu PDF minh chứng nhóm này</button><button class="btn" data-chieu-nhom>📽 Chiếu sản phẩm của nhóm lên máy chiếu</button></p>';
     o.appendChild(k);
     k.querySelector("[data-luu-tv]").onclick = function () {
       k.querySelectorAll("[data-i]").forEach(function (s) { ds[+s.dataset.i].muc = +s.value; });
@@ -53,9 +53,33 @@
       luuTV(x, ds);
     };
     k.querySelector("[data-in-nhom]").onclick = function () { inMinhChung([x]); };
+    k.querySelector("[data-chieu-nhom]").onclick = function () { chieuNhom(x); };
   }
   new MutationObserver(themKhoi).observe($("#chi-tiet"), { childList: true });
 
+  /* ---------- chiếu sản phẩm (các trang trình chiếu, sơ đồ) của một nhóm, toàn màn hình ---------- */
+  function chieuNhom(x) {
+    var sp = x.a.sp || ""; if (!sp) { G.bao("Nhóm chưa lưu sản phẩm (hoặc sản phẩm quá dài). Nhắc nhóm bấm 💾 Lưu ngay."); return; }
+    var dom = new DOMParser().parseFromString("<div>" + sp + "</div>", "text/html");
+    var css = [].map.call(dom.querySelectorAll("style"), function (s) { return s.textContent; }).join("\n");
+    var tr = [].map.call(dom.querySelectorAll(".tc-tr"), function (t) { return t.outerHTML; });
+    var mm = dom.querySelector(".mm-anh svg"); if (mm) tr.splice(0, 0, '<div class="tc-tr" style="background:#fff"><div class="in">' + mm.outerHTML + "</div></div>");
+    if (!tr.length) tr = ['<div class="tc-tr" style="background:#fff"><div class="in" style="overflow:auto;font-size:14px">' + sp + "</div></div>"];
+    var f = document.createElement("iframe"); f.setAttribute("sandbox", "allow-scripts"); f.setAttribute("allowfullscreen", "");
+    f.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:100;background:#000";
+    f.srcdoc = '<!doctype html><meta charset="utf-8"><style>' + css + "html,body{margin:0;height:100%;background:#000;overflow:hidden}.k{position:fixed;inset:0;display:grid;place-items:center}.k .tc-tr{width:min(100vw,177.7vh);border-radius:0}.k svg{max-height:100%}" +
+      ".nh{position:fixed;top:8px;left:12px;color:#fff;font:600 16px system-ui;background:#0008;padding:4px 10px;border-radius:8px}.so{position:fixed;bottom:8px;right:14px;color:#fffa;font:14px system-ui}.x{position:fixed;top:8px;right:10px;font:16px system-ui;padding:4px 12px;border-radius:8px;border:0;cursor:pointer}</style>" +
+      '<div class="nh">' + esc(x.d.group) + '</div><button class="x" onclick="parent.postMessage(\'mc-dong\',\'*\')">✕ Đóng</button><div class="k" id="k"></div><div class="so" id="so"></div><script>var T=' + JSON.stringify(tr).replace(/</g, "\\u003c") +
+      ',i=0;function v(){document.getElementById("k").innerHTML=T[i];document.getElementById("so").textContent=(i+1)+"/"+T.length+" · ← → · Esc"}v();' +
+      'onkeydown=function(e){if(e.key=="Escape")parent.postMessage("mc-dong","*");else if(/Right|PageDown| /.test(e.key)){i=Math.min(T.length-1,i+1);v()}else if(/Left|PageUp/.test(e.key)){i=Math.max(0,i-1);v()}};' +
+      'document.getElementById("k").onclick=function(e){i=e.clientX<innerWidth/3?Math.max(0,i-1):Math.min(T.length-1,i+1);v()};focus()<\/script>';
+    function dong(e) { if (e.data === "mc-dong") { removeEventListener("message", dong); f.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); } }
+    addEventListener("message", dong); document.body.appendChild(f);
+    try { document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
+    setTimeout(function () { f.focus(); }, 300);
+  }
+
+  G.chieuNhom = chieuNhom;
   /* ---------- trang minh chứng một nhóm (dùng để in / lưu PDF) ---------- */
   function trangNhom(x) {
     var DU = G.du(), R = DU.rubric, tl = x.a.tl || {}, ds = thanhVien(x);
