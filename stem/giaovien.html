@@ -86,6 +86,11 @@ table.xh tr.chon td { background: var(--lam-nhat); }
       <p class="goi-y" style="margin:6px 0 0">Đầu tiết, mỗi nhóm ghi <b>Tên nhóm</b> và <b>Mã buổi</b> ở đầu trang rồi bấm <b>Vào lớp</b>; bài tự lưu lên lớp mỗi phút. <b>Dự án học nhiều tuần: giữ nguyên mã buổi này cho cả dự án</b> (mỗi lớp một mã); tuần sau nhóm nhập lại đúng mã buổi và tên nhóm là mở được bài cũ trên máy bất kì. Nhắc nhóm bấm “💾 Lưu ngay” trước khi hết tiết.</p>
     </div>
 
+    <div class="the" data-loai="lam"><h3>Điều khiển các bước</h3>
+      <div class="thanh" id="dk-buoc"></div>
+      <p class="goi-y" style="margin:6px 0 0">Bật lên thì các nhóm chỉ vào được bước đã mở 🔓. Bấm “Mở bước tiếp theo” để cả lớp cùng chuyển sang bước mới. Bài làm ở các bước vẫn được giữ.</p>
+    </div>
+
     <div class="the" data-loai="kt"><h3>Điều khiển đánh giá chéo</h3>
       <div class="thanh">
         <label>Vòng chấm <select id="vong"></select></label>
@@ -210,19 +215,39 @@ table.xh tr.chon td { background: var(--lam-nhat); }
     return API.getClass(BAI, BUOI, PIN).then(function (d) { DOCS = d; var t = new Date(); $("#cap-nhat").textContent = "· cập nhật " + ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2) + ":" + ("0" + t.getSeconds()).slice(-2); ve(); })
       .catch(function (e) { bao("Không tải được bài: " + e.message); });
   }
-  function taiMo() { return API.getReveal(BAI, BUOI).then(function (r) { MO = !!r["ban." + TASK]; veMo(); }).catch(function () {}); }
+  var REV = {};   // toàn bộ phần mở/khoá của buổi (máy chủ ghi đè cả gói, nên luôn gửi đủ)
+  function guiRev() { return API.setReveal(BAI, BUOI, PIN, REV).then(function () { if (window.TucThi) TucThi.send(TucThi.path(BAI, BUOI, "rev"), { t: Date.now(), rev: REV }); }); }
+  function taiMo() { return API.getReveal(BAI, BUOI).then(function (r) { REV = r || {}; MO = !!REV["ban." + TASK]; veMo(); veBuoc(); }).catch(function () {}); }
+  /* ---------- điều khiển các bước (giống trang bài học): bật "dk" thì học sinh chỉ làm được các bước thầy cô mở ---------- */
+  var TEN_BUOC = ["Xác định vấn đề", "Nghiên cứu kiến thức", "Đề xuất và chọn giải pháp", "Chế tạo và thử nghiệm", "Chia sẻ và điều chỉnh"];
+  function veBuoc() {
+    var o = $("#dk-buoc"); if (!o) return;
+    var dk = !!REV.dk;
+    o.innerHTML = '<label style="font-weight:700"><input type="checkbox" id="dk-bat"' + (dk ? " checked" : "") + '> Giáo viên điều khiển các bước</label> ' +
+      (dk ? TEN_BUOC.map(function (t, i) { var m = !!REV["buoc." + i]; return '<button class="btn' + (m ? " chinh" : "") + '" data-buoc="' + i + '">' + (m ? "🔓 " : "🔒 ") + (i + 1) + ". " + t + "</button>"; }).join(" ") +
+        ' <button class="btn" id="dk-moi">➡ Mở bước tiếp theo, đưa cả lớp đến bước đó</button>' : '<span class="goi-y">Đang tắt: các nhóm tự làm mọi bước.</span>');
+  }
+  function datBuoc(f, chu) { f(); veBuoc(); guiRev().then(function () { bao(chu); }).catch(function (e) { bao("Lỗi: " + e.message); }); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-buoc]");
+    if (b) { var i = +b.dataset.buoc; datBuoc(function () { REV["buoc." + i] = !REV["buoc." + i]; if (REV["buoc." + i]) REV["den." + i] = true; }, (REV["buoc." + i] ? "Đã khoá" : "Đã mở") + " bước " + (i + 1) + "."); return; }
+    if (e.target.id === "dk-moi") { var n = 0; while (n < 5 && REV["buoc." + n]) n++; if (n >= 5) { bao("Đã mở đủ 5 bước."); return; }
+      datBuoc(function () { REV["buoc." + n] = true; for (var j = 0; j < 5; j++) delete REV["den." + j]; REV["den." + n] = true; }, "Đã mở bước " + (n + 1) + " và đưa cả lớp đến bước đó."); }
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.id === "dk-bat") { var on = e.target.checked; datBuoc(function () { REV.dk = on; if (on && !REV["buoc.0"]) { REV["buoc.0"] = true; REV["den.0"] = true; } }, on ? "Đã bật điều khiển: học sinh chỉ làm các bước đã mở." : "Đã tắt điều khiển các bước."); }
+  });
   $("#vong").addEventListener("change", function () {
     var cu = TASK, moi = $("#vong").value;
-    var dong = MO && cu !== moi ? (function () { var r = {}; r["ban." + cu] = false; return API.setReveal(BAI, BUOI, PIN, r).then(function () { if (window.TucThi) TucThi.send(TucThi.path(BAI, BUOI, "rev"), { t: Date.now(), rev: r }); }); })() : Promise.resolve();
+    var dong = MO && cu !== moi ? (REV["ban." + cu] = false, guiRev()) : Promise.resolve();
     dungDem(); dong.then(function () { TASK = moi; CHON = null; return taiMo(); }).then(ve).catch(function (e) { bao("Lỗi: " + e.message); });
   });
 
   /* ---------- mở / đóng, hẹn giờ ---------- */
   function datMo(mo) {
-    var rev = {}; rev["ban." + TASK] = mo;
-    return API.setReveal(BAI, BUOI, PIN, rev).then(function () {
+    REV["ban." + TASK] = mo;
+    return guiRev().then(function () {
       MO = mo; veMo();
-      if (window.TucThi) TucThi.send(TucThi.path(BAI, BUOI, "rev"), { t: Date.now(), rev: rev });
       bao(mo ? "Đã mở đánh giá chéo." : "Đã đóng đánh giá chéo.");
     }).catch(function (e) { bao("Lỗi: " + e.message); });
   }
@@ -335,7 +360,7 @@ table.xh tr.chon td { background: var(--lam-nhat); }
       (tl["b3-lydo"] ? "<p><b>Lí do chọn phương án:</b><br>" + esc(tl["b3-lydo"]) + "</p>" : "") + cauB5 + "</div><div>" +
       '<table class="tt-tk"><thead><tr><th>Tiêu chí</th><th>Hệ thống</th><th>Nhóm bạn (TB)</th></tr></thead><tbody>' + bang + "</tbody></table>" +
       (x.a.htc ? '<h4 style="margin:14px 0 6px">Hệ thống chấm: ' + so(x.a.htc.d) + "/10 · " + x.a.htc.n + " đề xuất chỉnh sửa còn lại</h4>" +
-        (x.a.htc.ds && x.a.htc.ds.length ? '<ol class="dx-gv">' + x.a.htc.ds.map(function (q) { return "<li><b>Bước " + q.b + ":</b> " + esc(q.t) + "</li>"; }).join("") + "</ol>" + (x.a.htc.n > x.a.htc.ds.length ? '<p class="goi-y">… và ' + (x.a.htc.n - x.a.htc.ds.length) + " đề xuất khác.</p>" : "") : '<p class="goi-y">Không còn đề xuất nào.</p>') : '<p class="goi-y">Nhóm chưa lưu bài từ khi có hệ thống chấm.</p>') +
+        (x.a.htc.ds && x.a.htc.ds.length ? '<ol class="dx-gv">' + x.a.htc.ds.map(function (q) { return "<li><b>Bước " + q.b + ":</b> " + esc(String(q.t).replace(/<[^>]+>/g, "")) + "</li>"; }).join("") + "</ol>" + (x.a.htc.n > x.a.htc.ds.length ? '<p class="goi-y">… và ' + (x.a.htc.n - x.a.htc.ds.length) + " đề xuất khác.</p>" : "") : '<p class="goi-y">Không còn đề xuất nào.</p>') : '<p class="goi-y">Nhóm chưa lưu bài từ khi có hệ thống chấm.</p>') +
       '<h4 style="margin:14px 0 6px">Nhận xét của nhóm bạn (' + x.ban.length + ')</h4><ul class="nx-ds">' +
       (x.ban.length ? x.ban.map(function (c) {
         var q = giaiMa(c.t);
@@ -409,7 +434,7 @@ table.xh tr.chon td { background: var(--lam-nhat); }
 })();
 </script>
 <script src="../chung/khbd-loi.js?v=11"></script>
-<script src="minh-chung.js?v=3"></script>
+<script src="minh-chung.js?v=5"></script>
 <script src="../chung/len-xuong.js?v=7"></script>
 </body>
 </html>

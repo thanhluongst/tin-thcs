@@ -226,6 +226,7 @@
   function taiTrangThai() {
     if (!ON || choXacNhan) return;
     API.getStatus(BAI, ON.buoi, ON.cid).then(function (st) {
+      apKhoa(st.rev || {});
       var moi = VONG.filter(function (v) { return st.rev["ban." + v.task]; }).pop();   // vòng mở sau cùng trong danh sách
       var mo = !!moi, doi = moi && moi.task !== TASK;
       if (moi) chonVong(moi.task);
@@ -233,6 +234,20 @@
       if (doi) { peers = []; nhap = {}; }
       if (mo !== moCham || doi || (mo && !peers.length)) { moCham = mo; if (mo) taiBan(); else veCham(); }
     }).catch(function () {});
+  }
+  /* giáo viên điều khiển các bước: khoá nút bước chưa mở; bước "den.N" mới mở thì đưa nhóm đến đó (một lần) */
+  var denCu = null;
+  function apKhoa(rev) {
+    var dk = !!rev.dk, nut = document.querySelectorAll("[data-di]"), mo = [];
+    nut.forEach(function (b) { var i = +b.dataset.di, m = !dk || !!rev["buoc." + i]; if (m) mo.push(i); b.disabled = !m; b.style.opacity = m ? "" : ".45"; b.title = m ? "" : "🔒 Thầy cô chưa mở bước này"; });
+    var st = document.getElementById("khoa-tb");
+    if (!st) { st = document.createElement("div"); st.id = "khoa-tb"; st.style.cssText = "text-align:center;font-weight:600;color:#b45309;margin:4px 0"; var nv = document.querySelector(".buoc-nav"); if (nv) nv.parentNode.insertBefore(st, nv.nextSibling); }
+    st.textContent = dk ? "👩‍🏫 Thầy cô đang điều khiển: các bước có 🔒 sẽ mở khi đến lượt." : "";
+    if (!dk) return;
+    var den = null; for (var i = 0; i < 5; i++) if (rev["den." + i]) den = i;
+    var dang = S.buoc || 0;
+    if (den != null && den !== denCu) { denCu = den; if (rev["buoc." + den] && dang !== den) { var b = document.querySelector('[data-di="' + den + '"]'); if (b) { b.disabled = false; b.click(); bao("👩‍🏫 Thầy cô chuyển cả lớp sang bước " + (den + 1) + "."); } } }
+    else if (mo.length && mo.indexOf(dang) < 0) { var c = document.querySelector('[data-di="' + mo[mo.length - 1] + '"]'); if (c) { c.disabled = false; c.click(); } }
   }
   function taiBan() {
     if (dangTai || !ON) return; dangTai = true;

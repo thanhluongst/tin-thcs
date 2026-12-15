@@ -94,14 +94,14 @@
       var hm = x.a.htc && x.a.htc.m ? x.a.htc.m[i] : null;
       return "<tr><td>" + esc(r[0]) + "</td><td>" + (hm ? hm + "/3" : "–") + "</td><td>" + (t == null ? "–" : so(t) + "/3") + "</td></tr>";
     }).join("");
-    var b5 = (DU.buoc5.hoi || []).map(function (q, j) { return tl["b5-" + j] ? "<p><b>" + esc(q[0]) + "</b><br>" + esc(tl["b5-" + j]) + "</p>" : ""; }).join("");
+    var b5 = (DU.buoc5.hoi || []).map(function (q, j) { return tl["b5-" + j] ? "<p><b>" + q[0].replace(/<[^>]+>/g, "") + "</b><br>" + esc(tl["b5-" + j]) + "</p>" : ""; }).join("");
     return '<section class="trang"><div class="qh"><div><b>' + TRUONG + "</b><br>" + TO + "</div><div><b>PHIẾU MINH CHỨNG SẢN PHẨM HỌC SINH</b><br>Dự án STEM</div></div>" +
       "<h2>" + esc(DU.ten) + "</h2>" +
       "<table><tr><th>Nhóm</th><td>" + esc(x.d.group) + "</td><th>Lớp</th><td>" + esc(x.a.lop || "") + "</td></tr>" +
       "<tr><th>Thành viên</th><td colspan=3>" + esc(x.a.tv || "") + "</td></tr>" +
       "<tr><th>Mã buổi</th><td>" + esc(G.buoi()) + "</td><th>Lưu lần cuối</th><td>" + esc(x.d.t ? new Date(x.d.t).toLocaleString("vi-VN") : "–") + "</td></tr>" +
       "<tr><th>Tiến độ</th><td>" + (x.a.buoc != null ? x.a.buoc + "/5 bước" : "–") + "</td><th>Mức nhóm</th><td><b>" + (MUC[mucNhom(x)] || "Chưa đánh giá") + "</b></td></tr></table>" +
-      "<h3>1. Sản phẩm của nhóm</h3><div class=\"sp\">" + (x.a.sp || "<i>Sản phẩm quá dài để lưu bản xem trước hoặc nhóm chưa lưu; xem trực tiếp trên trang dự án của nhóm.</i>") + "</div>" +
+      "<h3>1. Sản phẩm của nhóm</h3><div class=\"sp\">" + (spDu(x) || "<i>Sản phẩm quá dài để lưu bản xem trước hoặc nhóm chưa lưu; xem trực tiếp trên trang dự án của nhóm.</i>") + "</div>" +
       (tl["b3-lydo"] ? "<p><b>Lí do chọn phương án:</b><br>" + esc(tl["b3-lydo"]) + "</p>" : "") +
       (tl["tc-nhom"] ? "<p><b>Tiêu chí riêng của nhóm:</b> " + esc(tl["tc-nhom"]) + "</p>" : "") + b5 +
       "<h3>2. Kết quả đánh giá</h3><table><tr><th>Tiêu chí</th><th>Hệ thống chấm</th><th>Nhóm bạn chấm (TB)</th></tr>" + tc + "</table>" +
@@ -115,10 +115,36 @@
   function inMinhChung(ds) {
     if (!ds.length) { G.bao("Chưa có nhóm nào."); return; }
     var w = window.open("", "_blank"); if (!w) { G.bao("Trình duyệt chặn cửa sổ mới, hãy cho phép pop-up."); return; }
+    w.document.write("<p style='font:16px system-ui;padding:20px'>⏳ Đang dựng lại sơ đồ tư duy và bài trình chiếu của các nhóm…</p>");
+    dungLai(ds).then(function () { w.document.open(); veIn(w, ds); });
+  }
+  /* Bài lưu trước khi có phần sản phẩm từng vòng: dựng lại từ bài làm đã lưu (data.luu) bằng chính trang dự án chạy ẩn */
+  function dungLai(ds) {
+    var can = ds.filter(function (x) { var A = (x.d.data && x.d.data.ans) || {}; return x.d.data && x.d.data.luu && !(A.mm && A.mm.sp) && !(A.tc && A.tc.sp); });
+    if (!can.length) return Promise.resolve();
+    var id = G.du().id, KHOA = "stem-" + id + "-v1", cu = localStorage.getItem(KHOA), p = Promise.resolve();
+    can.forEach(function (x) {
+      p = p.then(function () {
+        return new Promise(function (ok) {
+          var st = JSON.parse(JSON.stringify(x.d.data.luu)); delete st.on;            // bỏ phần "vào lớp" để trang ẩn không lưu lên máy chủ
+          try { localStorage.setItem(KHOA, JSON.stringify(st)); } catch (e) {}
+          var f = document.createElement("iframe"); f.style.cssText = "position:fixed;left:-3000px;top:0;width:1200px;height:800px"; f.src = id + "/?dung=" + Date.now();
+          var xong = function () { try { var sp = f.contentWindow.STEM.sanPham(); var A = x.d.data.ans = x.d.data.ans || {}; Object.keys(sp).forEach(function (k) { A[k] = { sp: sp[k].sp, d: sp[k].d }; }); } catch (e) { console.warn("dungLai", e); } f.remove(); ok(); };
+          f.onload = function () { setTimeout(xong, 1200); };
+          setTimeout(function () { if (f.parentNode) xong(); }, 8000);
+          document.body.appendChild(f);
+        });
+      });
+    });
+    return p.then(function () { try { if (cu == null) localStorage.removeItem(KHOA); else localStorage.setItem(KHOA, cu); } catch (e) {} });
+  }
+  function veIn(w, ds) {
     w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Minh chứng – ' + esc(G.du().ten) + " – " + esc(G.buoi()) + "</title><style>" +
-      "body{font:13pt/1.45 'Times New Roman',serif;margin:0;color:#000}.trang{padding:12mm 14mm;page-break-after:always}.trang:last-child{page-break-after:auto}" +
+      "body{font:13pt/1.45 'Times New Roman',serif;margin:0;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.trang{padding:12mm 14mm;page-break-after:always}.trang:last-child{page-break-after:auto}" +
       ".qh{display:flex;justify-content:space-between;text-align:center;font-size:12pt}h2{text-align:center;margin:10px 0}h3{margin:12px 0 4px;font-size:13pt}" +
-      "table{border-collapse:collapse;width:100%;margin:4px 0}td,th{border:1px solid #000;padding:3px 6px;text-align:left;vertical-align:top}th{background:#eee}" +
+      "table{border-collapse:collapse;width:100%;margin:4px 0}td,th{border:1px solid #000;padding:3px 6px;text-align:left;vertical-align:top}th{background:#e0e7ff;color:#1e1b4b}tr:nth-child(even) td{background:#f8fafc}" +
+      "h2{color:#4338ca;border-bottom:3px solid #7c3aed;padding-bottom:4px}h3{color:#fff;background:linear-gradient(90deg,#4338ca,#7c3aed);padding:4px 10px;border-radius:6px}h4{color:#7c3aed;margin:10px 0 4px}" +
+      ".sp{border:2px solid #c7d2fe!important;border-radius:8px;background:#fafaff}td,th{border-color:#a5b4fc!important}.tc-tr h2,.tc-tr h3{color:inherit!important;background:none!important;border:0!important;padding:0!important}" +
       ".sp{border:1px solid #999;padding:6px;overflow:hidden}.sp img{max-width:100%}.ki{display:flex;justify-content:space-around;text-align:center;margin-top:16px;font-weight:bold}" +
       ".nut{position:fixed;top:8px;right:8px}@media print{.nut{display:none}}@page{size:A4;margin:0}</style></head><body>" +
       '<button class="nut" onclick="print()">🖨 In / Lưu PDF</button>' + ds.map(trangNhom).join("") + "</body></html>");
