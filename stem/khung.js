@@ -58,7 +58,7 @@
   var b1 = D.buoc1, b2 = D.buoc2, b3 = D.buoc3, b5 = D.buoc5;
   var h = [];
   h.push('<header class="dau" style="--mau1:' + (D.mau1 || "#1e3a8a") + ";--mau2:" + (D.mau2 || "#2563eb") + '"><div class="wrap">');
-  h.push('<a class="ve" href="../">← Mục lục bài dạy STEM</a> <a class="ve" style="float:right;background:#fff3;padding:3px 10px;border-radius:999px" href="../giaovien.html?da=' + (location.pathname.split("/").filter(function (x) { return x && !/\.html$/.test(x); }).slice(-1)[0] || "") + '">👩‍🏫 Giáo viên: quản lí, thống kê, minh chứng</a>');
+  h.push('<a class="ve" href="../">← Mục lục bài dạy STEM</a> <a class="ve" style="float:right;background:#fff3;padding:3px 10px;border-radius:999px" href="giaovien.html">👩‍🏫 Giáo viên: quản lí, thống kê, minh chứng</a>');
   h.push('<div class="nhan"><span>Tin học ' + D.lop + "</span><span>Bài " + esc(D.bai) + ". " + esc(D.tenBai) + "</span><span>" + esc(D.tiet) + '</span><span class="stem-chu" aria-label="STEM"><b>S</b><b>T</b><b>E</b><b>M</b></span></div>');
   h.push("<h1>" + D.bieuTuong + " " + esc(D.ten) + "</h1><p>" + D.moTa + "</p></div></header>");
   h.push('<div class="wrap"><div class="nhom" role="group" aria-label="Thông tin nhóm">' +

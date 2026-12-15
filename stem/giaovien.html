@@ -148,6 +148,11 @@ table.xh tr.chon td { background: var(--lam-nhat); }
   $("#du-an").innerHTML = DS.map(function (d) { return '<option value="' + d[0] + '">' + d[1] + "</option>"; }).join("");
   var Q = new URLSearchParams(location.search);
   $("#du-an").value = Q.get("da") || ls("stem-gv-da") || DS[0][0];
+  if (Q.get("da") && $("#du-an").value === Q.get("da")) {   // vào từ một dự án: chỉ làm việc với dự án đó
+    var tenDa = DS.filter(function (d) { return d[0] === Q.get("da"); })[0][1];
+    $("#du-an").disabled = true; document.querySelector("header h1").textContent = "👩‍🏫 Giáo viên · " + tenDa;
+    var ve0 = document.querySelector("header .ve"); ve0.href = Q.get("da") + "/"; ve0.textContent = "← Về trang dự án " + tenDa;
+  }
   $("#buoi").value = Q.get("buoi") || ls("stem-gv-buoi") || "";
   var W = { may: 20, ban: 40, gv: 40 };
   try { var w0 = JSON.parse(ls("stem-gv-w") || "null"); if (w0) W = w0; } catch (e) {}
