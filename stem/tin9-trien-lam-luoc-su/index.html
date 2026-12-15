@@ -56,7 +56,7 @@ window.DU_AN = {
 
   buoc1: {
     tinhHuong: "Trường tổ chức <b>Triển lãm tin học</b> trong Ngày hội STEM. Lớp 9 được giao gian “<b>Lược sử công cụ tính toán</b>”: từ máy tính cơ học Pascaline đến điện thoại thông minh. Khách tham quan là học sinh các khối lớp và phụ huynh; mỗi người chỉ dừng ở gian khoảng <b>3 phút</b>, và gian chỉ có <b>một máy tính nối màn hình lớn</b>. Thông tin nhóm thu thập được rất nhiều và rời rạc: ảnh, văn bản, video, bảng tính… Làm sao để khách nắm được toàn cảnh và thấy được công nghệ đã thay đổi nhanh đến mức nào?",
-    nhiemVu: "Dùng <b>công cụ trực quan</b> để tổ chức và trình bày thông tin: (1) <b>dòng thời gian</b> các mốc phát triển; (2) <b>sơ đồ tư duy</b> có đính kèm tệp và siêu liên kết; (3) <b>bảng khoảng cách thời gian</b> giữa các mốc, cho khách thấy công nghệ phát triển ngày càng nhanh.",
+    nhiemVu: "Dùng <b>công cụ trực quan</b> để tổ chức và trình bày thông tin: (1) <b>dòng thời gian</b> các mốc phát triển; (2) <b>sơ đồ tư duy</b> có đính kèm tệp và siêu liên kết; (3) <b>bảng khoảng cách thời gian</b> giữa các mốc; (4) <b>bài trình chiếu</b> giới thiệu gian triển lãm, cho khách thấy công nghệ phát triển ngày càng nhanh.",
     hoi: [
       ["Vấn đề nhóm em cần giải quyết là gì?", ""],
       ["Vì sao nên dùng sơ đồ tư duy, dòng thời gian thay vì chỉ dán các trang văn bản?", ""],
@@ -73,7 +73,8 @@ window.DU_AN = {
     { k: "st", t: "Sơ đồ tư duy có <b>chủ đề trung tâm</b> và <b>ít nhất 4 nhánh chính</b>." },
     { k: "con", t: "Mỗi nhánh chính có <b>ít nhất 1 nhánh con</b>." },
     { k: "dk", t: "Sơ đồ có <b>ít nhất 3 tệp đính kèm</b> và <b>1 siêu liên kết</b>." },
-    { k: "kc", t: "<b>Bảng khoảng cách thời gian</b> giữa các mốc liên tiếp tính đúng." }
+    { k: "kc", t: "<b>Bảng khoảng cách thời gian</b> giữa các mốc liên tiếp tính đúng." },
+    { k: "tc", t: "<b>Bài trình chiếu</b> ít nhất 6 trang, trang nào cũng có tiêu đề, có trang <b>dòng thời gian</b> và trang <b>sơ đồ tư duy</b>." }
   ],
 
   buoc2: {
@@ -170,6 +171,13 @@ window.DU_AN = {
     if (!W.tg) { W.tg = [3, 0, 5, 1, 6, 2, 4]; }
     if (!W.mm) W.mm = { ten: "Lược sử công cụ tính toán", nhanh: [] };
     if (!W.kc) W.kc = {};
+    if (!W.tc) W.tc = { mau: 0, ds: [
+      { k: "bia", t: "Lược sử công cụ tính toán", nd: "Gian triển lãm của nhóm …" },
+      { k: "nd", t: "Vì sao con người cần công cụ tính toán?", nd: "Tính nhanh hơn\nÍt sai hơn" },
+      { k: "tg", t: "Dòng thời gian các mốc", nd: "" },
+      { k: "sd", t: "Sơ đồ tư duy", nd: "" },
+      { k: "kc", t: "Công nghệ phát triển ngày càng nhanh", nd: "" },
+      { k: "nd", t: "Cảm ơn quý khách!", nd: "Mời quý khách trả lời 3 câu hỏi của nhóm" }] };
     var moDk = null; // đường dẫn nút đang mở hộp đính kèm
     function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
@@ -177,7 +185,20 @@ window.DU_AN = {
       '<div class="the"><h3>① Dòng thời gian</h3><p class="goi-y" style="margin-top:0">Dùng ↑ ↓ sắp xếp các mốc từ cũ nhất đến mới nhất, rồi bấm Kiểm tra. Năm sẽ hiện khi mốc đúng vị trí.</p><ol class="tg-ds" id="tg"></ol><button class="btn chinh" id="tg-kt">✓ Kiểm tra</button> <span class="goi-y" id="tg-kq"></span></div>' +
       '<div class="the"><h3>② Sơ đồ tư duy</h3><div class="mm-wrap"><div><p class="goi-y" style="margin-top:0">＋ thêm nhánh · 📎 đính kèm tệp / chèn liên kết · 🗑 xoá nhánh. Bấm vào nhãn đính kèm để gỡ.</p><div id="cay"></div></div><div><svg class="so-do" id="so-do" viewBox="0 0 1000 440" role="img" aria-label="Sơ đồ tư duy của nhóm"></svg><p class="goi-y" id="mm-tk"></p><button class="btn nho" type="button" onclick="taiAnhSoDo()">🖼 Tải ảnh sơ đồ (PNG) để chèn vào bài trình chiếu</button></div></div></div>' +
       '<div class="the"><h3>③ Khoảng cách thời gian giữa các mốc</h3><p class="goi-y" style="margin-top:0">Tính số năm giữa hai mốc liên tiếp (<b>năm sau − năm trước</b>) rồi nhập vào ô; tự tính, không dùng máy tính bỏ túi nhé! Trong bảng tính, đây là công thức <code>=B3-B2</code>.</p>' +
-      '<div class="kp-cuon" id="kc"></div><p class="goi-y" id="kc-kq"></p></div>';
+      '<div class="kp-cuon" id="kc"></div><p class="goi-y" id="kc-kq"></p></div>' +
+      '<div class="the"><h3>④ Bài trình chiếu giới thiệu gian triển lãm</h3><p class="goi-y" style="margin-top:0">Sửa tiêu đề, nội dung từng trang (mỗi dòng là một ý). Chọn <b>bố cục</b>: trang dòng thời gian, sơ đồ tư duy và biểu đồ khoảng cách tự lấy từ ①②③. Bấm <b>▶ Trình chiếu</b> để thử thuyết trình (← → chuyển trang, Esc thoát).</p>' +
+      '<p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">Mẫu: <span id="tc-mau"></span><button class="btn nho" id="tc-them">＋ Thêm trang</button><button class="btn chinh nho" id="tc-chieu">▶ Trình chiếu</button></p><div id="tc-ds" class="tc-ds"></div><p class="goi-y" id="tc-tk"></p></div>';
+    var MAU_TC = [["Tím", "#312e81", "#7c3aed", "#fff"], ["Xanh biển", "#0c4a6e", "#0284c7", "#fff"], ["Sáng", "#f8fafc", "#e0e7ff", "#1e1b4b"]];
+    var BO = { bia: "Trang bìa", nd: "Tiêu đề + ý chính", tg: "Dòng thời gian", sd: "Sơ đồ tư duy", kc: "Biểu đồ khoảng cách" };
+    if (!document.getElementById("tc-css")) { var st = document.createElement("style"); st.id = "tc-css"; st.textContent =
+      ".tc-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.tc-o{border:1px solid var(--vien);border-radius:12px;padding:8px;background:#fff}" +
+      ".tc-o input,.tc-o textarea,.tc-o select{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:5px;font:inherit;font-size:14px;margin-top:4px}.tc-o textarea{height:54px}" +
+      ".tc-tr{aspect-ratio:16/9;border-radius:8px;overflow:hidden;position:relative;font-family:\"Be Vietnam Pro\",sans-serif}.tc-tr .in{position:absolute;inset:0;padding:6% 7%;display:flex;flex-direction:column;container-type:inline-size}" +
+      ".tc-tr h4{margin:0 0 4%;font-size:6.2cqw;line-height:1.15}.tc-tr.bia .in{justify-content:center;text-align:center}.tc-tr.bia h4{font-size:8.5cqw}.tc-tr ul{margin:0;padding-left:5%;font-size:4.2cqw;line-height:1.45}.tc-tr p{font-size:4.2cqw;margin:0}" +
+      ".tc-tr svg{flex:1;min-height:0;width:100%;border-radius:6px}.tc-tg{display:flex;align-items:flex-start;gap:1%;flex:1}.tc-tg div{flex:1;text-align:center;font-size:2.6cqw}.tc-tg b{display:block;font-size:4cqw}.tc-tg i{display:block;height:1.2cqw;border-radius:9px;background:currentColor;opacity:.5;margin:2% 0}" +
+      ".tc-kc{flex:1;display:flex;align-items:flex-end;gap:2%}.tc-kc div{flex:1;text-align:center;font-size:2.5cqw}.tc-kc i{display:block;border-radius:4px 4px 0 0;background:currentColor;opacity:.75}" +
+      ".tc-hang{display:flex;gap:4px;margin-top:6px}.tc-hang button{flex:1}.tc-full{position:fixed;inset:0;z-index:90;background:#000;display:grid;place-items:center}.tc-full .tc-tr{width:min(100vw,177.7vh);border-radius:0}.tc-full .so{position:fixed;bottom:8px;right:14px;color:#fff8;font:14px sans-serif}";
+      document.head.appendChild(st); }
     var $ = function (s) { return hop.querySelector(s); };
 
     /* ---- dòng thời gian ---- */
@@ -190,12 +211,12 @@ window.DU_AN = {
     hop.addEventListener("click", function (e) {
       var b = e.target.closest("[data-tg]"); if (!b) return;
       var i = +b.dataset.tg, j = i + +b.dataset.d; if (j < 0 || j >= W.tg.length) return;
-      var t = W.tg[i]; W.tg[i] = W.tg[j]; W.tg[j] = t; W.tgKt = false; api.luu(); veTg(); veKc(); $("#tg-kq").textContent = "";
+      var t = W.tg[i]; W.tg[i] = W.tg[j]; W.tg[j] = t; W.tgKt = false; api.luu(); veTg(); veKc(); veTcNhe(); $("#tg-kq").textContent = "";
     });
     $("#tg-kt").addEventListener("click", function () {
       W.tgKt = true; var d = W.tg.filter(function (m, i) { return m === i; }).length;
       $("#tg-kq").textContent = d === MOC.length ? "🎉 Đúng hết " + d + " mốc!" : "Đúng " + d + "/" + MOC.length + " mốc. Đọc lại thẻ Khoa học ở Bước 2.";
-      api.dat("tg", d === MOC.length); api.luu(); veTg(); veKc();
+      api.dat("tg", d === MOC.length); api.luu(); veTg(); veKc(); veTcNhe();
     });
 
     /* ---- sơ đồ tư duy ---- */
@@ -253,6 +274,7 @@ window.DU_AN = {
       s += tren + '<g filter="url(#mm-b)"><rect x="' + (cx - wg / 2) + '" y="' + (cy - 30) + '" width="' + wg + '" height="60" rx="18" fill="url(#mm-g)"/></g>' +
         '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">' + esc(tg) + "</text>";
       var g = $("#so-do"); g.setAttribute("viewBox", "0 0 " + VW + " " + VH); g.innerHTML = s;
+      if ($("#tc-ds")) setTimeout(function () { if (typeof veTc === "function") veTcNhe(); }, 0);
     }
     window.taiAnhSoDo = function () {
       var g = $("#so-do"), vb = g.viewBox.baseVal, x = new XMLSerializer().serializeToString(g);
@@ -332,7 +354,63 @@ window.DU_AN = {
       $("#kc-kq").innerHTML = dat ? "✅ Đúng hết! Nhìn cột <b>Số năm</b>: các mốc gần đây cách nhau xa hay gần hơn các mốc đầu? Ghi nhận xét ở Bước 5." : "Đúng " + dung + "/" + KC.length + " ô. Ô đỏ là tính chưa đúng.";
     }
 
-    veTg(); veMm(); veKc(); api.luu();
+    /* ---- bài trình chiếu ---- */
+    function trang(sl, mm) {
+      var m = MAU_TC[W.tc.mau] || MAU_TC[0], bg = "background:linear-gradient(135deg," + m[1] + "," + m[2] + ");color:" + m[3];
+      var y = String(sl.nd || "").split("\n").filter(function (x) { return x.trim(); }), body = "";
+      if (sl.k === "bia") body = y.length ? "<p>" + esc(y.join(" · ")) + "</p>" : "";
+      else if (sl.k === "nd") body = y.length ? "<ul>" + y.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "";
+      else if (sl.k === "tg") body = '<div class="tc-tg">' + W.tg.map(function (k, i) { var M = MOC[k]; return "<div><b>" + (W.tgKt && k === i ? M.n : "?") + "</b><i></i>" + esc(M.t) + "</div>"; }).join("") + "</div>";
+      else if (sl.k === "sd") body = mm;
+      else if (sl.k === "kc" && !tgDung()) body = "<p>📌 Sắp xếp đúng ① Dòng thời gian và bấm Kiểm tra, biểu đồ sẽ tự hiện.</p>";
+      else if (sl.k === "kc") { var a = W.tg.map(function (k) { return MOC[k]; }), g = [], mx = 1;
+        for (var i = 1; i < a.length; i++) { var v = a[i].n - a[i - 1].n; g.push([a[i - 1].t + "→" + a[i].t, v]); mx = Math.max(mx, Math.abs(v)); }
+        body = '<div class="tc-kc">' + g.map(function (q) { return '<div><small>' + q[1] + ' năm</small><i style="height:' + Math.max(3, 60 * Math.abs(q[1]) / mx) + 'cqw"></i>' + esc(q[0]) + "</div>"; }).join("") + "</div>"; }
+      return '<div class="tc-tr ' + sl.k + '" style="' + bg + '"><div class="in"><h4>' + esc(sl.t || "…") + "</h4>" + body + "</div></div>";
+    }
+    var henTc; function veTcNhe() { clearTimeout(henTc); henTc = setTimeout(function () { var mm = soDoNho(); hop.querySelectorAll(".tc-o").forEach(function (o, i) { var sl = W.tc.ds[i]; if (sl && sl.k !== "nd" && sl.k !== "bia") o.querySelector(".tc-tr").outerHTML = trang(sl, mm); }); }, 400); }
+    function soDoNho() { var g = $("#so-do"); return g ? g.outerHTML.replace('id="so-do"', "").replace('class="so-do"', "") : ""; }
+    function veTc() {
+      var mm = soDoNho();
+      $("#tc-mau").innerHTML = MAU_TC.map(function (m, i) { return '<button class="btn nho' + (W.tc.mau === i ? " chinh" : "") + '" data-tc-mau="' + i + '">' + m[0] + "</button>"; }).join(" ");
+      $("#tc-ds").innerHTML = W.tc.ds.map(function (sl, i) {
+        return '<div class="tc-o">' + trang(sl, mm) + '<select data-tc-k="' + i + '">' + Object.keys(BO).map(function (k) { return '<option value="' + k + '"' + (sl.k === k ? " selected" : "") + ">Trang " + (i + 1) + ": " + BO[k] + "</option>"; }).join("") + "</select>" +
+          '<input data-tc-t="' + i + '" maxlength="70" value="' + esc(sl.t) + '" placeholder="Tiêu đề trang">' +
+          (sl.k === "bia" || sl.k === "nd" ? '<textarea data-tc-n="' + i + '" maxlength="300" placeholder="Mỗi dòng một ý">' + esc(sl.nd) + "</textarea>" : "") +
+          '<div class="tc-hang"><button class="btn nho" data-tc-dl="' + i + '" data-d="-1">◀</button><button class="btn nho" data-tc-dl="' + i + '" data-d="1">▶</button><button class="btn nho" data-tc-x="' + i + '">🗑</button></div></div>';
+      }).join("");
+      ktTc();
+    }
+    function ktTc() {
+      var ds = W.tc.ds, du = ds.length >= 6 && ds.every(function (x) { return (x.t || "").trim(); });
+      var ok = du && ds.some(function (x) { return x.k === "tg"; }) && ds.some(function (x) { return x.k === "sd"; });
+      api.dat("tc", ok); $("#tc-tk").textContent = ds.length + " trang" + (ok ? " · ✓ đạt tiêu chí" : " · cần ít nhất 6 trang có tiêu đề, có trang Dòng thời gian và Sơ đồ tư duy");
+    }
+    hop.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tc-mau],[data-tc-dl],[data-tc-x],#tc-them,#tc-chieu"); if (!b) return;
+      if (b.id === "tc-them") { if (W.tc.ds.length >= 12) return; W.tc.ds.push({ k: "nd", t: "", nd: "" }); }
+      else if (b.id === "tc-chieu") { chieuTc(); return; }
+      else if (b.dataset.tcMau != null) W.tc.mau = +b.dataset.tcMau;
+      else if (b.dataset.tcX != null) { if (!confirm("Xoá trang này?")) return; W.tc.ds.splice(+b.dataset.tcX, 1); }
+      else { var i = +b.dataset.tcDl, j = i + +b.dataset.d; if (j < 0 || j >= W.tc.ds.length) return; var t = W.tc.ds[i]; W.tc.ds[i] = W.tc.ds[j]; W.tc.ds[j] = t; }
+      api.luu(); veTc();
+    });
+    hop.addEventListener("change", function (e) { var k = e.target.dataset.tcK; if (k != null) { W.tc.ds[+k].k = e.target.value; api.luu(); veTc(); } });
+    hop.addEventListener("input", function (e) {
+      var d = e.target.dataset;
+      if (d.tcT != null) { W.tc.ds[+d.tcT].t = e.target.value; } else if (d.tcN != null) { W.tc.ds[+d.tcN].nd = e.target.value; } else return;
+      var o = e.target.closest(".tc-o"), i = +(d.tcT != null ? d.tcT : d.tcN); o.querySelector(".tc-tr").outerHTML = trang(W.tc.ds[i], soDoNho()); api.luu(); ktTc();
+    });
+    function chieuTc() {
+      var i = 0, mm = soDoNho(), f = document.createElement("div"); f.className = "tc-full"; document.body.appendChild(f);
+      function ve() { f.innerHTML = trang(W.tc.ds[i], mm) + '<span class="so">' + (i + 1) + "/" + W.tc.ds.length + " · ← → · Esc</span>"; }
+      function phim(e) { if (e.key === "Escape") dong(); else if (/Right|PageDown| /.test(e.key)) { i = Math.min(W.tc.ds.length - 1, i + 1); ve(); } else if (/Left|PageUp/.test(e.key)) { i = Math.max(0, i - 1); ve(); } }
+      function dong() { document.removeEventListener("keydown", phim); f.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); }
+      f.onclick = function (e) { i = e.clientX < innerWidth / 3 ? Math.max(0, i - 1) : Math.min(W.tc.ds.length - 1, i + 1); ve(); };
+      document.addEventListener("keydown", phim); ve(); try { f.requestFullscreen().catch(function () {}); } catch (e) {}
+    }
+
+    veTg(); veMm(); veKc(); veTc(); api.luu();
 
     return {
       cham: function (c) {
@@ -355,6 +433,7 @@ window.DU_AN = {
             st: "Đặt tên chủ đề trung tâm và bấm ＋ cho đủ 4 nhánh chính (hiện có " + nh.length + ").",
             con: "Mỗi nhánh chính bấm ＋ thêm ít nhất 1 nhánh con có tên.",
             dk: "Dùng 📎 để đính kèm ít nhất 3 tệp (hiện " + dk.t + ") và chèn 1 siêu liên kết (hiện " + dk.l + ").",
+            tc: "Ở ④, làm đủ 6 trang có tiêu đề, chọn bố cục Dòng thời gian cho 1 trang và Sơ đồ tư duy cho 1 trang.",
             kc: okTg ? "Tính lại các ô đỏ hoặc còn trống: năm sau − năm trước." : "Sắp xếp đúng dòng thời gian để mở bảng, rồi tính số năm cho từng ô."
           }
         };
@@ -367,7 +446,8 @@ window.DU_AN = {
         return "<p><b>Dòng thời gian:</b> " + W.tg.map(function (m) { return MOC[m].t; }).join(" → ") + (W.tgKt ? "" : " <i>(chưa kiểm tra)</i>") + "</p>" +
           "<p><b>Sơ đồ tư duy:</b></p><ul>" + ds(W.mm, 0) + "</ul>" +
           "<p><b>Khoảng cách thời gian:</b></p><table><tr><th>Từ mốc → đến mốc</th><th>Số năm</th></tr>" +
-          KC.map(function (r) { return "<tr><td>" + r.t + "</td><td>" + esc(W.kc[r.k] || "") + "</td></tr>"; }).join("") + "</table>";
+          KC.map(function (r) { return "<tr><td>" + r.t + "</td><td>" + esc(W.kc[r.k] || "") + "</td></tr>"; }).join("") + "</table>" +
+          "<p><b>Bài trình chiếu (" + W.tc.ds.length + " trang):</b></p><ol>" + W.tc.ds.map(function (x) { return "<li><b>" + esc(x.t || "…") + "</b> <i>(" + BO[x.k] + ")</i>" + (x.nd && (x.k === "nd" || x.k === "bia") ? ": " + esc(x.nd).replace(/\n/g, "; ") : "") + "</li>"; }).join("") + "</ol>";
       }
     };
   }
