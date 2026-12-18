@@ -12,6 +12,9 @@ const esc = LES.esc;
 /* ✅ Chốt theo hoạt động + 📝 nhận xét tự động cả lớp (chung/chot-hd.js), nạp kèm cho cả trang HS và GV */
 if (!window.ChotHD) { const sc = document.createElement("script"), me = [...document.scripts].find(x => /chung\/dan-dat\.js/.test(x.src));
   sc.src = me ? me.src.replace(/dan-dat\.js.*$/, "chot-hd.js?v=1") : "../chung/chot-hd.js?v=1"; document.head.appendChild(sc); }
+/* 📒 Tổng kết bài khi thầy cô chốt bài (chung/tong-ket.js), chỉ trang học sinh */
+if (!window.GV && !window.TongKet) { const sc = document.createElement("script"), me = [...document.scripts].find(x => /chung\/dan-dat\.js/.test(x.src));
+  sc.src = me ? me.src.replace(/dan-dat\.js.*$/, "tong-ket.js?v=1") : "../chung/tong-ket.js?v=1"; document.head.appendChild(sc); }
 const moOf = rev => { let m = 0; Object.keys(rev || {}).forEach(k => { const x = /^mo\.(\d+)$/.exec(k); if (x && rev[k]) m = Math.max(m, +x[1]); }); return m; };
 const css = document.createElement("style");
 css.textContent = `

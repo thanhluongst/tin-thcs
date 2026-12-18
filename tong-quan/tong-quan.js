@@ -8,7 +8,7 @@ const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e) { return null; } };
 const DS = window.DS_BAI || {};
 const fmt = t => t ? new Date(t).toLocaleString("vi-VN", {hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit"}) : "";
-let PIN = "", BUOI = [], ROS = {}, timer = null;
+let PIN = "", BUOI = [], ROS = {}, REVS = {}, timer = null;
 const msg = (t, bad) => { const m = $("msg2"); m.textContent = t || ""; m.className = "msg" + (bad ? " bad" : ""); };
 const tietOf = (bai, ma) => +(ls("gv-tiep|" + bai + "|" + ma) || 0);
 function link(bai, ma, trang){
@@ -37,7 +37,7 @@ function dangLoc(){
 }
 async function taiNhom(){
   const L = dangLoc(); let loi = "";
-  await Promise.all(L.map(async b => { try { ROS[b.bai + "|" + b.ma] = await API.roster(b.bai, b.ma); } catch (e) { loi = e.message; } }));
+  await Promise.all(L.map(async b => { try { const k = b.bai + "|" + b.ma; [ROS[k], REVS[k]] = await Promise.all([API.roster(b.bai, b.ma), API.getReveal(b.bai, b.ma).catch(() => ({}))]); } catch (e) { loi = e.message; } }));
   msg(loi ? "Có buổi chưa tải được: " + loi : "Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN"), !!loi);
 }
 function hen(){ clearTimeout(timer); timer = setTimeout(async () => { if (!PIN || document.hidden) return hen(); await taiNhom(); ve(); hen(); }, 30000); }
@@ -46,13 +46,14 @@ function ve(){
   const L = dangLoc(), ds = $("ds");
   if (!L.length) { ds.innerHTML = '<div class="box">Chưa có buổi học nào trong khoảng thời gian này. Thử chọn "14 ngày qua" hoặc "60 ngày qua".</div>'; return; }
   ds.innerHTML = L.map((b, i) => {
-    const info = DS[b.bai] || [null, b.bai, 0], cau = info[2] || 0, R = ROS[b.bai + "|" + b.ma] || [], t = tietOf(b.bai, b.ma);
+    const info = DS[b.bai] || [null, b.bai, 0], cau = info[2] || 0, R = ROS[b.bai + "|" + b.ma] || [], t = tietOf(b.bai, b.ma), chot = +((REVS[b.bai + "|" + b.ma] || {})["chot.bai"] || 0);
     R.sort((x, y) => String(x.group).localeCompare(String(y.group), "vi", {numeric: true}));
     const loai = x => cau && x.n >= cau ? "xong" : x.n > 0 ? "dang" : "chua";
     const dem = {xong: 0, dang: 0, chua: 0}; R.forEach(x => dem[loai(x)]++);
     const tong = R.length || 1, pc = k => (dem[k] / tong * 100).toFixed(1) + "%";
     return '<div class="the" data-i="' + i + '"><div class="the-h"><h2>' + esc(info[1]) + '</h2>'
       + '<span class="sm">Mã <b>' + esc(b.ma) + "</b>" + (t ? " · <b>Tiết " + t + "</b>" : "") + " · " + fmt(b.dau) + (fmt(b.cuoi) !== fmt(b.dau) ? " → " + fmt(b.cuoi) : "") + "</span>"
+      + (info[3] ? (chot ? '<span class="sm" style="color:var(--xong);font-weight:700">✅ Đã chốt ' + esc(fmt(chot)) + '</span><button class="btn" data-bochot>Bỏ chốt</button>' : '<button class="btn pri" data-chot style="background:#b45309;border-color:#b45309">✅ CHỐT BÀI</button>') : "")
       + (info[0] ? '<button class="btn" data-link>📋 Link HS</button><button class="btn pri" data-mo>Mở trang GV</button>' : "") + "</div>"
       + '<div class="so"><span>Nhóm/HS: <b>' + R.length + "</b></span><span>✅ Xong: <b>" + dem.xong + "</b></span><span>✍️ Đang làm: <b>" + dem.dang + "</b></span><span>⬜ Chưa nộp: <b>" + dem.chua + "</b></span>"
       + (cau ? '<span class="sm">(bài có ' + cau + " câu)</span>" : "") + "</div>"
@@ -63,9 +64,24 @@ function ve(){
   ds.querySelectorAll(".the").forEach(el => { const b = L[+el.dataset.i];
     const mo = el.querySelector("[data-mo]"), lk = el.querySelector("[data-link]");
     if (mo) mo.onclick = () => moGV(b);
+    const c1 = el.querySelector("[data-chot]"), c0 = el.querySelector("[data-bochot]");
+    if (c1) c1.onclick = () => chotBai(b, true, c1);
+    if (c0) c0.onclick = () => chotBai(b, false, c0);
     if (lk) lk.onclick = () => { const l = link(b.bai, b.ma); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { lk.textContent = "✓ Đã chép link"; setTimeout(() => { lk.textContent = "📋 Link HS"; }, 2000); }, () => prompt("Chép link:", l)); };
     el.querySelectorAll("[data-cid]").forEach(o => o.onclick = e => menu(e, b, (ROS[b.bai + "|" + b.ma] || []).find(x => x.cid === o.dataset.cid)));
   });
+}
+/* ✅ Chốt bài: mở đáp án mọi câu + ghi bài, đặt "chot.bai" → máy học sinh hiện bảng Tổng kết (chung/tong-ket.js) */
+async function chotBai(b, bat, btn){
+  const info = DS[b.bai] || [], ten = info[1] || b.bai;
+  if (bat && !confirm("Chốt bài \"" + ten + "\" (mã " + b.ma + ")?\nMọi câu được mở đáp án, học sinh thấy phần Ghi bài và biết câu nào mình làm sai để sửa.")) return;
+  btn.disabled = true; msg("Đang gửi…");
+  try { const rev = Object.assign({}, await API.getReveal(b.bai, b.ma));
+    if (bat) { (info[3] || []).forEach(k => { rev[k] = true; }); rev["chot.bai"] = Date.now(); } else delete rev["chot.bai"];
+    await API.setReveal(b.bai, b.ma, PIN, rev);
+    try { const TT = window.TucThi; if (TT && TT.on) TT.send(TT.path(b.bai, b.ma, "rev"), {t: Date.now(), rev}); } catch(e) {}
+    REVS[b.bai + "|" + b.ma] = rev; ve(); msg(bat ? "✓ Đã chốt bài: máy học sinh hiện bảng Tổng kết trong vài giây." : "Đã bỏ chốt (đáp án các câu vẫn mở).");
+  } catch (e) { msg(e.message, true); btn.disabled = false; }
 }
 function moGV(b){ ls("gv-buoi", b.ma); ss("gv-pin", PIN); window.open(link(b.bai, b.ma, "giaovien.html"), "_blank"); }
 
