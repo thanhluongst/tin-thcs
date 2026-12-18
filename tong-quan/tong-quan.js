@@ -27,6 +27,7 @@ async function dangNhap(pin){
     BUOI = []; st.forEach(s => (s.buoi || []).forEach(b => BUOI.push({bai: s.bai, ma: b.ma, nhom: b.nhom, dau: b.dau, cuoi: b.cuoi})));
     BUOI.sort((a, b) => b.cuoi - a.cuoi);
     await taiNhom(); ve(); hen();
+    if (/[?&]xem=da\b/.test(location.search)) { const t = document.querySelector('[data-tab="da"]'); if (t) t.click(); }
   } catch (e) { $("msg").textContent = e.message; if (/Sai mã/i.test(e.message)) ss("gv-pin", null); }
 }
 function dangLoc(){
@@ -123,18 +124,28 @@ function veDa(){
   lhOpts(); const lop = $("da-lop").value || $("da-lh").value, q = $("da-tim").value, by = {};
   locDa().forEach(b => { (by[b.bai] = by[b.bai] || []).push(b); });
   const ds = Object.keys(by).map(k => ({bai: k, L: by[k], cuoi: Math.max.apply(null, by[k].map(x => x.cuoi))})).sort((a, b) => b.cuoi - a.cuoi);
-  const nut = (bai, ma) => '<button class="btn" data-csv="' + esc(bai) + '" data-ma="' + esc(ma) + '">⬇ Bài HS</button><button class="btn" data-phieu="' + esc(bai) + '" data-ma="' + esc(ma) + '">🧑‍🎓 Từng HS</button><button class="btn" data-bc="' + esc(bai) + '" data-ma="' + esc(ma) + '">📄 Báo cáo</button>';
-  $("da-ds").innerHTML = ds.length ? '<p class="sm">' + ds.length + " bài đã dạy · " + ds.reduce((s, x) => s + x.L.length, 0) + " buổi</p>" + ds.map(x =>
-    '<details class="da"><summary><b>' + esc(tenBai(x.bai)) + '</b><span class="sm">' + x.L.length + " buổi · " + x.L.reduce((s, b) => s + b.nhom, 0) + " lượt nhóm/HS · lần cuối " + esc(fmt(x.cuoi)) + "</span>"
-    + nut(x.bai, "") + "</summary><table><tr><th>Mã buổi</th><th>Nhóm/HS</th><th>Thời gian</th><th></th></tr>"
-    + x.L.map(b => "<tr><td><b>" + esc(b.ma) + "</b></td><td>" + b.nhom + "</td><td>" + esc(fmt(b.dau)) + (fmt(b.cuoi) !== fmt(b.dau) ? " → " + esc(fmt(b.cuoi)) : "") + "</td><td>" + nut(x.bai, b.ma)
-      + (DS[x.bai] ? ' <button class="btn" data-gv="' + esc(x.bai) + '" data-ma="' + esc(b.ma) + '">Mở trang GV</button>' : "") + "</td></tr>").join("") + "</table></details>").join("")
+  const nut = (bai, ma, lh) => ["csv|⬇ Kết quả bài làm (Excel)", "phieu|🧑‍🎓 Bài làm từng học sinh", "bc|📄 Báo cáo"].map(x => { const [k, t] = x.split("|");
+    return '<button class="btn' + (k === "bc" && lh != null ? " pri" : "") + '" data-' + k + '="' + esc(bai) + '" data-ma="' + esc(ma) + '"' + (lh != null ? ' data-lh="' + esc(lh) + '"' : "") + ">" + t + "</button>"; }).join("");
+  const gioLop = L => { const g = {}; L.forEach(b => { const k = lopMa(b.ma) || "Khác"; (g[k] = g[k] || []).push(b); });
+    return Object.keys(g).sort((a, b) => a === "Khác" ? 1 : b === "Khác" ? -1 : a.localeCompare(b, "vi", {numeric: true})).map(k => ({lh: k, L: g[k]})); };
+  $("da-ds").innerHTML = ds.length ? '<p class="sm">' + ds.length + " bài đã dạy · " + ds.reduce((s, x) => s + x.L.length, 0) + " buổi. Bấm tên bài để xem <b>các lớp đã học bài đó</b>, bấm một lớp để xuất báo cáo, kết quả bài làm của lớp.</p>" + ds.map(x => { const G = gioLop(x.L);
+    return '<details class="da"' + (ds.length === 1 ? " open" : "") + '><summary><b>' + esc(tenBai(x.bai)) + '</b><span class="sm">' + G.length + " lớp · " + x.L.length + " buổi · lần cuối " + esc(fmt(x.cuoi)) + "</span></summary>"
+    + '<div class="lh-ds">' + G.map((g, i) => '<button class="lh" data-mo-lh="' + i + '"><b>' + esc(g.lh) + "</b><small>" + g.L.reduce((s, b) => s + b.nhom, 0) + " nhóm/HS · " + g.L.length + " buổi</small></button>").join("") + "</div>"
+    + G.map((g, i) => '<div class="lh-ct" data-lh-ct="' + i + '" hidden><div class="lh-nut"><b>Lớp ' + esc(g.lh) + ":</b> " + nut(x.bai, "", g.lh === "Khác" ? "" : g.lh) + "</div>"
+      + "<table><tr><th>Mã buổi</th><th>Nhóm/HS</th><th>Thời gian</th><th></th></tr>"
+      + g.L.map(b => "<tr><td><b>" + esc(b.ma) + "</b></td><td>" + b.nhom + "</td><td>" + esc(fmt(b.dau)) + (fmt(b.cuoi) !== fmt(b.dau) ? " → " + esc(fmt(b.cuoi)) : "") + "</td><td>" + nut(x.bai, b.ma)
+        + (DS[x.bai] ? ' <button class="btn" data-gv="' + esc(x.bai) + '" data-ma="' + esc(b.ma) + '">Mở trang GV</button>' : "") + "</td></tr>").join("") + "</table></div>").join("")
+    + '<div class="lh-nut sm" style="padding:8px 14px">Cả ' + G.length + " lớp: " + nut(x.bai, "") + "</div></details>"; }).join("")
     : '<div class="box">Chưa có bài nào đã dạy' + (lop || q ? " khớp bộ lọc." : ".") + "</div>";
-  const ma = (bai, m) => m ? [m] : x0(bai);
-  const x0 = bai => (by[bai] || []).map(b => b.ma);
-  $("da-ds").querySelectorAll("[data-phieu]").forEach(b => b.onclick = e => { e.preventDefault(); phieuHS(ma(b.dataset.phieu, b.dataset.ma).map(m => ({bai: b.dataset.phieu, ma: m})), b); });
-  $("da-ds").querySelectorAll("[data-csv]").forEach(b => b.onclick = e => { e.preventDefault(); xuatCSV(b.dataset.csv, ma(b.dataset.csv, b.dataset.ma), b); });
-  $("da-ds").querySelectorAll("[data-bc]").forEach(b => b.onclick = e => { e.preventDefault(); baoCao(b.dataset.bc, ma(b.dataset.bc, b.dataset.ma), b); });
+  $("da-ds").querySelectorAll(".da").forEach(dt => dt.querySelectorAll("[data-mo-lh]").forEach(b => b.onclick = () => {
+    const i = b.dataset.moLh, on = !b.classList.contains("on");
+    dt.querySelectorAll("[data-mo-lh]").forEach(x => x.classList.toggle("on", x === b && on));
+    dt.querySelectorAll("[data-lh-ct]").forEach(c => { c.hidden = !(on && c.dataset.lhCt === i); }); }));
+  const ma0 = (bai, m, lh) => m ? [m] : (by[bai] || []).filter(b => lh == null || (lh === "" ? !lopMa(b.ma) : lopMa(b.ma) === lh)).map(b => b.ma);
+  const ma = (bai, m, el) => ma0(bai, m, el && el.dataset.lh !== undefined ? el.dataset.lh : null);
+  $("da-ds").querySelectorAll("[data-phieu]").forEach(b => b.onclick = e => { e.preventDefault(); phieuHS(ma(b.dataset.phieu, b.dataset.ma, b).map(m => ({bai: b.dataset.phieu, ma: m})), b); });
+  $("da-ds").querySelectorAll("[data-csv]").forEach(b => b.onclick = e => { e.preventDefault(); xuatCSV(b.dataset.csv, ma(b.dataset.csv, b.dataset.ma, b), b); });
+  $("da-ds").querySelectorAll("[data-bc]").forEach(b => b.onclick = e => { e.preventDefault(); baoCao(b.dataset.bc, ma(b.dataset.bc, b.dataset.ma, b), b); });
   $("da-ds").querySelectorAll("[data-gv]").forEach(b => b.onclick = () => moGV({bai: b.dataset.gv, ma: b.dataset.ma}));
 }
 $("da-lop").onchange = veDa; $("da-lh").onchange = veDa;
@@ -145,7 +156,7 @@ $("x-tq").onclick = () => { const L = locDa(); if (!L.length) return alert("Khô
 /* Tải bài của nhiều buổi (nhiều bài): mỗi bài làm kèm {bai, buoi} */
 async function layNhieu(L, btn){ const cu = btn.textContent, out = []; btn.disabled = true;
   try { for (let i = 0; i < L.length; i++) { btn.textContent = "Đang tải " + (i + 1) + "/" + L.length + "…";
-      (await API.getClass(L[i].bai, L[i].ma, PIN)).forEach(d => out.push(Object.assign({bai: L[i].bai, buoi: L[i].ma}, d))); } return out; }
+      (await API.getClass(L[i].bai, L[i].ma, PIN)).forEach(d => out.push(Object.assign({bai: L[i].bai, buoi: L[i].ma}, d))); } return gopBan(out); }
   catch (e) { alert("Chưa tải được bài: " + e.message); return null; } finally { btn.disabled = false; btn.textContent = cu; } }
 function csvTu(D, ten){
   if (!D.length) return alert("Chưa có bài làm.");
@@ -175,11 +186,13 @@ async function tongQuanBC(L, btn){ const w = cuaSo(); if (!w) return; const D = 
     + "<h2>Kết quả theo lớp và bài</h2><table><tr><th>Lớp</th><th>Bài</th><th>Mã buổi</th><th class=n>Nhóm/HS nộp</th><th class=n>Hoàn thành đủ câu</th><th class=n>Tỉ lệ đúng (câu chấm được)</th></tr>"
     + R.map(g => "<tr><td>" + esc(g.lop) + "</td><td>" + esc(tenBai(g.bai)) + "</td><td>" + esc([...g.ma].join(", ")) + "</td><td class=n>" + g.n + "</td><td class=n>" + g.du + " (" + pc(g.du, g.n) + ")</td><td class=n>" + pc(g.dung, g.dung + g.sai) + "</td></tr>").join("")
     + "</table>" + '<p style="margin-top:30px;text-align:right">Ngày ' + new Date().toLocaleDateString("vi-VN") + "<br><b>Giáo viên</b><br><br><br></p>"); } $("da-tim").oninput = veDa;
+/* Học tiếp sang mã mới: cùng một nhóm/HS (cùng clientId) có bài ở cả buổi cũ và mới → chỉ giữ bản mới nhất */
+function gopBan(D){ const m = {}; D.forEach(d => { const k = (d.bai || "") + "|" + d.clientId, c = m[k]; if (!c || (d.t || 0) > (c.t || 0)) m[k] = d; }); return D.filter(d => m[(d.bai || "") + "|" + d.clientId] === d); }
 async function layBai(bai, mas, btn){
   const cu = btn.textContent; btn.disabled = true; let out = [];
   try { for (let i = 0; i < mas.length; i++) { btn.textContent = "Đang tải " + (i + 1) + "/" + mas.length + "…";
       (await API.getClass(bai, mas[i], PIN)).forEach(d => out.push(Object.assign({buoi: mas[i]}, d))); }
-    return out; }
+    return gopBan(out); }
   catch (e) { alert("Chưa tải được bài: " + e.message); return null; }
   finally { btn.disabled = false; btn.textContent = cu; }
 }
@@ -208,7 +221,7 @@ async function baoCao(bai, mas, btn){
     + 'table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}.n{text-align:right}.no{margin:10px 0}@media print{.no{display:none}}</style></head><body>'
     + '<div class="no"><button onclick="print()">🖨 In / lưu PDF</button></div>'
     + "<h1>BÁO CÁO KẾT QUẢ BÀI HỌC</h1><div><b>" + esc(tenBai(bai)) + "</b></div>"
-    + "<div>Mã buổi: " + mas.map(esc).join(", ") + "</div><div>Thời gian: " + esc(fmt(Math.min.apply(null, tg.map(b => b.dau)))) + " → " + esc(fmt(Math.max.apply(null, tg.map(b => b.cuoi)))) + "</div>"
+    + (mas.map(lopMa).filter(Boolean).length ? "<div>Lớp: <b>" + esc([...new Set(mas.map(lopMa).filter(Boolean))].join(", ")) + "</b></div>" : "") + "<div>Mã buổi: " + mas.map(esc).join(", ") + "</div><div>Thời gian: " + esc(fmt(Math.min.apply(null, tg.map(b => b.dau)))) + " → " + esc(fmt(Math.max.apply(null, tg.map(b => b.cuoi)))) + "</div>"
     + "<div>Số nhóm/học sinh nộp bài: <b>" + n + "</b> · Hoàn thành đủ câu: <b>" + xong + "</b> (" + pc(xong, n) + ")</div>"
     + "<h2>1. Kết quả theo câu hỏi</h2><table><tr><th>Câu</th><th class=n>Đã nộp</th><th class=n>Đúng</th><th class=n>Sai</th><th class=n>Tỉ lệ đúng</th></tr>"
     + nhan.map(k => { const x = C[k] || {nop: 0, dung: 0, sai: 0}; return "<tr><td>" + esc(k) + "</td><td class=n>" + x.nop + "/" + n + "</td><td class=n>" + x.dung + "</td><td class=n>" + x.sai + "</td><td class=n>" + (x.dung + x.sai ? pc(x.dung, x.dung + x.sai) : "tự luận") + "</td></tr>"; }).join("") + "</table>"
