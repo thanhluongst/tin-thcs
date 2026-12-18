@@ -32,6 +32,10 @@ input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-r
 .cham{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin-right:3px}
 .menu{position:fixed;z-index:9;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 10px 30px #0003;display:grid;gap:6px;min-width:240px}
 .msg{min-height:20px;color:var(--accent);font-weight:600}.msg.bad{color:#b91c1c}
+.tab{display:flex;gap:6px;margin-top:12px}.tab .on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.da{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:8px}
+.da summary{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;padding:10px 14px;cursor:pointer;list-style:none}.da summary::-webkit-details-marker{display:none}
+.da summary b{margin-right:auto}.da table{width:100%;border-collapse:collapse;font-size:14px}.da td,.da th{padding:5px 10px;border-top:1px solid var(--line);text-align:left}
 </style>
 </head>
 <body>
@@ -40,11 +44,20 @@ input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-r
   <p class="sm">Nhìn nhanh các buổi đang dạy: em nào xong, em nào còn dở. Bấm vào ô một học sinh để thả tên, cho chọn lại hoặc mở trang giáo viên của buổi đó. Trang tự cập nhật mỗi 30 giây.</p>
   <div class="box" id="login"><b>Mã giáo viên</b> <input id="pin" type="password" autocomplete="current-password"> <button class="btn pri" id="go">Xem tổng quan</button> <span class="msg" id="msg"></span></div>
   <div id="app" hidden>
+    <div class="tab"><button class="btn on" data-tab="dang">📋 Đang dạy</button><button class="btn" data-tab="da">📚 Các bài đã dạy · xuất báo cáo</button></div>
+    <div id="v-da" hidden>
+      <div class="loc"><select id="da-lh" title="Lớp lấy theo đầu mã buổi, vd 9A8-T14 → 9A8"><option value="">Mọi lớp học</option></select><select id="da-lop"><option value="">Tất cả khối</option><option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option></select>
+        <input id="da-tim" type="search" placeholder="Lọc theo tên bài / mã buổi…"><span class="sm">Bấm tên bài để xem từng buổi. <b>⬇ Bài HS</b>: tải bài làm (mở bằng Excel). <b>📄 Báo cáo</b>: thống kê đúng/sai theo câu, theo nhóm, in hoặc lưu PDF.</span></div>
+      <div class="loc" id="da-xuat"><b>Xuất phần đang lọc:</b><button class="btn" id="x-csv">⬇ Excel bài làm</button><button class="btn" id="x-hs">🧑‍🎓 Phiếu bài từng học sinh</button><button class="btn pri" id="x-tq">📄 Báo cáo tổng quan</button></div>
+      <div id="da-ds"></div>
+    </div>
+    <div id="v-dang">
     <div class="loc"><label>Hiện các buổi trong <select id="ngay"><option value="1">hôm nay</option><option value="7" selected>7 ngày qua</option><option value="14">14 ngày qua</option><option value="60">60 ngày qua</option></select></label>
       <input id="tim" type="search" placeholder="Lọc theo tên bài / mã buổi…">
       <span class="sm"><span class="cham" style="background:var(--xong)"></span>xong <span class="cham" style="background:var(--dang)"></span>đang làm <span class="cham" style="background:var(--chua)"></span>chưa nộp câu nào · 💻 đang có máy nhận tên</span></div>
     <div class="msg" id="msg2"></div>
     <div id="ds"></div>
+    </div>
   </div>
 </div>
 <script src="../chung/config.js?v=27"></script>
@@ -52,6 +65,6 @@ input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-r
 <script src="../chung/api.js?v=32"></script>
 <script src="../chung/tuc-thi.js?v=2"></script>
 <script src="bai.js?v=2"></script>
-<script src="tong-quan.js?v=2"></script>
+<script src="tong-quan.js?v=4"></script>
 </body>
 </html>

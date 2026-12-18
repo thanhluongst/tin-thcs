@@ -107,6 +107,118 @@ function menu(e, b, x){
 function ngoai(e){ const m = $("menu"); if (m && !m.contains(e.target)) dongMenu(); }
 function dongMenu(){ const m = $("menu"); if (m) m.remove(); document.removeEventListener("click", ngoai); }
 
+/* ================= 📚 CÁC BÀI ĐÃ DẠY · XUẤT BÁO CÁO ================= */
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+  $("v-dang").hidden = b.dataset.tab !== "dang"; $("v-da").hidden = b.dataset.tab !== "da"; if (b.dataset.tab === "da") veDa(); });
+const lopOf = bai => { const m = /([6-9])/.exec(bai); return m ? m[1] : ""; };
+const tenBai = bai => (DS[bai] || [])[1] || bai;
+/* Lớp học lấy từ đầu mã buổi: 9A8-T14 → 9A8, 6A1-T1 → 6A1 */
+const lopMa = ma => { const m = /^(\d{1,2}[A-Z]\d{0,2})(?=[-_.]|$)/.exec(ma || ""); return m ? m[1] : ""; };
+function locDa(){ const lh = $("da-lh").value, lop = $("da-lop").value, q = $("da-tim").value.trim().toLowerCase();
+  return BUOI.filter(b => (!lh || lopMa(b.ma) === lh) && (!lop || lopOf(b.bai) === lop) && (!q || (b.ma + " " + tenBai(b.bai)).toLowerCase().indexOf(q) >= 0)); }
+function lhOpts(){ const s = $("da-lh"), v = s.value, L = [...new Set(BUOI.map(b => lopMa(b.ma)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi", {numeric: true}));
+  s.innerHTML = '<option value="">Mọi lớp học</option>' + L.map(x => '<option' + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join(""); }
+function veDa(){
+  lhOpts(); const lop = $("da-lop").value || $("da-lh").value, q = $("da-tim").value, by = {};
+  locDa().forEach(b => { (by[b.bai] = by[b.bai] || []).push(b); });
+  const ds = Object.keys(by).map(k => ({bai: k, L: by[k], cuoi: Math.max.apply(null, by[k].map(x => x.cuoi))})).sort((a, b) => b.cuoi - a.cuoi);
+  const nut = (bai, ma) => '<button class="btn" data-csv="' + esc(bai) + '" data-ma="' + esc(ma) + '">⬇ Bài HS</button><button class="btn" data-phieu="' + esc(bai) + '" data-ma="' + esc(ma) + '">🧑‍🎓 Từng HS</button><button class="btn" data-bc="' + esc(bai) + '" data-ma="' + esc(ma) + '">📄 Báo cáo</button>';
+  $("da-ds").innerHTML = ds.length ? '<p class="sm">' + ds.length + " bài đã dạy · " + ds.reduce((s, x) => s + x.L.length, 0) + " buổi</p>" + ds.map(x =>
+    '<details class="da"><summary><b>' + esc(tenBai(x.bai)) + '</b><span class="sm">' + x.L.length + " buổi · " + x.L.reduce((s, b) => s + b.nhom, 0) + " lượt nhóm/HS · lần cuối " + esc(fmt(x.cuoi)) + "</span>"
+    + nut(x.bai, "") + "</summary><table><tr><th>Mã buổi</th><th>Nhóm/HS</th><th>Thời gian</th><th></th></tr>"
+    + x.L.map(b => "<tr><td><b>" + esc(b.ma) + "</b></td><td>" + b.nhom + "</td><td>" + esc(fmt(b.dau)) + (fmt(b.cuoi) !== fmt(b.dau) ? " → " + esc(fmt(b.cuoi)) : "") + "</td><td>" + nut(x.bai, b.ma)
+      + (DS[x.bai] ? ' <button class="btn" data-gv="' + esc(x.bai) + '" data-ma="' + esc(b.ma) + '">Mở trang GV</button>' : "") + "</td></tr>").join("") + "</table></details>").join("")
+    : '<div class="box">Chưa có bài nào đã dạy' + (lop || q ? " khớp bộ lọc." : ".") + "</div>";
+  const ma = (bai, m) => m ? [m] : x0(bai);
+  const x0 = bai => (by[bai] || []).map(b => b.ma);
+  $("da-ds").querySelectorAll("[data-phieu]").forEach(b => b.onclick = e => { e.preventDefault(); phieuHS(ma(b.dataset.phieu, b.dataset.ma).map(m => ({bai: b.dataset.phieu, ma: m})), b); });
+  $("da-ds").querySelectorAll("[data-csv]").forEach(b => b.onclick = e => { e.preventDefault(); xuatCSV(b.dataset.csv, ma(b.dataset.csv, b.dataset.ma), b); });
+  $("da-ds").querySelectorAll("[data-bc]").forEach(b => b.onclick = e => { e.preventDefault(); baoCao(b.dataset.bc, ma(b.dataset.bc, b.dataset.ma), b); });
+  $("da-ds").querySelectorAll("[data-gv]").forEach(b => b.onclick = () => moGV({bai: b.dataset.gv, ma: b.dataset.ma}));
+}
+$("da-lop").onchange = veDa; $("da-lh").onchange = veDa;
+$("x-csv").onclick = async () => { const L = locDa(); if (!L.length) return alert("Không có buổi nào trong bộ lọc.");
+  const D = await layNhieu(L, $("x-csv")); if (D) csvTu(D, "bai-lam-" + ($("da-lh").value || "loc") + ".csv"); };
+$("x-hs").onclick = () => { const L = locDa(); if (!L.length) return alert("Không có buổi nào trong bộ lọc."); phieuHS(L, $("x-hs")); };
+$("x-tq").onclick = () => { const L = locDa(); if (!L.length) return alert("Không có buổi nào trong bộ lọc."); tongQuanBC(L, $("x-tq")); };
+/* Tải bài của nhiều buổi (nhiều bài): mỗi bài làm kèm {bai, buoi} */
+async function layNhieu(L, btn){ const cu = btn.textContent, out = []; btn.disabled = true;
+  try { for (let i = 0; i < L.length; i++) { btn.textContent = "Đang tải " + (i + 1) + "/" + L.length + "…";
+      (await API.getClass(L[i].bai, L[i].ma, PIN)).forEach(d => out.push(Object.assign({bai: L[i].bai, buoi: L[i].ma}, d))); } return out; }
+  catch (e) { alert("Chưa tải được bài: " + e.message); return null; } finally { btn.disabled = false; btn.textContent = cu; } }
+function csvTu(D, ten){
+  if (!D.length) return alert("Chưa có bài làm.");
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"', rows = [["Lớp", "Bài", "Mã buổi", "Nhóm / Học sinh", "Câu đã nộp", "Đúng", "Sai", "Cập nhật", "Câu trả lời", "Nhận xét của giáo viên"]];
+  D.forEach(d => { const k = tinh(d); rows.push([lopMa(d.buoi), tenBai(d.bai), d.buoi, d.group || "", k.nop, k.dung, k.sai, d.t ? new Date(d.t).toLocaleString("vi-VN") : "",
+    (d.cols || []).filter(c => c[1]).map(c => c[0] + ": " + c[1]).join("\n"), nhanXet(d)]); });
+  taiFile(ten, rows.map(r => r.map(q).join(",")).join("\r\n")); }
+const KIEU = 'body{font:14px/1.45 "Times New Roman",serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}.n{text-align:right}.no{margin:10px 0}.ph{page-break-after:always;margin-bottom:24px}@media print{.no{display:none}}';
+function cuaSo(){ const w = window.open("", "_blank"); if (!w) { alert("Trình duyệt chặn cửa sổ mới: cho phép cửa sổ bật lên rồi bấm lại."); return null; } w.document.write("<p style='font-family:sans-serif'>Đang tải bài làm…</p>"); return w; }
+function viet(w, tieuDe, than){ w.document.open(); w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(tieuDe) + "</title><style>" + KIEU + '</style></head><body><div class="no"><button onclick="print()">🖨 In / lưu PDF</button></div>' + than + "</body></html>"); w.document.close(); }
+/* 🧑‍🎓 Phiếu bài từng học sinh: mỗi nhóm / học sinh một trang, gồm mọi câu trả lời và nhận xét */
+async function phieuHS(L, btn){ const w = cuaSo(); if (!w) return; const D = await layNhieu(L, btn); if (!D) { w.close(); return; }
+  D.sort((a, b) => String(a.group).localeCompare(String(b.group), "vi", {numeric: true}) || String(a.bai).localeCompare(String(b.bai)));
+  viet(w, "Phiếu bài học sinh", D.length ? D.map(d => { const k = tinh(d);
+    return '<div class="ph"><h1>PHIẾU BÀI LÀM CỦA HỌC SINH</h1><div><b>' + esc(d.group || "(chưa có tên)") + "</b>" + (lopMa(d.buoi) ? " · Lớp " + esc(lopMa(d.buoi)) : "") + "</div><div>" + esc(tenBai(d.bai)) + " · Mã buổi " + esc(d.buoi) + " · " + esc(fmt(d.t)) + "</div>"
+      + "<div>Câu đã nộp: <b>" + k.nop + "/" + (d.cols || []).length + "</b> · Đúng: <b>" + k.dung + "</b> · Sai: <b>" + k.sai + "</b></div>"
+      + '<table style="margin-top:8px"><tr><th style="width:40%">Câu hỏi</th><th>Trả lời của em</th></tr>' + (d.cols || []).map(c => "<tr><td>" + esc(c[0]) + "</td><td>" + esc(c[1] || "—") + "</td></tr>").join("") + "</table>"
+      + (nhanXet(d) ? "<h2>Nhận xét của giáo viên</h2><p>" + esc(nhanXet(d)).replace(/\n/g, "<br>") + "</p>" : "") + "</div>"; }).join("") : "<p>Chưa có bài làm.</p>"); }
+/* 📄 Báo cáo tổng quan: mỗi lớp × bài một dòng */
+async function tongQuanBC(L, btn){ const w = cuaSo(); if (!w) return; const D = await layNhieu(L, btn); if (!D) { w.close(); return; }
+  const G = {}; D.forEach(d => { const k = lopMa(d.buoi) + "|" + d.bai, g = G[k] = G[k] || {lop: lopMa(d.buoi) || "(khác)", bai: d.bai, ma: new Set(), n: 0, du: 0, dung: 0, sai: 0}, x = tinh(d);
+    g.ma.add(d.buoi); g.n++; if ((d.cols || []).length && x.nop >= d.cols.length) g.du++; g.dung += x.dung; g.sai += x.sai; });
+  const R = Object.values(G).sort((a, b) => a.lop.localeCompare(b.lop, "vi", {numeric: true}) || String(a.bai).localeCompare(String(b.bai), "vi", {numeric: true}));
+  const pc = (a, b) => b ? Math.round(a / b * 100) + "%" : "–", tg = L.map(b => b.dau).concat(L.map(b => b.cuoi));
+  viet(w, "Báo cáo tổng quan", "<h1>BÁO CÁO TỔNG QUAN KẾT QUẢ HỌC TẬP</h1><div>Phạm vi: " + esc($("da-lh").value ? "Lớp " + $("da-lh").value : "mọi lớp") + ($("da-lop").value ? ", khối " + $("da-lop").value : "")
+    + " · " + L.length + " buổi · " + R.length + " lượt lớp × bài</div><div>Thời gian: " + esc(fmt(Math.min.apply(null, tg))) + " → " + esc(fmt(Math.max.apply(null, tg))) + "</div>"
+    + "<h2>Kết quả theo lớp và bài</h2><table><tr><th>Lớp</th><th>Bài</th><th>Mã buổi</th><th class=n>Nhóm/HS nộp</th><th class=n>Hoàn thành đủ câu</th><th class=n>Tỉ lệ đúng (câu chấm được)</th></tr>"
+    + R.map(g => "<tr><td>" + esc(g.lop) + "</td><td>" + esc(tenBai(g.bai)) + "</td><td>" + esc([...g.ma].join(", ")) + "</td><td class=n>" + g.n + "</td><td class=n>" + g.du + " (" + pc(g.du, g.n) + ")</td><td class=n>" + pc(g.dung, g.dung + g.sai) + "</td></tr>").join("")
+    + "</table>" + '<p style="margin-top:30px;text-align:right">Ngày ' + new Date().toLocaleDateString("vi-VN") + "<br><b>Giáo viên</b><br><br><br></p>"); } $("da-tim").oninput = veDa;
+async function layBai(bai, mas, btn){
+  const cu = btn.textContent; btn.disabled = true; let out = [];
+  try { for (let i = 0; i < mas.length; i++) { btn.textContent = "Đang tải " + (i + 1) + "/" + mas.length + "…";
+      (await API.getClass(bai, mas[i], PIN)).forEach(d => out.push(Object.assign({buoi: mas[i]}, d))); }
+    return out; }
+  catch (e) { alert("Chưa tải được bài: " + e.message); return null; }
+  finally { btn.disabled = false; btn.textContent = cu; }
+}
+const tinh = d => { let dung = 0, sai = 0, nop = 0; (d.cols || []).forEach(c => { const v = String(c[1] || ""); if (!v || /^\(nháp\)/.test(v)) return; nop++; if (/✓\s*$/.test(v)) dung++; else if (/✗\s*$/.test(v)) sai++; }); return {dung, sai, nop}; };
+const nhanXet = d => Object.keys(d.nx || {}).filter(k => !/^(like|lai|ban|doiten)\./.test(k) && k !== "doiten").map(k => { const c = (d.cols || []).find(c => String(c[0]).indexOf("." + k + " ") >= 0); return (c ? String(c[0]).replace(/^[^·]*·\s*/, "") : k) + ": " + d.nx[k]; }).join("\n");
+function taiFile(ten, csv){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8"})); a.download = ten; document.body.appendChild(a); a.click(); a.remove(); }
+async function xuatCSV(bai, mas, btn){
+  const D = await layBai(bai, mas, btn); if (!D) return; if (!D.length) { alert("Buổi này chưa có bài làm."); return; }
+  const nhan = []; D.forEach(d => (d.cols || []).forEach(c => { if (nhan.indexOf(c[0]) < 0) nhan.push(c[0]); }));
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = [["Bài", "Mã buổi", "Nhóm / Học sinh", "Câu đã nộp", "Đúng", "Sai", "Cập nhật"].concat(nhan).concat(["Nhận xét của giáo viên"])];
+  D.forEach(d => { const k = tinh(d), m = {}; (d.cols || []).forEach(c => { m[c[0]] = c[1]; });
+    rows.push([tenBai(bai), d.buoi, d.group || "", k.nop, k.dung, k.sai, d.t ? new Date(d.t).toLocaleString("vi-VN") : ""].concat(nhan.map(n => m[n] || "")).concat([nhanXet(d)])); });
+  taiFile("bai-lam-" + bai + (mas.length === 1 ? "-" + mas[0] : "-tat-ca") + ".csv", rows.map(r => r.map(q).join(",")).join("\r\n"));
+}
+async function baoCao(bai, mas, btn){
+  const w = window.open("", "_blank"); if (!w) { alert("Trình duyệt chặn cửa sổ mới: cho phép cửa sổ bật lên rồi bấm lại."); return; }
+  w.document.write("<p style='font-family:sans-serif'>Đang tải bài làm…</p>");
+  const D = await layBai(bai, mas, btn); if (!D) { w.close(); return; }
+  const nhan = [], C = {}; D.forEach(d => (d.cols || []).forEach(c => { if (nhan.indexOf(c[0]) < 0) nhan.push(c[0]); const v = String(c[1] || ""), x = C[c[0]] = C[c[0]] || {nop: 0, dung: 0, sai: 0};
+    if (!v || /^\(nháp\)/.test(v)) return; x.nop++; if (/✓\s*$/.test(v)) x.dung++; else if (/✗\s*$/.test(v)) x.sai++; }));
+  const n = D.length, pc = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
+  const tg = BUOI.filter(b => b.bai === bai && mas.indexOf(b.ma) >= 0);
+  const xong = D.filter(d => { const k = tinh(d); return nhan.length && k.nop >= nhan.length; }).length;
+  const H = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo · ' + esc(tenBai(bai)) + '</title><style>body{font:14px/1.45 "Times New Roman",serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px}'
+    + 'table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}.n{text-align:right}.no{margin:10px 0}@media print{.no{display:none}}</style></head><body>'
+    + '<div class="no"><button onclick="print()">🖨 In / lưu PDF</button></div>'
+    + "<h1>BÁO CÁO KẾT QUẢ BÀI HỌC</h1><div><b>" + esc(tenBai(bai)) + "</b></div>"
+    + "<div>Mã buổi: " + mas.map(esc).join(", ") + "</div><div>Thời gian: " + esc(fmt(Math.min.apply(null, tg.map(b => b.dau)))) + " → " + esc(fmt(Math.max.apply(null, tg.map(b => b.cuoi)))) + "</div>"
+    + "<div>Số nhóm/học sinh nộp bài: <b>" + n + "</b> · Hoàn thành đủ câu: <b>" + xong + "</b> (" + pc(xong, n) + ")</div>"
+    + "<h2>1. Kết quả theo câu hỏi</h2><table><tr><th>Câu</th><th class=n>Đã nộp</th><th class=n>Đúng</th><th class=n>Sai</th><th class=n>Tỉ lệ đúng</th></tr>"
+    + nhan.map(k => { const x = C[k] || {nop: 0, dung: 0, sai: 0}; return "<tr><td>" + esc(k) + "</td><td class=n>" + x.nop + "/" + n + "</td><td class=n>" + x.dung + "</td><td class=n>" + x.sai + "</td><td class=n>" + (x.dung + x.sai ? pc(x.dung, x.dung + x.sai) : "tự luận") + "</td></tr>"; }).join("") + "</table>"
+    + "<h2>2. Kết quả theo nhóm / học sinh</h2><table><tr><th>#</th><th>Mã buổi</th><th>Nhóm / Học sinh</th><th class=n>Câu đã nộp</th><th class=n>Đúng</th><th class=n>Sai</th><th>Nhận xét của giáo viên</th></tr>"
+    + D.slice().sort((a, b) => String(a.group).localeCompare(String(b.group), "vi", {numeric: true})).map((d, i) => { const k = tinh(d);
+      return "<tr><td>" + (i + 1) + "</td><td>" + esc(d.buoi) + "</td><td>" + esc(d.group) + "</td><td class=n>" + k.nop + "/" + nhan.length + "</td><td class=n>" + k.dung + "</td><td class=n>" + k.sai + "</td><td>" + esc(nhanXet(d)).replace(/\n/g, "<br>") + "</td></tr>"; }).join("") + "</table>"
+    + '<p style="margin-top:30px;text-align:right">Ngày ' + new Date().toLocaleDateString("vi-VN") + "<br><b>Giáo viên</b><br><br><br></p></body></html>";
+  w.document.open(); w.document.write(H); w.document.close();
+}
+
 $("go").onclick = () => { const v = $("pin").value.trim(); if (v) dangNhap(v); else $("pin").focus(); };
 $("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 $("tai").onclick = async () => { msg("Đang tải lại…"); await dangNhap(PIN); };

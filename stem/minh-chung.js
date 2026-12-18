@@ -194,8 +194,8 @@
     var tl = function (a, b) { return Math.round(100 * a / b) + "%"; };
     var dung = function () {
       var N = [];
-      N.push(T([42, 58], [[[P(TRUONG, { giua: 1 }), P("<b>" + TO + "</b>", { giua: 1 }), P("―――――", { giua: 1 })],
-        [P("<b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b>", { giua: 1 }), P("<b>Độc lập – Tự do – Hạnh phúc</b>", { giua: 1 }), P("――――――――――――", { giua: 1 })]]], { khung: 0 }));
+      N.push(T([38, 62], [[[P(TRUONG, { giua: 1 }), P("<b>" + TO + "</b>", { giua: 1 }), P("―――――", { giua: 1 })],
+        [P("<b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b>", { giua: 1, co: 12 }), P("<b>Độc lập – Tự do – Hạnh phúc</b>", { giua: 1 }), P("――――――――――――", { giua: 1 })]]], { khung: 0 }));
       N.push(P("<i>" + e(TT.diaDanh || "Nhơn Mỹ") + ", ngày " + d.getDate() + " tháng " + (d.getMonth() + 1) + " năm " + d.getFullYear() + "</i>", { phai: 1, truoc: 4 }));
       N.push(P("<b>BÁO CÁO</b>", { giua: 1, co: 14, truoc: 10 }));
       N.push(P("<b>Kết quả thực hiện bài dạy STEM: " + e(DU.ten) + "</b>", { giua: 1, sau: 8 }));

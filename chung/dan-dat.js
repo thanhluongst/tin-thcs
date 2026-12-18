@@ -450,8 +450,8 @@ function word(nut, R){
   const lop = (/^ai(\d)/.exec(LES.id) || [])[1] || "";
   const dung = () => {
     const N = [];
-    N.push(T([42, 58], [[[P("TRƯỜNG THCS NHƠN MỸ", {giua: 1}), P("<b>TỔ TIN HỌC</b>", {giua: 1}), P("―――――", {giua: 1})],
-      [P("<b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b>", {giua: 1}), P("<b>Độc lập – Tự do – Hạnh phúc</b>", {giua: 1}), P("――――――――――――", {giua: 1})]]], {khung: 0}));
+    N.push(T([38, 62], [[[P("TRƯỜNG THCS NHƠN MỸ", {giua: 1}), P("<b>TỔ TIN HỌC</b>", {giua: 1}), P("―――――", {giua: 1})],
+      [P("<b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b>", {giua: 1, co: 12}), P("<b>Độc lập – Tự do – Hạnh phúc</b>", {giua: 1}), P("――――――――――――", {giua: 1})]]], {khung: 0}));
     N.push(P("<i>" + e(dd) + ", ngày " + d.getDate() + " tháng " + (d.getMonth() + 1) + " năm " + d.getFullYear() + "</i>", {phai: 1, truoc: 4}));
     N.push(P("<b>BÁO CÁO</b>", {giua: 1, co: 14, truoc: 10}));
     N.push(P("<b>Kết quả học tập chuyên đề Giáo dục trí tuệ nhân tạo</b>", {giua: 1}));
