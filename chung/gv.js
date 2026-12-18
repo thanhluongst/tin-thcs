@@ -69,18 +69,30 @@ $("login").addEventListener("click", login);
 $("pin").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 $("buoi").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 
-function studentLink(){ const u = new URL("index.html", location.href); u.search = ""; u.hash = ""; u.searchParams.set("buoi", BUOI); const R = (window.APP_CONFIG || {}).RIENG; if (R) { u.searchParams.set("sv", R.sv); if (R.fb) u.searchParams.set("fb", R.fb); } return u.toString(); }
+/* 📂 Làm tiếp: buổi được mở để dạy tiếp (tiết 2, 3…) thì link học sinh có &tiep=1 → học sinh chọn lại tên đã làm, nhận lại bài cũ */
+const tiepK = b => "gv-tiep|" + BAI + "|" + (b || BUOI);
+function tietOf(b){ return +(ls(tiepK(b)) || 0); }
+function studentLink(){ const u = new URL("index.html", location.href); u.search = ""; u.hash = ""; u.searchParams.set("buoi", BUOI); if (tietOf()) u.searchParams.set("tiep", "1"); const R = (window.APP_CONFIG || {}).RIENG; if (R) { u.searchParams.set("sv", R.sv); if (R.fb) u.searchParams.set("fb", R.fb); } return u.toString(); }
 
-async function start(){
-  $("dang-nhap").hidden = true; $("app").hidden = false; $("gv-nav").hidden = false;
-  $("code").textContent = BUOI;
-  const link = studentLink();
+function veLink(){
+  const t = tietOf(), link = studentLink();
+  let tag = $("tiet-tag"); if (!tag) { tag = el("span", {id: "tiet-tag", class: "tiet-tag"}); $("code").after(tag); }
+  tag.innerHTML = t ? ' <b>· Tiết ' + t + '</b> (dạy tiếp) <button class="btn" type="button" id="tiep-off" title="Link thường: học sinh vào như bạn mới">Dùng link thường</button>'
+    : ' <button class="btn" type="button" id="tiep-on" title="Học sinh chọn lại tên đã làm buổi trước để làm tiếp">📂 Đổi sang link học tiếp</button>';
+  const on = $("tiep-on"), off = $("tiep-off");
+  if (on) on.onclick = () => { ls(tiepK(), "2"); veLink(); };
+  if (off) off.onclick = () => { ls(tiepK(), null); veLink(); };
   $("link").textContent = link;
   const qr = $("qr"); qr.innerHTML = ""; qr.hidden = false;
   if (typeof window.qrcode === "function") {
-    try { const q = window.qrcode(0, "M"); q.addData(link); q.make(); qr.appendChild(el("img", {src: q.createDataURL(6, 2), alt: "Mã QR mở trang học sinh"})); }
+    try { const q = window.qrcode(0, "M"); q.addData(link); q.make(); qr.appendChild(el("img", {src: q.createDataURL(6, 2), alt: t ? "Mã QR học tiếp" : "Mã QR mở trang học sinh"})); }
     catch(e) { qr.hidden = true; }
   } else qr.hidden = true;
+}
+async function start(){
+  $("dang-nhap").hidden = true; $("app").hidden = false; $("gv-nav").hidden = false;
+  $("code").textContent = BUOI;
+  veLink();
   DOCS = []; $("filter").value = "";
   await loadLesson();
   $("outline").hidden = false;
@@ -560,7 +572,10 @@ window.GV = {
   release: cid => API.release(BAI, BUOI, PIN, cid),
   choChonLai,
   sessions: pin => API.sessions(BAI, pin || PIN),
-  pin: () => PIN
+  pin: () => PIN,
+  /* đặt buổi b là "dạy tiếp, tiết t" trước khi mở (chung/cham-nhanh.js) */
+  tiep: (b, t) => ls(tiepK(API.normSession(b)), t ? String(t) : null),
+  tiet: b => tietOf(b && API.normSession(b))
 };
 if ($("chieu-all") && window.TrungBay) {
   const b = el("button", {class:"btn tb-btn", type:"button", id:"tb-all"}, TB_ICON + "Trưng bày bài nhóm");

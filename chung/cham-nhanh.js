@@ -153,27 +153,41 @@ async function moiHocTiep(){
   box.querySelector("[data-cl]").onclick = e => { const b = e.currentTarget; (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { b.textContent = "✓ Đã chép"; }, () => prompt("Chép link:", l)); };
   box.querySelector("[data-c]").onclick = () => box.remove(); box.addEventListener("click", e => { if (e.target === box) box.remove(); });
 }
-/* Ô đăng nhập giáo viên: danh sách buổi đã dạy của bài này, bấm để mở lại */
+/* Ô đăng nhập giáo viên: tự hiện các buổi đã dạy bài này, mỗi buổi có nút ▶ Làm tiếp (mở lại mã đó, link học sinh thành link học tiếp) */
 function buoiCu(){
-  const login = document.getElementById("login"), buoiIn = document.getElementById("buoi"); if (!login || !buoiIn || document.querySelector(".cn-buoi")) return;
+  const login = document.getElementById("login"), buoiIn = document.getElementById("buoi"), pinIn = document.getElementById("pin"), gen = document.getElementById("gen");
+  if (!login || !buoiIn || document.querySelector(".cn-buoi")) return;
   const w = document.createElement("div"); w.className = "cn-buoi";
-  w.innerHTML = '<button class="btn" type="button">📂 Các buổi đã dạy bài này</button><div class="cn-list"></div>';
+  w.innerHTML = '<div class="cn-list"></div>';
   (login.closest(".row") || login).after(w);
-  w.querySelector("button").onclick = async () => {
-    const L = w.querySelector(".cn-list"), pinIn = document.getElementById("pin"), pin = (pinIn && pinIn.value) || window.GV.pin();
-    if (!pin) { L.textContent = "Nhập mã giáo viên trước."; return; }
-    L.textContent = "Đang tải…";
-    try { const ds = await window.GV.sessions(pin);
-      L.innerHTML = ds.length ? ds.map(x => '<button type="button" class="cn-b" data-ma="' + esc(x.ma) + '"><b>' + esc(x.ma) + "</b> · " + x.nhom + " nhóm · " + fmt(x.dau) + (fmt(x.cuoi) !== fmt(x.dau) ? " → " + fmt(x.cuoi) : "") + "</button>").join("") + '<div class="sm">Bấm một buổi để mở lại; sau đó dùng nút <b>📂 Mời học tiếp</b> gửi link cho lớp.</div>' : "Bài này chưa có buổi nào.";
-      L.querySelectorAll("[data-ma]").forEach(b => b.onclick = () => { buoiIn.value = b.dataset.ma; login.click(); });
-    } catch (e) { L.textContent = e.message; } };
+  const L = w.querySelector(".cn-list"); let DS = null, daPin = "";
+  const tai = async () => {
+    const pin = (pinIn && pinIn.value) || window.GV.pin(); if (!pin || pin === daPin) return; daPin = pin;
+    L.textContent = "Đang tìm các buổi đã dạy bài này…";
+    try { DS = await window.GV.sessions(pin);
+      if (!DS.length) { L.innerHTML = '<div class="sm">Bài này chưa dạy buổi nào: bấm <b>Tạo mã mới</b> để bắt đầu.</div>'; return; }
+      L.innerHTML = '<div class="cn-h">📚 Bài này đã dạy ' + DS.length + ' buổi. Dạy tiếp lớp nào thì bấm <b>▶ Làm tiếp</b> của buổi đó (học sinh giữ nguyên bài đang làm dở):</div>'
+        + DS.slice(0, 12).map(x => { const t = window.GV.tiet(x.ma);
+          return '<div class="cn-b"><span><b>' + esc(x.ma) + "</b>" + (t ? " · đang ở tiết " + t : "") + " · " + x.nhom + " nhóm · " + x.nop + " câu đã nộp · " + fmt(x.dau) + (fmt(x.cuoi) !== fmt(x.dau) ? " → " + fmt(x.cuoi) : "")
+            + '</span><span class="cn-nut"><button class="btn primary" type="button" data-tiep="' + esc(x.ma) + '" data-t="' + ((t || 1) + 1) + '">▶ Làm tiếp (tiết ' + ((t || 1) + 1) + ')</button>'
+            + '<button class="btn" type="button" data-xem="' + esc(x.ma) + '">Xem lại</button></span></div>'; }).join("")
+        + '<div class="sm">Dạy <b>lớp khác</b> hoặc bắt đầu lại từ đầu thì bấm <b>Tạo mã mới</b>.</div>';
+      L.querySelectorAll("[data-tiep]").forEach(b => b.onclick = () => { window.GV.tiep(b.dataset.tiep, b.dataset.t); buoiIn.value = b.dataset.tiep; login.click(); });
+      L.querySelectorAll("[data-xem]").forEach(b => b.onclick = () => { buoiIn.value = b.dataset.xem; login.click(); });
+    } catch (e) { daPin = ""; L.textContent = e.message; } };
+  if (pinIn) { pinIn.addEventListener("change", tai); pinIn.addEventListener("keydown", e => { if (e.key === "Enter") tai(); }); }
+  tai();
+  /* Tạo mã mới khi bài đã có buổi dạy: nhắc làm tiếp */
+  if (gen) gen.addEventListener("click", () => { if (!DS || !DS.length) return;
+    let n = w.querySelector(".cn-nhac"); if (!n) { n = document.createElement("div"); n.className = "cn-nhac"; L.before(n); }
+    n.innerHTML = "⚠ Bài này đã có buổi <b>" + esc(DS[0].ma) + "</b>. Nếu đang dạy tiếp lớp đó (tiết 2…), bấm <b>▶ Làm tiếp</b> bên dưới thay vì tạo mã mới."; });
 }
 
 const css = document.createElement("style");
 css.textContent = ".cn-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0;padding:8px 10px;border:2px solid #0c665e;border-radius:12px;background:#e6f4f1;font-size:15px}"
   + ".cn-bar label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}.cn-bar select{font:inherit;font-size:14px;padding:3px;border-radius:6px;max-width:260px}.cn-kl{display:inline-flex;gap:4px}"
-  + ".cn-msg{color:#0c665e;font-weight:600}.cn-buoi{margin-top:8px}.cn-list{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-width:560px}"
-  + ".cn-b{text-align:left;font:inherit;font-size:15px;padding:6px 10px;border:1px solid #94a3b8;border-radius:8px;background:#fff;cursor:pointer}.cn-b:hover{background:#e6f4f1}.cn-buoi .sm{font-size:13px;color:#555}";
+  + ".cn-msg{color:#0c665e;font-weight:600}.cn-buoi{margin-top:8px}.cn-list{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-width:720px}"
+  + ".cn-b{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;font-size:15px;padding:6px 10px;border:1px solid #94a3b8;border-radius:8px;background:#fff}.cn-b:hover{background:#e6f4f1}.cn-nut{display:flex;gap:6px}.cn-h{font-weight:600}.cn-nhac{margin-top:6px;padding:6px 10px;border-radius:8px;background:#fef3c7;border:1px solid #f59e0b;max-width:720px}.cn-buoi .sm{font-size:13px;color:#555}";
 document.head.appendChild(css);
 buoiCu();
 
