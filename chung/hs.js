@@ -765,6 +765,7 @@ outline = window.Outline.mount({
 renderAll(); saveHoSo();
 /* 📂 HỌC TIẾP BUỔI TRƯỚC: link ?buoi=MÃ&tiep=1 → chọn đúng tên nhóm tuần trước, nhận lại bài cũ trên máy này */
 const qTiep = new URLSearchParams(location.search).get("tiep") === "1" && qBuoi && !API.demo && !LAN;
+const qTu = API.normSession(new URLSearchParams(location.search).get("tu") || "") || qBuoi;   /* mã buổi cũ (link "Mã mới, nối tiếp"): lấy danh sách + bài từ buổi đó */
 function hocTiep(){
   const box = el("div", {class: "tiep-nen", role: "dialog", "aria-modal": "true", "aria-label": "Học tiếp buổi trước"});
   box.innerHTML = '<div class="tiep-hop"><h2>📂 Học tiếp buổi trước</h2><p>Em bấm vào <b>đúng tên nhóm (hoặc tên em)</b> đã làm ở tiết trước để làm tiếp phần còn lại.</p>'
@@ -775,7 +776,7 @@ function hocTiep(){
   const dong = () => box.remove();
   box.querySelector("[data-moi]").onclick = () => { dong(); $("buoi").value = qBuoi; setSync("Nhập tên nhóm rồi bấm Vào buổi học."); nm.focus(); };
   const ve = async () => {
-    try { const L = await API.roster(window.LESSON.id, qBuoi);
+    try { const L = await API.roster(window.LESSON.id, qTu);
       L.sort((a, b) => String(a.group).localeCompare(String(b.group), "vi", {numeric: true}));
       ds.innerHTML = L.length ? L.map(x => '<button type="button" class="tiep-ten" data-cid="' + esc(x.cid) + '"' + (x.claimed && x.cid !== S.clientId ? " disabled" : "") + "><b>" + esc(x.group || "(chưa có tên)") + "</b><span>"
         + (x.claimed && x.cid !== S.clientId ? "đang dùng ở máy khác" : "đã nộp " + x.n + "/" + TASK_IDS.length + " câu") + "</span></button>").join("") : "<p>Buổi này chưa có nhóm nào làm. Em vào như bạn mới nhé.</p>";
@@ -785,7 +786,7 @@ function hocTiep(){
     if (!(await xacNhan(b.querySelector("b").textContent))) return;
     msg.textContent = "Đang lấy lại bài…"; box.querySelectorAll("button").forEach(x => x.disabled = true);
     try {
-      const j = await API.claim(window.LESSON.id, qBuoi, cid, S.mayId);
+      const j = await API.claim(window.LESSON.id, qTu, cid, S.mayId);
       if (S.session && String(S.active).indexOf("on:") === 0) leaveSession();
       S.clientId = cid; S.name = (j && j.group) || b.querySelector("b").textContent; nm.value = S.name; nm.dataset.touched = "1";
       RESUME = (j && j.found && j.data) || null; S.laiDa = {};

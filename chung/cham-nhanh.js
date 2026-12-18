@@ -154,6 +154,7 @@ async function moiHocTiep(){
   box.querySelector("[data-c]").onclick = () => box.remove(); box.addEventListener("click", e => { if (e.target === box) box.remove(); });
 }
 /* Ô đăng nhập giáo viên: tự hiện các buổi đã dạy bài này, mỗi buổi có nút ▶ Làm tiếp (mở lại mã đó, link học sinh thành link học tiếp) */
+window.API_norm = window.API_norm || (s => window.API ? API.normSession(s) : String(s || "").trim().toUpperCase());
 function buoiCu(){
   const login = document.getElementById("login"), buoiIn = document.getElementById("buoi"), pinIn = document.getElementById("pin"), gen = document.getElementById("gen");
   if (!login || !buoiIn || document.querySelector(".cn-buoi")) return;
@@ -170,10 +171,16 @@ function buoiCu(){
         + DS.slice(0, 12).map(x => { const t = window.GV.tiet(x.ma);
           return '<div class="cn-b"><span><b>' + esc(x.ma) + "</b>" + (t ? " · đang ở tiết " + t : "") + " · " + x.nhom + " nhóm · " + x.nop + " câu đã nộp · " + fmt(x.dau) + (fmt(x.cuoi) !== fmt(x.dau) ? " → " + fmt(x.cuoi) : "")
             + '</span><span class="cn-nut"><button class="btn primary" type="button" data-tiep="' + esc(x.ma) + '" data-t="' + ((t || 1) + 1) + '">▶ Làm tiếp (tiết ' + ((t || 1) + 1) + ')</button>'
+            + '<button class="btn" type="button" data-moi="' + esc(x.ma) + '" data-t="' + ((t || 1) + 1) + '" title="Tạo mã buổi mới (vd 9A8-T15) nhưng học sinh vẫn làm tiếp bài của buổi này">➕ Mã mới, nối tiếp</button>'
             + '<button class="btn" type="button" data-xem="' + esc(x.ma) + '">Xem lại</button></span></div>'; }).join("")
         + '<div class="sm"><a href="../tong-quan/" target="_blank" rel="noopener">📋 Xem tổng quan mọi buổi đang dạy</a></div>'
         + '<div class="sm">Dạy <b>lớp khác</b> hoặc bắt đầu lại từ đầu thì bấm <b>Tạo mã mới</b>.</div>';
       L.querySelectorAll("[data-tiep]").forEach(b => b.onclick = () => { window.GV.tiep(b.dataset.tiep, b.dataset.t); buoiIn.value = b.dataset.tiep; login.click(); });
+      L.querySelectorAll("[data-moi]").forEach(b => b.onclick = () => {
+        const cu = b.dataset.moi, go = (buoiIn.value || "").trim(), dung = go && !DS.some(x => x.ma === window.API_norm(go));
+        const ma = window.API_norm(dung ? go : (prompt("Nhập mã buổi học MỚI (học sinh sẽ làm tiếp bài của buổi " + cu + "):", cu.replace(/\d+$/, n => +n + 1)) || ""));
+        if (!ma) return; if (ma === cu) { b.parentNode.querySelector("[data-tiep]").click(); return; }
+        window.GV.noi(ma, cu, b.dataset.t); buoiIn.value = ma; login.click(); });
       L.querySelectorAll("[data-xem]").forEach(b => b.onclick = () => { buoiIn.value = b.dataset.xem; login.click(); });
     } catch (e) { daPin = ""; L.textContent = e.message; } };
   if (pinIn) { pinIn.addEventListener("change", tai); pinIn.addEventListener("keydown", e => { if (e.key === "Enter") tai(); }); }
