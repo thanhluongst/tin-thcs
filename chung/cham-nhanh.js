@@ -171,6 +171,7 @@ function buoiCu(){
           return '<div class="cn-b"><span><b>' + esc(x.ma) + "</b>" + (t ? " · đang ở tiết " + t : "") + " · " + x.nhom + " nhóm · " + x.nop + " câu đã nộp · " + fmt(x.dau) + (fmt(x.cuoi) !== fmt(x.dau) ? " → " + fmt(x.cuoi) : "")
             + '</span><span class="cn-nut"><button class="btn primary" type="button" data-tiep="' + esc(x.ma) + '" data-t="' + ((t || 1) + 1) + '">▶ Làm tiếp (tiết ' + ((t || 1) + 1) + ')</button>'
             + '<button class="btn" type="button" data-xem="' + esc(x.ma) + '">Xem lại</button></span></div>'; }).join("")
+        + '<div class="sm"><a href="../tong-quan/" target="_blank" rel="noopener">📋 Xem tổng quan mọi buổi đang dạy</a></div>'
         + '<div class="sm">Dạy <b>lớp khác</b> hoặc bắt đầu lại từ đầu thì bấm <b>Tạo mã mới</b>.</div>';
       L.querySelectorAll("[data-tiep]").forEach(b => b.onclick = () => { window.GV.tiep(b.dataset.tiep, b.dataset.t); buoiIn.value = b.dataset.tiep; login.click(); });
       L.querySelectorAll("[data-xem]").forEach(b => b.onclick = () => { buoiIn.value = b.dataset.xem; login.click(); });

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light"><script>(function(){var t="light";try{t=localStorage.getItem("giao-dien")||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t);if(t==="dark")document.querySelector('meta[name="color-scheme"]').content="dark"})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tổng quan buổi học · Tin học THCS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#f3f7f6;--surface:#fff;--sunk:#e7efed;--line:#cddbd8;--fg:#15302c;--muted:#58706b;--accent:#0f7a6c;--accent-soft:#d6efe9;
+  --xong:#16a34a;--dang:#eab308;--chua:#cbd5e1;--font-display:"Lexend","Be Vietnam Pro",system-ui,sans-serif;--font-body:"Be Vietnam Pro",system-ui,sans-serif}
+:root[data-theme="dark"]{--bg:#0e1716;--surface:#152220;--sunk:#1b2b28;--line:#2b403c;--fg:#e3efec;--muted:#9bb3ad;--accent:#3cc2ad;--accent-soft:#173a35;--chua:#475569;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-body)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h1{font-family:var(--font-display);font-size:26px;margin:4px 0}h2{font-family:var(--font-display);font-size:18px;margin:0}
+a{color:var(--accent)}.sm{font-size:13px;color:var(--muted)}
+.top{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}.top h1{margin-right:auto}
+.btn{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--fg)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.loc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.the{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:14px;padding:12px 14px;margin-top:12px}
+.the-h{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}.the-h h2{margin-right:auto}
+.so{display:flex;gap:6px 14px;flex-wrap:wrap;margin:6px 0;font-size:14px}.so b{font-size:16px}
+.bar{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden;display:flex;margin:4px 0 8px}.bar i{display:block;height:100%}
+.o-ds{display:flex;flex-wrap:wrap;gap:5px}
+.o{font:inherit;font-size:12.5px;line-height:1.2;border:0;border-radius:8px;padding:5px 8px;cursor:pointer;max-width:200px;text-align:left;color:#0b1f1c}
+.o small{display:block;opacity:.8}.o.xong{background:#bbf7d0;box-shadow:inset 0 0 0 2px var(--xong)}.o.dang{background:#fef08a;box-shadow:inset 0 0 0 2px var(--dang)}.o.chua{background:var(--chua)}
+.o.may::after{content:" 💻";}
+.cham{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin-right:3px}
+.menu{position:fixed;z-index:9;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 10px 30px #0003;display:grid;gap:6px;min-width:240px}
+.msg{min-height:20px;color:var(--accent);font-weight:600}.msg.bad{color:#b91c1c}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>📋 Tổng quan buổi học</h1><span class="sm" id="who"></span><button class="btn" id="tai" hidden>↻ Tải lại</button><button class="btn" id="out" hidden>Đăng xuất</button><a class="btn" href="../">← Trang chủ</a></div>
+  <p class="sm">Nhìn nhanh các buổi đang dạy: em nào xong, em nào còn dở. Bấm vào ô một học sinh để thả tên, cho chọn lại hoặc mở trang giáo viên của buổi đó. Trang tự cập nhật mỗi 30 giây.</p>
+  <div class="box" id="login"><b>Mã giáo viên</b> <input id="pin" type="password" autocomplete="current-password"> <button class="btn pri" id="go">Xem tổng quan</button> <span class="msg" id="msg"></span></div>
+  <div id="app" hidden>
+    <div class="loc"><label>Hiện các buổi trong <select id="ngay"><option value="1">hôm nay</option><option value="7" selected>7 ngày qua</option><option value="14">14 ngày qua</option><option value="60">60 ngày qua</option></select></label>
+      <input id="tim" type="search" placeholder="Lọc theo tên bài / mã buổi…">
+      <span class="sm"><span class="cham" style="background:var(--xong)"></span>xong <span class="cham" style="background:var(--dang)"></span>đang làm <span class="cham" style="background:var(--chua)"></span>chưa nộp câu nào · 💻 đang có máy nhận tên</span></div>
+    <div class="msg" id="msg2"></div>
+    <div id="ds"></div>
+  </div>
+</div>
+<script src="../chung/config.js?v=27"></script>
+<script src="../chung/giao-dien.js?v=1"></script>
+<script src="../chung/api.js?v=32"></script>
+<script src="bai.js?v=1"></script>
+<script src="tong-quan.js?v=1"></script>
+</body>
+</html>
