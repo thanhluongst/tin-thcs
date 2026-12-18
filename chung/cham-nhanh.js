@@ -158,6 +158,15 @@ window.API_norm = window.API_norm || (s => window.API ? API.normSession(s) : Str
 function buoiCu(){
   const login = document.getElementById("login"), buoiIn = document.getElementById("buoi"), pinIn = document.getElementById("pin"), gen = document.getElementById("gen");
   if (!login || !buoiIn || document.querySelector(".cn-buoi")) return;
+  /* Hướng dẫn chọn đúng cách mở buổi: bài mới → Tạo mã mới; dạy tiếp tiết 2, 3 → Làm tiếp */
+  const act = login.closest(".act");
+  if (act && !act.querySelector(".cn-hd")) { const hd = document.createElement("div"); hd.className = "cn-hd";
+    hd.innerHTML = '<div class="cn-hd-o moi"><b>🆕 Dạy bài mới (tiết 1) hoặc bài chỉ có 1 tiết</b>Bấm <b>Tạo mã mới</b> → <b>Mở buổi học</b>. Học sinh bắt đầu làm từ đầu.</div>'
+      + '<div class="cn-hd-o tiep"><b>▶ Dạy tiếp tiết 2, tiết 3 của bài đã dạy tuần trước</b>Không tạo mã mới. Nhập mã giáo viên, chọn buổi cũ của lớp đó trong danh sách bên dưới rồi bấm <b>▶ Làm tiếp</b> (giữ mã cũ), '
+      + 'hoặc gõ mã mới (vd <b>9A8-T15</b>) rồi bấm <b>➕ Mã mới, nối tiếp</b>. Học sinh chọn lại tên và làm tiếp bài đang dở.</div>';
+    act.insertBefore(hd, act.firstChild); }
+  if (act) act.querySelectorAll("p.status").forEach(p => { if (/Mỗi lớp, mỗi tiết/.test(p.textContent)) p.innerHTML = "Mỗi <b>lớp</b> dùng mã buổi riêng để bài làm không lẫn vào nhau. Bài dạy nhiều tiết thì các tiết sau <b>làm tiếp</b> trên buổi cũ (xem khung xanh lá ở trên). Muốn xem lại bài của buổi cũ, nhập lại đúng mã buổi đó."; });
+  if (gen) gen.title = "Chỉ dùng khi dạy bài mới (tiết 1) hoặc bài 1 tiết. Dạy tiếp tiết 2, 3: chọn buổi cũ bên dưới, bấm ▶ Làm tiếp";
   const w = document.createElement("div"); w.className = "cn-buoi";
   w.innerHTML = '<div class="cn-list"></div>';
   (login.closest(".row") || login).after(w);
@@ -194,6 +203,7 @@ function buoiCu(){
 const css = document.createElement("style");
 css.textContent = ".cn-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0;padding:8px 10px;border:2px solid #0c665e;border-radius:12px;background:#e6f4f1;font-size:15px}"
   + ".cn-bar label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}.cn-bar select{font:inherit;font-size:14px;padding:3px;border-radius:6px;max-width:260px}.cn-kl{display:inline-flex;gap:4px}"
+  + ".cn-hd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:12px}.cn-hd-o{padding:8px 12px;border-radius:10px;font-size:14.5px;line-height:1.45}.cn-hd-o b:first-child{display:block;font-size:15.5px;margin-bottom:2px}.cn-hd-o.moi{background:#e0f2fe;border:1px solid #0284c7}.cn-hd-o.tiep{background:#dcfce7;border:1px solid #16a34a}"
   + ".cn-msg{color:#0c665e;font-weight:600}.cn-buoi{margin-top:8px}.cn-list{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-width:720px}"
   + ".cn-b{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;font-size:15px;padding:6px 10px;border:1px solid #94a3b8;border-radius:8px;background:#fff}.cn-b:hover{background:#e6f4f1}.cn-nut{display:flex;gap:6px}.cn-h{font-weight:600}.cn-nhac{margin-top:6px;padding:6px 10px;border-radius:8px;background:#fef3c7;border:1px solid #f59e0b;max-width:720px}.cn-buoi .sm{font-size:13px;color:#555}";
 document.head.appendChild(css);

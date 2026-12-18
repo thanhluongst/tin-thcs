@@ -85,7 +85,7 @@ if (!window.GV) {
 const GV = window.GV;
 /* ⚡ Chấm nhanh + 📂 Học tiếp buổi trước (chung/cham-nhanh.js), nạp kèm để không phải sửa từng trang */
 if (!window.ChamNhanh) { const sc = document.createElement("script"), me = [...document.scripts].find(x => /chung\/dan-dat\.js/.test(x.src));
-  sc.src = me ? me.src.replace(/dan-dat\.js.*$/, "cham-nhanh.js?v=4") : "../chung/cham-nhanh.js?v=2"; document.head.appendChild(sc); }
+  sc.src = me ? me.src.replace(/dan-dat\.js.*$/, "cham-nhanh.js?v=6") : "../chung/cham-nhanh.js?v=2"; document.head.appendChild(sc); }
 /* Gợi ý trước khi đăng nhập: các công cụ chỉ hiện sau khi nhập mã giáo viên và mở buổi học */
 (function(){ const dn = document.getElementById("dang-nhap"), app = document.getElementById("app"); if (!dn || !app || !app.hidden) return;
   const h = document.createElement("div");
