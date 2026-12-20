@@ -271,3 +271,19 @@ button { cursor: pointer; }
 @media (max-width: 560px) { .de-xuat li { flex-wrap: wrap; } .de-xuat .nd { flex-basis: 100%; order: 2; } .de-xuat .btn { order: 1; margin-left: auto; } }
 @media print { .he-cham, .cham-nhanh { display: none; } }
 .dx-them { margin-top: 6px; } .dx-them summary { cursor: pointer; font-weight: 700; color: var(--chinh); padding: 4px 0; } .dx-them .de-xuat { margin-top: 6px; }
+
+/* cổng vào Học sinh / Giáo viên · học tiếp */
+.ln-man .ln-hop.cong { width: min(720px, 100%); max-width: 720px; max-height: 92vh; overflow: auto; }
+.cong-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; margin-top: 10px; }
+@media (max-width: 640px) { .cong-2 { grid-template-columns: 1fr; } }
+.cong-o { border: 1px solid var(--vien); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
+.cong-o h3 { margin: 0; }
+.cong-o label { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; gap: 3px; }
+.cong-o input { border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; font: inherit; }
+.cong-o p { margin: 0; font-size: 14px; }
+.tiep-ds { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.tiep-ten { display: flex; flex-direction: column; gap: 2px; padding: 10px; border: 2px solid var(--vien); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; }
+.tiep-ten:hover:not(:disabled) { border-color: var(--chinh); }
+.tiep-ten span { font-size: 12px; color: var(--nhat); }
+.tiep-ten:disabled { opacity: .5; cursor: not-allowed; }
+.khbd-cuoi { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

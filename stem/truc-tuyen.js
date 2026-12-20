@@ -373,4 +373,76 @@
   if (ON) chuKy = ON.luc && !ON.chuaLuu ? JSON.stringify(banSao()) : "";   // đã lưu hết: bài trên máy trùng bản trên lớp
   veDau(); batDauLop(); kiemTraKhiMo();
   setInterval(kiemTraThayDoi, 15000);
+
+  /* ================= 3. CỔNG VÀO: Học sinh / Giáo viên · HỌC TIẾP ================= */
+  var QS = new URLSearchParams(location.search);
+  var qBuoi = API.normSession(QS.get("buoi") || ""), qTiep = QS.get("tiep") === "1" && !!qBuoi;
+  var qTu = API.normSession(QS.get("tu") || "") || qBuoi;     // mã buổi cũ (tiết trước), mặc định = mã hiện tại
+  function mayId() { var k = "stem-may", v = ""; try { v = localStorage.getItem(k); if (!v) { v = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem(k, v); } } catch (e) { v = "m-tam"; } return v; }
+  function hop2(html, nhan) {
+    var m = document.createElement("div"); m.className = "ln-man"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", nhan);
+    m.innerHTML = '<div class="ln-hop cong">' + html + "</div>"; document.body.appendChild(m); return m;
+  }
+  function datTen(ten) { var n = document.getElementById("n-ten"); if (n) { n.value = ten; n.dispatchEvent(new Event("input", { bubbles: true })); } S.nhom.ten = ten; G.luu(); }
+
+  function congVao() {
+    var m = hop2('<div class="ln-icon">🧪</div><h2>' + esc(D.ten) + '</h2><p class="goi-y" style="margin-top:0">Dự án STEM 2 tiết · Tin học ' + D.lop + '</p>' +
+      '<div class="cong-2"><form class="cong-o" data-hs><h3>🧑‍🎓 Học sinh</h3>' +
+      '<label>Tên nhóm<input name="ten" maxlength="40" placeholder="VD: Nhóm 3" required></label>' +
+      '<label>Lớp<input name="lop" maxlength="10" placeholder="' + D.lop + 'A1"></label>' +
+      '<label>Mã buổi (thầy cô cho)<input name="buoi" maxlength="40" placeholder="VD: ' + D.lop + 'A1-STEM" style="text-transform:uppercase" required></label>' +
+      '<button class="btn chinh">Vào học →</button><p class="goi-y">Tiết sau: mở link “Học tiếp” thầy cô gửi rồi bấm đúng tên nhóm.</p></form>' +
+      '<div class="cong-o"><h3>👩‍🏫 Giáo viên</h3><p>Đăng nhập bằng mã giáo viên để: tạo mã buổi, gửi link học tiếp, điều khiển các bước, xem bài các nhóm và <b>tải kế hoạch bài dạy</b>.</p>' +
+      '<button class="btn" type="button" data-gv-trang>🔑 Đăng nhập → Trang giáo viên</button><button class="btn nho" type="button" data-gv-tai>📄 Đăng nhập → Tải KHBD</button></div></div>' +
+      '<p style="text-align:center;margin:10px 0 0"><button class="btn nho" type="button" data-thu>Chỉ xem thử (không lưu lên lớp)</button></p>', "Chọn vai trò");
+    var f = m.querySelector("[data-hs]");
+    if (qBuoi) f.buoi.value = qBuoi;
+    if (S.nhom.ten) f.ten.value = S.nhom.ten;
+    if (S.nhom.lop) f.lop.value = S.nhom.lop;
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var ten = f.ten.value.trim(), buoi = API.normSession(f.buoi.value);
+      if (!ten || !buoi) return;
+      datTen(ten);
+      var l = document.getElementById("n-lop"); if (l && f.lop.value.trim()) { l.value = f.lop.value.trim(); l.dispatchEvent(new Event("input", { bubbles: true })); }
+      m.remove(); dau.querySelector("#ln-buoi").value = buoi; vaoLop();
+    });
+    m.querySelector("[data-gv-trang]").onclick = function () { GvKhoa.mo(function () { location.href = "giaovien.html"; }); };
+    m.querySelector("[data-gv-tai]").onclick = function () { GvKhoa.mo(function () { m.remove(); if (window.KHBD) KHBD.mo(); }); };
+    m.querySelector("[data-thu]").onclick = function () { m.remove(); };
+    (qBuoi ? f.ten : f.ten).focus();
+  }
+
+  function hocTiep() {
+    var m = hop2('<div class="ln-icon">📂</div><h2>Học tiếp dự án</h2><p>Nhóm em bấm vào <b>đúng tên nhóm</b> đã làm ở tiết trước để làm tiếp, không phải làm lại từ đầu.</p>' +
+      '<div class="tiep-ds">Đang tải danh sách…</div><p class="tiep-msg" style="color:#dc2626"></p>' +
+      '<p style="text-align:center;margin:8px 0 0"><button class="btn nho" type="button" data-moi>Nhóm em chưa làm tiết trước (vào như nhóm mới)</button></p>', "Học tiếp");
+    var ds = m.querySelector(".tiep-ds"), msg = m.querySelector(".tiep-msg");
+    m.querySelector("[data-moi]").onclick = function () { m.remove(); congVao(); };
+    function ve() {
+      API.roster(BAI, qTu).then(function (L) {
+        L.sort(function (a, b) { return String(a.group).localeCompare(String(b.group), "vi", { numeric: true }); });
+        ds.innerHTML = L.length ? L.map(function (x) {
+          var khoa = x.claimed && !(ON && ON.cid === x.cid);
+          return '<button type="button" class="tiep-ten" data-cid="' + esc(x.cid) + '"' + (khoa ? " disabled" : "") + "><b>" + esc(x.group || "(chưa có tên)") + "</b><span>" + (khoa ? "đang mở ở máy khác" : "bấm để làm tiếp") + "</span></button>";
+        }).join("") : "<p>Buổi " + esc(qTu) + " chưa có nhóm nào. Vào như nhóm mới nhé.</p>";
+        ds.querySelectorAll("[data-cid]").forEach(function (b) { b.onclick = function () { chon(b.dataset.cid, b.querySelector("b").textContent); }; });
+      }).catch(function (e) { ds.textContent = "Chưa tải được danh sách: " + e.message; });
+    }
+    function chon(cid, ten) {
+      if (!confirm("Nhóm em là “" + ten + "”, đúng không?")) return;
+      msg.style.color = "#475569"; msg.textContent = "Đang lấy lại bài…";
+      m.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+      API.claim(BAI, qTu, cid, mayId()).catch(function () {}).then(function () { return API.load(BAI, qTu, cid); }).then(function (r) {
+        m.remove();
+        if (r && r.found && r.data && r.data.luu) moBai(r, qBuoi, cid, r.group || ten);
+        else { datTen(ten); ganNhom(qBuoi, cid, ten, true); }
+      }).catch(function (e) { msg.style.color = "#dc2626"; msg.textContent = e.message; m.querySelectorAll("button").forEach(function (x) { x.disabled = false; }); ve(); });
+    }
+    ve();
+  }
+
+  var dangMoDung = ON && ON.buoi === qBuoi;
+  if (qTiep && !dangMoDung && !choXacNhan) { if (ON) { ON = S.on = null; } hocTiep(); }
+  else if (!ON && !(window.GvKhoa && GvKhoa.laGv())) congVao();
 })();

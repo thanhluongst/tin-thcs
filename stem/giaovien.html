@@ -6,7 +6,7 @@
 <title>Giáo viên – Đánh giá chéo STEM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="khung.css?v=7">
+<link rel="stylesheet" href="khung.css?v=8">
 <style>
 .vao { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; }
 .vao label { font-size: 13px; font-weight: 700; color: var(--nhat); display: block; margin-bottom: 3px; }
@@ -83,6 +83,7 @@ table.xh tr.chon td { background: var(--lam-nhat); }
   <div id="trong" hidden>
     <div class="the" data-loai="doc"><h3 id="tieu-de">Buổi</h3>
       <p class="lk" style="margin:0">Đường link cho học sinh (đã điền sẵn mã buổi): <a id="lk-hs" target="_blank" rel="noopener"></a> <button class="btn nho" id="chep">📋 Chép</button></p>
+      <p class="lk" style="margin:6px 0 0">📂 <b>Link học tiếp</b> (tiết 2 trở đi – nhóm chọn đúng tên đã làm tiết trước để làm tiếp): <a id="lk-tiep" target="_blank" rel="noopener"></a> <button class="btn nho" id="chep-tiep">📋 Chép</button></p>
       <p class="goi-y" style="margin:6px 0 0">Đầu tiết, mỗi nhóm ghi <b>Tên nhóm</b> và <b>Mã buổi</b> ở đầu trang rồi bấm <b>Vào lớp</b>; bài tự lưu lên lớp mỗi phút. <b>Dự án học nhiều tuần: giữ nguyên mã buổi này cho cả dự án</b> (mỗi lớp một mã); tuần sau nhóm nhập lại đúng mã buổi và tên nhóm là mở được bài cũ trên máy bất kì. Nhắc nhóm bấm “💾 Lưu ngay” trước khi hết tiết.</p>
     </div>
 
@@ -204,11 +205,14 @@ table.xh tr.chon td { background: var(--lam-nhat); }
     $("#tieu-de").textContent = DU.bieuTuong + " " + DU.ten + " · Buổi " + BUOI;
     var lk = new URL(DA + "/?buoi=" + encodeURIComponent(BUOI), location.href).href;
     $("#lk-hs").href = lk; $("#lk-hs").textContent = lk;
+    var lt = new URL(DA + "/?buoi=" + encodeURIComponent(BUOI) + "&tiep=1", location.href).href;
+    $("#lk-tiep").href = lt; $("#lk-tiep").textContent = lt;
     clearInterval(hoi); nghe.forEach(function (x) { x.close(); }); nghe = [];
     tai(); taiMo();
     hoi = setInterval(function () { if (document.hidden) return; API.ver(BAI, BUOI).then(function (v) { if (v !== VER) { VER = v; tai(); } }).catch(function () {}); }, 6000);
     if (window.TucThi && TucThi.on) nghe.push(TucThi.listen(TucThi.path(BAI, BUOI, "nop"), function () { tai(); }));
   }
+  $("#chep-tiep").addEventListener("click", function () { try { navigator.clipboard.writeText($("#lk-tiep").href); bao("Đã chép link học tiếp."); } catch (e) {} });
   $("#chep").addEventListener("click", function () { try { navigator.clipboard.writeText($("#lk-hs").href); bao("Đã chép đường link."); } catch (e) {} });
 
   function tai() {

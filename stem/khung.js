@@ -58,7 +58,7 @@
   var b1 = D.buoc1, b2 = D.buoc2, b3 = D.buoc3, b5 = D.buoc5;
   var h = [];
   h.push('<header class="dau" style="--mau1:' + (D.mau1 || "#1e3a8a") + ";--mau2:" + (D.mau2 || "#2563eb") + '"><div class="wrap">');
-  h.push('<a class="ve" href="../">← Mục lục bài dạy STEM</a> <a class="ve" style="float:right;background:#fff3;padding:3px 10px;border-radius:999px" href="giaovien.html">👩‍🏫 Giáo viên: quản lí, thống kê, minh chứng</a>');
+  h.push('<a class="ve" href="../">← Mục lục bài dạy STEM</a> <a class="ve" style="float:right;background:#fff3;padding:3px 10px;border-radius:999px" href="giaovien.html">👩‍🏫 Giáo viên: quản lí, thống kê, minh chứng</a> <button class="ve gv-mo" data-gv-mo style="float:right;margin-right:8px;background:#fff3;padding:3px 10px;border-radius:999px;text-decoration:none;opacity:1">🔒 Giáo viên</button>');
   h.push('<div class="nhan"><span>Tin học ' + D.lop + "</span><span>Bài " + esc(D.bai) + ". " + esc(D.tenBai) + "</span><span>" + esc(D.tiet) + '</span><span class="stem-chu" aria-label="STEM"><b>S</b><b>T</b><b>E</b><b>M</b></span></div>');
   h.push("<h1>" + D.bieuTuong + " " + esc(D.ten) + "</h1><p>" + D.moTa + "</p></div></header>");
   h.push('<div class="wrap"><div class="nhom" role="group" aria-label="Thông tin nhóm">' +
@@ -151,6 +151,7 @@
     "<p><b>Liên kết với bài học:</b> <a href='../../" + D.thuMucBai + "/' target='_blank' rel='noopener'>trang học sinh</a> · <a href='../../" + D.thuMucBai + "/giaovien.html' target='_blank' rel='noopener'>trang giáo viên</a> của Bài " + esc(D.bai) + ".</p>" +
     '<p style="margin-bottom:0"><button class="btn nho" data-gv-mo>🔒 Khoá lại phần giáo viên</button> <span class="goi-y">Nên khoá trước khi để học sinh dùng máy này.</span></p>' +
     "</div></details>");
+  h.push('<div class="the" data-loai="doc"><h3>📄 Kế hoạch bài dạy của dự án</h3><div class="khbd-cuoi"><button class="btn chinh" data-khbd>📄 Tải kế hoạch bài dạy (Word, mẫu 5512)</button><span class="goi-y">Dành cho giáo viên: bấm rồi nhập mã giáo viên, điền tên trường, tổ, giáo viên và tải tệp .docx.</span></div></div>');
   h.push('<div id="gv-khu"></div>');   // chỉ hiện khi đã nhập mã giáo viên (gv-khoa.js)
   h.push('<p class="chan-trang">Dự án STEM – Tin học ' + D.lop + ' · Trường THCS Nhơn Mỹ · Bài làm được lưu trên trình duyệt của máy này. · <button class="gv-mo" data-gv-mo>🔒 Giáo viên</button></p></main>');
   h.push('<div class="thong-bao" role="status" aria-live="polite"></div><div id="bao-cao"></div>');
