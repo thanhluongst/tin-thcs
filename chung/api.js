@@ -7,7 +7,7 @@ const cfg = window.APP_CONFIG || {};
 const URL_API = String(cfg.API_URL || "").trim();
 const demo = !URL_API;
 const fake = demo || URL_API === "demo:";   // "demo:" = thử quy trình trực tuyến bằng máy chủ giả trong trình duyệt
-const TIMEOUT = 30000;      // lớp đông: máy chủ có thể phải xếp hàng ghi bài
+const TIMEOUT = 45000;      // lớp đông: máy chủ có thể phải xếp hàng ghi bài
 
 function normSession(s){
   return String(s || "").trim().toUpperCase().replace(/\s+/g, "-").replace(/[^A-Z0-9_.\-]/g, "").slice(0, 40);
@@ -118,22 +118,30 @@ function call(method, action, payload){
   return method === "GET" ? request("GET", Object.assign({action}, payload)) : request("POST", null, Object.assign({action}, payload));
 }
 
+/* Việc ghi của thầy cô (nhận xét, khen, chốt): máy chủ bận thì tự thử lại 2 lần nữa. Ghi lại nhiều lần vẫn ra một kết quả. */
+async function thuLai(fn){
+  for (let i = 0; ; i++) {
+    try { return await fn(); }
+    catch (e) { if (i >= 2 || !/khóa|khoá|bận|thời gian chờ|kết nối|trả lỗi/i.test(e.message)) throw e; await new Promise(r => setTimeout(r, 1500 * (i + 1) + Math.random() * 1500)); }
+  }
+}
+
 window.API = {
   demo, normSession,
   submit: p => call("POST", "submit", p),
   getReveal: (bai, buoi) => call("GET", "reveal", {bai, buoi}).then(j => j.rev || {}),
-  setReveal: (bai, buoi, pin, rev) => call("POST", "setReveal", {bai, buoi, pin, rev}),
+  setReveal: (bai, buoi, pin, rev) => thuLai(() => call("POST", "setReveal", {bai, buoi, pin, rev})),
   getClass: (bai, buoi, pin) => call("GET", "class", {bai, buoi, pin}).then(j => j.docs || []),
   /* Phần chốt + nhận xét của giáo viên cho máy này. Code.gs cũ chưa có "status" thì chỉ lấy phần chốt. */
   getStatus: (bai, buoi, clientId) => call("GET", "status", {bai, buoi, clientId})
     .then(j => ({rev: j.rev || {}, nx: j.nx || {}, ban: j.ban || {}, hot: !!j.hot}))
     .catch(e => { if (/không hợp lệ/i.test(e.message)) return call("GET", "reveal", {bai, buoi}).then(j => ({rev: j.rev || {}, nx: {}, ban: {}})); throw e; }),
-  setComment: (bai, buoi, pin, clientId, group, task, text) => call("POST", "comment", {bai, buoi, pin, clientId, group, task, text})
+  setComment: (bai, buoi, pin, clientId, group, task, text) => thuLai(() => call("POST", "comment", {bai, buoi, pin, clientId, group, task, text}))
     .then(j => j.nx || null)
     .catch(e => { if (/Hành động không hợp lệ/i.test(e.message)) throw new Error("Cần cập nhật Code.gs trong Apps Script để lưu nhận xét (xem README)"); throw e; }),
   checkPin: pin => call("GET", "checkpin", {pin}),
   /* ⚡ Chấm nhanh: nhiều nhận xét / khen / yêu cầu làm lại trong một lần gửi. Code.gs cũ chưa có thì trả null (trang tự gửi từng cái) */
-  nxMany: (bai, buoi, pin, items) => call("POST", "nxMany", {bai, buoi, pin, items}).then(j => j.all || {})
+  nxMany: (bai, buoi, pin, items) => thuLai(() => call("POST", "nxMany", {bai, buoi, pin, items})).then(j => j.all || {})
     .catch(e => { if (/Hành động không hợp lệ/i.test(e.message)) return null; throw e; }),
   /* 📂 Học tiếp buổi trước: danh sách nhóm của buổi, chọn tên (khoá tên cho máy này, trả về bài cũ), thầy cô thả tên */
   roster: (bai, buoi) => call("GET", "roster", {bai, buoi}).then(j => j.list || []).catch(newGs),

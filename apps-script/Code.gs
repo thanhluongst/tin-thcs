@@ -153,12 +153,12 @@ function danhGiaAll_() {
 }
 function danhGia_(acc, b) {
   const bai = id_(b.bai), text = String(b.text || "").slice(0, 3000), key = "dg|" + acc.ten + "|" + bai, now = new Date();
-  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  const lock = khoa_();
   try {
     const sh = sheet_(SHEET_DG, DG_HEADERS), r = findRow_(sh, key);
     if (r) sh.getRange(r, 4, 1, 2).setValues([[safe_(text), now]]);
     else sh.appendRow([key, safe_(acc.ten), bai, safe_(text), now]);
-  } finally { lock.releaseLock(); }
+  } finally { moKhoa_(lock); }
   return [acc.ten, bai, text, now.getTime()];
 }
 
@@ -191,6 +191,24 @@ function baiSheet_(bai) {
   return sh;
 }
 
+/* Khoá ghi chung của cả máy chủ: chỉ giữ thật ngắn. Lớp đông thì chờ tối đa 25 giây, quá thì báo bận (trang tự gửi lại). */
+function khoa_() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) throw new Error("Máy chủ đang bận, trang sẽ tự gửi lại");
+  return lock;
+}
+/* Ghi xong hẳn vào Sheet rồi mới mở khoá, để lượt sau không ghi đè hàng vừa thêm */
+function moKhoa_(lock) { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
+
+/* Hàng của một khoá: nhớ số hàng trong bộ nhớ đệm, luôn kiểm tra lại ô khoá trước khi dùng */
+function rowOf_(sh, key) {
+  const cache = CacheService.getScriptCache(), ck = "row|" + key, hit = Number(cache.get(ck)) || 0;
+  if (hit > 1 && hit <= sh.getMaxRows() && String(sh.getRange(hit, 1).getValue()) === key) return hit;
+  const r = findRow_(sh, key);
+  if (r) { try { cache.put(ck, String(r), CACHE_S); } catch (err) {} }
+  return r;
+}
+
 function findRow_(sh, key) {
   if (sh.getLastRow() < 2) return 0;
   const cell = sh.getRange(2, 1, sh.getLastRow() - 1, 1).createTextFinder(key).matchEntireCell(true).findNext();
@@ -220,24 +238,33 @@ function saveSubmission_(b) {
   if (json.length > MAX_JSON) throw new Error("Bài làm quá dài, em hãy rút gọn câu trả lời");
   const cols = Array.isArray(b.cols) ? b.cols.slice(0, 80) : [];
 
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
-    const sh = baiSheet_(bai);
-    const header = addCols_(sh, cols.map(c => String(c[0]).slice(0, 120)));
-    const key = bai + "|" + buoi + "|" + cid;
+  const key = bai + "|" + buoi + "|" + cid, ten = cols.map(c => String(c[0]).slice(0, 120));
+  const ghi = (header) => {
     const row = new Array(header.length).fill("");
     row[0] = key; row[1] = bai; row[2] = buoi;
     row[3] = safe_(String(b.group || "").slice(0, 80));
     row[4] = cid; row[5] = new Date(); row[6] = Number(b.sub) || 0;
     row[COL_JSON - 1] = json;
-    cols.forEach(c => { const i = header.indexOf(String(c[0]).slice(0, 120)); if (i >= 0) row[i] = safe_(c[1]); });
-
+    cols.forEach((c, k) => { const i = header.indexOf(ten[k]); if (i >= 0) row[i] = safe_(c[1]); });
+    return row;
+  };
+  /* Nhóm đã có hàng riêng: ghi thẳng vào hàng đó, KHÔNG cần khoá (mỗi máy chỉ ghi hàng của mình) → cả lớp nộp cùng lúc không phải xếp hàng */
+  const co = SpreadsheetApp.getActive().getSheetByName(bai);
+  if (co && co.getLastRow() > 1) {
+    const header = co.getRange(1, 1, 1, co.getLastColumn()).getValues()[0];
+    const r = ten.every(h => header.indexOf(h) >= 0) ? rowOf_(co, key) : 0;
+    if (r) { co.getRange(r, 1, 1, header.length).setValues([ghi(header)]); SpreadsheetApp.flush(); bumpVer_(bai, buoi); return; }
+  }
+  /* Lần nộp đầu tiên (thêm hàng) hoặc có câu hỏi mới (thêm cột): giữ khoá */
+  const lock = khoa_();
+  try {
+    const sh = baiSheet_(bai);
+    const row = ghi(addCols_(sh, ten));
     const r = findRow_(sh, key);
     if (r) sh.getRange(r, 1, 1, row.length).setValues([row]);
     else sh.appendRow(row);
   } finally {
-    lock.releaseLock();
+    moKhoa_(lock);
   }
   bumpVer_(bai, buoi);
 }
@@ -308,8 +335,7 @@ function getAllNx_(bai, buoi) {
 function setComment_(b) {
   const bai = id_(b.bai), buoi = id_(b.buoi), cid = id_(b.clientId), task = id_(b.task);
   const text = String(b.text || "").trim().slice(0, 2000);
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  const lock = khoa_();
   try {
     const sh = sheet_(SHEET_NX, NX_HEADERS);
     const key = bai + "|" + buoi + "|" + cid;
@@ -327,7 +353,7 @@ function setComment_(b) {
     hot_(bai, buoi);
     return nx;
   } finally {
-    lock.releaseLock();
+    moKhoa_(lock);
   }
 }
 
@@ -337,8 +363,7 @@ function nxMany_(b) {
   const bai = id_(b.bai), buoi = id_(b.buoi);
   const items = (Array.isArray(b.items) ? b.items : []).slice(0, 120);
   const out = {}, cache = CacheService.getScriptCache();
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  const lock = khoa_();
   try {
     const sh = sheet_(SHEET_NX, NX_HEADERS);
     const last = sh.getLastRow();
@@ -363,7 +388,7 @@ function nxMany_(b) {
     cache.remove("nxall|" + bai + "|" + buoi);
     hot_(bai, buoi);
   } finally {
-    lock.releaseLock();
+    moKhoa_(lock);
   }
   return out;
 }
@@ -390,8 +415,7 @@ function claim_(b) {
   const bai = id_(b.bai), buoi = id_(b.buoi), cid = id_(b.clientId);
   if (b.release) checkPin_(b.pin);
   const props = PropertiesService.getScriptProperties(), pk = "claim|" + bai + "|" + buoi;
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  const lock = khoa_();
   try {
     const cl = claims_(bai, buoi);
     if (b.release) { delete cl[cid]; props.setProperty(pk, JSON.stringify(cl)); return {}; }
@@ -400,7 +424,7 @@ function claim_(b) {
     cl[cid] = [m, Date.now()];
     props.setProperty(pk, JSON.stringify(cl));
   } finally {
-    lock.releaseLock();
+    moKhoa_(lock);
   }
   return loadGroup_(bai, buoi, cid, b.m);
 }
@@ -427,12 +451,12 @@ function logBuoi_(b) {
   const m = /^([6-9])([A-Z][A-Z0-9]*)/.exec(buoi), km = /^tin([6-9])/.exec(bai);
   const lop = m ? m[1] + m[2] : "", khoi = m ? m[1] : (km ? km[1] : "");
   const key = "bd|" + gv + "|" + bai + "|" + buoi + "|" + ngay;
-  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  const lock = khoa_();
   try {
     const sh = sheet_(SHEET_BD, BD_HEADERS), r = findRow_(sh, key);
     const row = [key, safe_(gv), bai, buoi, lop, khoi, ngay, now];
     if (r) sh.getRange(r, 8).setValue(now); else sh.appendRow(row);
-  } finally { lock.releaseLock(); }
+  } finally { moKhoa_(lock); }
 }
 function buoiDay_() {
   const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_BD);
@@ -520,8 +544,7 @@ function getReveal_(bai, buoi) {
 function setReveal_(bai, buoi, rev) {
   const clean = {};
   Object.keys(rev || {}).slice(0, 200).forEach(k => { if (ID_RE.test(k)) clean[k] = !!rev[k]; });
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  const lock = khoa_();
   try {
     const sh = sheet_(SHEET_CHOT, CHOT_HEADERS);
     const key = bai + "|" + buoi;
@@ -532,7 +555,7 @@ function setReveal_(bai, buoi, rev) {
     CacheService.getScriptCache().put("rev|" + key, JSON.stringify(clean), CACHE_S);
     hot_(bai, buoi);
   } finally {
-    lock.releaseLock();
+    moKhoa_(lock);
   }
 }
 
@@ -615,8 +638,7 @@ function react_(b) {
   const bai = id_(b.bai), buoi = id_(b.buoi), task = id_(b.task), from = id_(b.clientId), to = id_(b.to);
   if (from === to) throw new Error("Em không tự bình chọn bài của mình được");
   banOpen_(bai, buoi, task);
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  const lock = khoa_();
   try {
     const sh = sheet_(SHEET_BAN, BAN_HEADERS);
     const key = [bai, buoi, task, from, to].join("|");
@@ -633,15 +655,14 @@ function react_(b) {
     bumpVer_(bai, buoi);
     return { like: !!row[8], text: unq_(row[9]) };
   } finally {
-    lock.releaseLock();
+    moKhoa_(lock);
   }
 }
 
 /* Giáo viên ẩn / hiện lại một nhận xét của học sinh */
 function banHide_(b) {
   const bai = id_(b.bai), buoi = id_(b.buoi), task = id_(b.task), from = id_(b.from), to = id_(b.to);
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  const lock = khoa_();
   try {
     const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_BAN);
     const r = sh ? findRow_(sh, [bai, buoi, task, from, to].join("|")) : 0;
@@ -649,7 +670,7 @@ function banHide_(b) {
     sh.getRange(r, 11).setValue(b.hide ? 1 : "");
     CacheService.getScriptCache().remove("ban|" + bai + "|" + buoi);
   } finally {
-    lock.releaseLock();
+    moKhoa_(lock);
   }
 }
 
@@ -668,8 +689,7 @@ function chuyenDuLieuCu() {
   const ss = SpreadsheetApp.getActive();
   const old = ss.getSheetByName(SHEET_CU);
   if (!old || old.getLastRow() < 2) { Logger.log("Không có dữ liệu cũ."); return; }
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  const lock = khoa_();
   try {
     const all = old.getRange(1, 1, old.getLastRow(), old.getLastColumn()).getValues();
     const head = all[0].map(String);
@@ -694,6 +714,6 @@ function chuyenDuLieuCu() {
     });
     old.setName(SHEET_CU + " (đã chuyển)");
   } finally {
-    lock.releaseLock();
+    moKhoa_(lock);
   }
 }

@@ -52,6 +52,8 @@ function judge(id, d){
   return {ok: false, text: "Nhóm cần bổ sung: câu trả lời còn thiếu ý về " + thieu.slice(0, 2).map(k => "“" + k.show + "”").join(", ") + (thieu.length > 2 ? "…" : ".") + " Nhóm xem lại rồi nộp lại nhé."};
 }
 
+/* Dấu của câu trả lời (giống dauBai trong hs.js), gắn vào "lai.<câu>" = "<thời điểm>.<dấu>" */
+function dauBai(id, d){ return (hash(JSON.stringify(["ans","mcq","sort","match","order"].map(f => d[f] && d[f][id] != null ? d[f][id] : null))) >>> 0).toString(36); }
 /* Danh sách cần gửi cho các câu ids. o.lai: nhóm sai phải làm lại; o.chiKhen: chỉ khen nhóm đúng */
 function plan(ids, o){
   const GV = window.GV, out = [], now = String(Date.now()); let dung = 0, sai = 0, bo = 0;
@@ -59,13 +61,13 @@ function plan(ids, o){
     const set = {}, nx = d.nx || {};
     ids.forEach(id => {
       if (!(d.sub && d.sub[id])) return;
-      const lai = nx["lai." + id], nopLai = lai && (d.t || 0) > +lai;
+      const lai = nx["lai." + id], dau = dauBai(id, d), [lt, ld] = String(lai || "").split("."), nopLai = !!lai && (ld ? ld !== dau : (d.t || 0) > +lt);
       if (o.chiKhen) { const j = judge(id, d); if (j.ok && !nx["like." + id]) { set["like." + id] = "Thích"; dung++; } return; }
       if (nx[id] && !nopLai) return;           /* thầy cô đã nhận xét, nhóm chưa nộp lại: giữ nguyên */
       const j = judge(id, d); if (j.ok == null) { bo++; return; }
       set[id] = j.text;
       if (j.ok) { dung++; if (!nx["like." + id]) set["like." + id] = "Thích"; if (lai) set["lai." + id] = ""; }
-      else { sai++; if (o.lai || nopLai) set["lai." + id] = now; }
+      else { sai++; if (o.lai || nopLai) set["lai." + id] = now + "." + dau; }
     });
     if (Object.keys(set).length) out.push({cid: d.clientId, set});
   });
@@ -79,7 +81,7 @@ async function run(ids, o, msg){
     if (!p.list.length) { msg(o && o.chiKhen ? "Không còn nhóm làm đúng nào chưa được khen." : "Mọi bài đã nộp đều đã có nhận xét." + (p.bo ? " (" + p.bo + " bài tự luận chưa có từ khoá: thầy cô nhận xét tay)" : "")); return; }
     msg("Đang gửi cho " + p.list.length + " nhóm…");
     await window.GV.commentMany(p.list, (i, n) => msg("Đang gửi " + i + "/" + n + "…"));
-    msg("✓ Đã gửi cho " + p.list.length + " nhóm" + (o && o.chiKhen ? " (khen " + p.dung + ")" : ": " + p.dung + " đúng, " + p.sai + " cần sửa" + (o && o.lai && p.sai ? " (đã yêu cầu làm lại)" : "")) + (p.bo ? " · " + p.bo + " bài cần thầy cô xem" : "") + ".");
+    msg("✓ Đã gửi cho " + p.list.length + " nhóm" + (o && o.chiKhen ? " (khen " + p.dung + ")" : ": " + p.dung + " đúng, " + p.sai + " cần sửa" + (o && o.lai && p.sai ? " (đã mời sửa lại)" : "")) + (p.bo ? " · " + p.bo + " bài cần thầy cô xem" : "") + ".");
   } catch (e) { msg("Chưa gửi được: " + (e.message || e)); }
   finally { busy = false; }
 }
@@ -96,7 +98,7 @@ const autoOn = () => ls("cham-tu-dong") === "1", laiOn = () => ls("cham-lai") !=
 let autoT = null;
 document.addEventListener("gv-update", () => {
   if (!autoOn() || !window.GV || !window.GV.ready()) return;
-  clearTimeout(autoT); autoT = setTimeout(() => run(Object.keys(TASKS), {lai: laiOn()}, m => { const s = document.querySelectorAll(".cn-msg"); s.forEach(x => x.textContent = "🤖 " + m); }), 1500);
+  clearTimeout(autoT); autoT = setTimeout(() => run(Object.keys(TASKS), {lai: laiOn()}, m => { const s = document.querySelectorAll(".cn-msg"); s.forEach(x => x.textContent = "🤖 " + m); }), 4000);
 });
 
 /* Thanh nút đặt trên bảng thống kê / khung "Lớp trả lời" */
@@ -104,7 +106,7 @@ function bar(ids){
   const w = document.createElement("div"); w.className = "cn-bar";
   w.innerHTML = '<b>⚡ Chấm nhanh</b>'
     + '<button class="btn primary" type="button" data-cn="auto" title="Mỗi nhóm nhận lời nhận xét riêng theo kết quả; nhóm đúng được khen. Nhóm đã có nhận xét thì giữ nguyên.">⚡ Nhận xét tự động cả lớp</button>'
-    + '<label title="Nhóm làm sai: máy học sinh mở lại câu để sửa và nộp lại; nộp lại đúng sẽ được khen khi chạy lại hoặc bật Tự động"><input type="checkbox" data-cn="lai"' + (laiOn() ? " checked" : "") + "> 🔁 Nhóm sai làm lại</label>"
+    + '<label title="Nhóm làm sai: bài vẫn tính là đã nộp, máy học sinh hiện lời mời sửa; nộp lại đúng sẽ được khen khi chạy lại hoặc bật Tự động"><input type="checkbox" data-cn="lai"' + (laiOn() ? " checked" : "") + "> 🔁 Nhóm sai làm lại</label>"
     + '<button class="btn" type="button" data-cn="khen">⭐ Khen mọi nhóm làm đúng</button>'
     + '<span class="cn-kl"><select data-cn="klm" aria-label="Lời khen cả lớp">' + KHEN_LOP.map((x, i) => '<option value="' + i + '">' + esc(x) + "</option>").join("") + '</select><button class="btn" type="button" data-cn="kl">🎉 Khen cả lớp</button></span>'
     + '<label title="Bài mới nộp / nộp lại được nhận xét ngay, không cần bấm"><input type="checkbox" data-cn="tu"' + (autoOn() ? " checked" : "") + "> 🤖 Tự động cho bài mới nộp</label>"

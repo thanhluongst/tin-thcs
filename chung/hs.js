@@ -326,6 +326,7 @@ document.querySelectorAll("[data-task]").forEach(slot => {
     const g = rev ? grade(id, S) : null;
     if (err) { st.textContent = err; st.className = "status bad"; }
     else if (g) { st.textContent = g.ok ? "Chính xác!" : (t.type === "mcq" || t.type === "order" ? "Chưa đúng, xem phần chốt." : "Đúng " + g.right + "/" + g.total + ". Xem các dòng màu đỏ."); st.className = "status " + (g.ok ? "ok" : "bad"); }
+    else if (sub && !rev && mode === "online" && moiSua(id)) { st.textContent = "✅ Bài đã nộp. 🔁 Thầy cô mời nhóm xem lại: đọc nhận xét, bấm “Sửa câu trả lời” rồi nộp lại."; st.className = "status bad"; }
     else if (sub) { st.textContent = rev ? "Đã nộp" : (T ? "Đã nộp" : "Đã nộp. Chờ thầy cô nhận xét và chốt."); st.className = "status ok"; }
     else { st.textContent = ""; st.className = "status"; }
     kb.box.hidden = !rev;
@@ -587,8 +588,8 @@ function renderDash(){
 /* ================= BUỔI HỌC TRỰC TUYẾN (Google Sheets) ================= */
 function stamp(){ return new Date().toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"}); }
 /* Gửi bài lên Google Sheets. Lớp tới 50 máy dùng chung một Apps Script nên gửi tiết kiệm:
-   bấm Nộp / Sửa → gửi ngay (0,3 giây); đang gõ nháp → gửi tối đa mỗi 8 giây; không đổi gì thì không gửi;
-   lỗi mạng hoặc máy chủ bận → thử lại sau 15, 30, 60 giây (cộng thêm vài giây ngẫu nhiên để các máy không dồn cùng lúc). */
+   bấm Nộp / Sửa → gửi ngay (0,3 giây); đang gõ nháp → gửi tối đa mỗi 20–25 giây; không đổi gì thì không gửi;
+   lỗi mạng hoặc máy chủ bận → thử lại sau 4, 8, 16… tối đa 60 giây (cộng thêm vài giây ngẫu nhiên để các máy không dồn cùng lúc). */
 function makeWriter(){
   let timer = null, due = 0, busy = false, again = false, retry = null, fails = 0, lastSig = "", lastSub = -1;
   async function flush(){
@@ -607,7 +608,7 @@ function makeWriter(){
       if (window.TucThi) window.TucThi.send(window.TucThi.path(window.LESSON.id, S.session, "nop"), Date.now());   /* báo trang giáo viên tải ngay */
     } catch(e) {
       fails++;
-      const wait = Math.min(60000, 15000 * Math.pow(2, fails - 1)) + Math.random() * 5000;
+      const wait = Math.min(60000, 4000 * Math.pow(2, fails - 1)) + Math.random() * 4000;
       setSync("Chưa gửi được (" + e.message + "). Bài vẫn lưu trên máy, trang tự gửi lại sau " + Math.round(wait / 1000) + " giây.");
       clearTimeout(retry); retry = setTimeout(flush, wait);
     }
@@ -615,7 +616,7 @@ function makeWriter(){
   }
   return {
     queue(){
-      const urgent = countSub(S) !== lastSub, at = Date.now() + (urgent ? 300 : 8000);
+      const urgent = countSub(S) !== lastSub, at = Date.now() + (urgent ? 300 : 20000 + Math.random() * 5000);
       if (timer && due <= at) return;            // đã hẹn gửi sớm hơn: giữ lịch cũ
       clearTimeout(timer); due = at; timer = setTimeout(flush, at - Date.now());
     },
@@ -624,6 +625,12 @@ function makeWriter(){
 }
 
 let pollTimer = null, hot = false;
+/* Dấu của câu trả lời (giống dauBai trong cham-nhanh.js): lời mời sửa chỉ áp dụng cho đúng câu trả lời thầy cô đã chấm, nhóm đã sửa thì bỏ qua */
+function dauBai(id, d){
+  const s = JSON.stringify(["ans","mcq","sort","match","order"].map(f => d[f] && d[f][id] != null ? d[f][id] : null));
+  let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36);
+}
+function moiSua(id, nx){ const v = String((nx || NX)["lai." + id] || ""); if (!v) return false; const dau = v.split(".")[1]; return !dau || dau === dauBai(id, S); }
 function applyStatus(rev, nx, ban){
   const banNew = JSON.stringify(ban || {}) !== JSON.stringify(BAN);
   const fresh = banNew || JSON.stringify(rev) !== JSON.stringify(REV) || JSON.stringify(nx) !== JSON.stringify(NX);
@@ -631,16 +638,16 @@ function applyStatus(rev, nx, ban){
   const changedKeys = Object.keys(nx).filter(k => nx[k] !== NX[k]);
   const newLike = changedKeys.some(k => k.indexOf("like.") === 0), newNx = changedKeys.some(k => k.indexOf("like.") !== 0);
   const banMore = Object.keys(ban || {}).some(k => { const a = ban[k], b = BAN[k] || {n: 0, cm: []}; return a.n > b.n || (a.cm || []).length > (b.cm || []).length; });
-  /* 🔁 Thầy cô yêu cầu làm lại câu nào: mở lại câu đó để nhóm sửa và nộp lại (mỗi yêu cầu chỉ mở một lần) */
+  /* 🔁 Thầy cô mời sửa câu nào: bài đã nộp VẪN GIỮ là đã nộp, chỉ hiện lời mời; nhóm tự bấm "Sửa câu trả lời" (mỗi yêu cầu chỉ báo một lần) */
   S.laiDa = S.laiDa || {}; const redo = [];
   Object.keys(nx).forEach(k => { if (k.indexOf("lai.") !== 0) return; const id = k.slice(4);
-    if (!TASKS[id] || S.laiDa[id] === nx[k]) return; S.laiDa[id] = nx[k]; if (S.sub[id]) { S.sub[id] = false; redo.push(id); } });
+    if (!TASKS[id] || S.laiDa[id] === nx[k]) return; S.laiDa[id] = nx[k]; if (S.sub[id] && moiSua(id, nx)) redo.push(id); });
   /* 🔄 Thầy cô bấm "Cho chọn lại": mở khoá để máy này chọn lại tên / nhóm */
   const moDoi = nx.doiten && S.doiDa !== nx.doiten; if (moDoi) { S.doiDa = nx.doiten; S.moDoi = true; saveLocal(); }
   /* 🎉 Thầy cô khen cả lớp */
   const kl = Object.keys(rev || {}).find(k => /^kl\.\d+\./.test(k) && rev[k] && !REV[k]);
   REV = rev; NX = nx; BAN = ban || {}; renderAll(); celebrateNew();
-  if (redo.length) { changed(); setSync("🔁 Thầy cô yêu cầu nhóm em xem lại và nộp lại: " + redo.map(id => TASKS[id].label || id).join(", ") + ". Đọc nhận xét dưới câu hỏi nhé.");
+  if (redo.length) { saveLocal(); setSync("🔁 Bài đã nộp rồi. Thầy cô mời nhóm em xem lại: " + redo.map(id => TASKS[id].label || id).join(", ") + ". Đọc nhận xét, bấm Sửa câu trả lời rồi nộp lại nhé.");
     const e = document.querySelector('[data-task="' + redo[0] + '"]'); if (e) e.scrollIntoView({behavior: "smooth", block: "center"}); return; }
   const lanDau = !applyStatus.da; applyStatus.da = true;   /* lần đầu nhận chốt sau khi vào buổi: không bắn lại lời khen cũ */
   if (kl && !lanDau && window.Khen && window.Khen.lop) {
@@ -684,8 +691,9 @@ async function pollReveal(){
     applyStatus(st.rev, st.nx, st.ban || {});
   } catch(e) { setSync("Chưa nhận được phần chốt (" + e.message + ")."); }
   clearTimeout(pollTimer);
-  /* thầy cô đang khen / nhận xét / chốt (máy chủ báo "hot" trong 3 phút): hỏi mỗi 2–3 giây; còn lại 6–9 giây */
-  pollTimer = setTimeout(pollReveal, hot ? 2000 + Math.random() * 1000 : 6000 + Math.random() * 3000);
+  /* thầy cô đang khen / nhận xét / chốt (máy chủ báo "hot" trong 3 phút): hỏi mỗi 2–5 giây; còn lại 6–9 giây.
+     Có kênh tức thì thì tin đã đẩy tới ngay, chỉ hỏi thưa (6–9 / 12–15 giây) để dành sức máy chủ cho việc nộp bài */
+  pollTimer = setTimeout(pollReveal, (FAST.subs.length ? (hot ? 6000 : 12000) : (hot ? 2000 : 6000)) + Math.random() * 3000);
 }
 
 let RESUME = null;   /* bài cũ vừa nhận ở "Học tiếp buổi trước": gộp vào trước khi gửi lần đầu */
