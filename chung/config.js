@@ -3,7 +3,7 @@
    API_URL: "https://script.google.com/macros/s/AKfycb.../exec"
    Để trống thì trang chạy chế độ thử (dữ liệu chỉ nằm trong trình duyệt của máy đang dùng). */
 window.APP_CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbwhZ-0cAFv6JyUd2AwiQDUnfsmRx-Lct-oaSiRbdfwayhJQ8_Ln3-JohAfe1Idtfrfl/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbzBwq9IwDJijHRT430xilJqaeB-Yzwz_BQ3nFWdj8T1I2Mh2UkJ-HR0_xtbYbvWRSkD/exec",
   /* Địa chỉ Firebase Realtime Database, ví dụ "https://tin-thcs-1234-default-rtdb.asia-southeast1.firebasedatabase.app".
      Có thì lời khen, nhận xét, chốt đáp án và bài vừa nộp hiện gần như ngay (dưới 1 giây). Để trống thì tắt. */
   FIREBASE_URL: "https://gen-lang-client-0957457348-default-rtdb.asia-southeast1.firebasedatabase.app"
