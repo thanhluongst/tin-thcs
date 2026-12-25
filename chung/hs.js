@@ -597,13 +597,14 @@ function makeWriter(){
     if (mode !== "online") return;
     if (busy) { again = true; return; }
     const data = {ans: S.ans, sub: S.sub, mcq: S.mcq, sort: S.sort, match: S.match, order: S.order};
-    const sig = JSON.stringify([S.session, S.name || "", data]);
+    const sig = JSON.stringify([S.session, S.name || "", data]), chuoi = JSON.stringify(data), goi = {buoi: S.session, group: S.name || ""};
     if (sig === lastSig) return;
     busy = true; setSync("Đang gửi bài…");
     try {
       const sub = countSub(S);
       await API.submit({bai: window.LESSON.id, buoi: S.session, clientId: S.clientId, group: S.name || "", sub, data, cols: window.LESSON.summary(S)});
       lastSig = sig; lastSub = sub; fails = 0;
+      const dx = dauGui({buoi: goi.buoi, group: goi.group, data: JSON.parse(chuoi)}); if (S.session === goi.buoi) { S.daGui = dx; saveLocal(); }
       clearTimeout(retry); setSync("Đã gửi lúc " + stamp());
       if (window.TucThi) window.TucThi.send(window.TucThi.path(window.LESSON.id, S.session, "nop"), Date.now());   /* báo trang giáo viên tải ngay */
     } catch(e) {
@@ -624,6 +625,69 @@ function makeWriter(){
   };
 }
 
+/* ================= RỜI PHÒNG: máy dùng chung cho nhiều lớp =================
+   Hết tiết (thầy cô bấm "Cho cả lớp rời phòng" → khoá "roi.<thời điểm>" trong phần chốt) hoặc mở link có mã buổi khác:
+   phần chưa gửi được cất vào S.guiNot và gửi nốt ở nền (kể cả sau khi tải lại trang), rồi máy sạch tên + bài của lớp cũ. */
+function goiGui(){ return {buoi: S.session, group: S.name || "", data: {ans: S.ans, sub: S.sub, mcq: S.mcq, sort: S.sort, match: S.match, order: S.order}}; }
+function dauGui(g){ const s = JSON.stringify([g.buoi, g.group, g.data]); let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + "." + s.length; }
+const dangOBuoi = () => !!S.session && String(S.active).indexOf("on:") === 0;
+function catGuiNot(){
+  if (!dangOBuoi()) return;
+  const g = goiGui(); if (dauGui(g) === S.daGui) return;
+  if (!S.t && !countSub(S)) return;   /* chưa làm gì thì không cần gửi */
+  S.guiNot = (S.guiNot || []).concat([clone({bai: window.LESSON.id, buoi: g.buoi, clientId: S.clientId, group: g.group, sub: countSub(S), data: g.data, cols: window.LESSON.summary(S), luc: S.t || Date.now()})]);
+}
+let dangGuiNot = false;
+async function guiNot(){
+  if (dangGuiNot) return; dangGuiNot = true;
+  for (let loi = 0; S.guiNot && S.guiNot.length && loi < 15;) {
+    const p = S.guiNot[0];
+    try {
+      /* để lâu mới gửi được: nhóm có thể đã làm tiếp ở máy khác, bài trên lớp mới hơn thì không ghi đè */
+      const cu = Date.now() - p.luc > 600000 ? (await API.roster(p.bai, p.buoi)).find(x => x.cid === p.clientId) : null;
+      if (!(cu && cu.t >= p.luc)) {
+        await API.submit({bai: p.bai, buoi: p.buoi, clientId: p.clientId, group: p.group, sub: p.sub, data: p.data, cols: p.cols});
+        if (window.TucThi) window.TucThi.send(window.TucThi.path(p.bai, p.buoi, "nop"), Date.now());
+      }
+      S.guiNot = S.guiNot.filter(x => x !== p); saveLocal(); loi = 0;
+    } catch (e) { loi++; await new Promise(r => setTimeout(r, Math.min(60000, 3000 * Math.pow(2, loi)) + Math.random() * 4000)); }
+  }
+  dangGuiNot = false;
+}
+/* Xoá tên + bài của buổi cũ khỏi máy (chỉ trạng thái, chưa vẽ lại) */
+function donMay(){
+  catGuiNot();
+  clearTimeout(pollTimer); myWriter = null; mode = "local"; REV = {}; NX = {}; BAN = {}; RESUME = null; fastOff();
+  const cu = S, bo = cu.localActive || "g1", groups = {};
+  Object.keys(cu.groups).forEach(k => { if (k[0] === "g" && k !== bo) groups[k] = cu.groups[k]; });
+  S = Object.assign(fresh(), {groups, active: /^g\d+$/.test(bo) ? bo : "g1", ngroups: cu.ngroups, rev: cu.rev, note: cu.note, mayId: cu.mayId, daNhan: cu.daNhan, guiNot: cu.guiNot, session: "",
+    clientId: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)});   /* mã mới: lớp sau không bao giờ ghi đè bài lớp trước */
+  S.name = "Nhóm " + gNum(S.active);
+  nm.value = ""; delete nm.dataset.touched; nm.readOnly = false; $("buoi").value = "";
+  saveLocal();
+}
+/* Thầy cô cho cả lớp rời phòng */
+function roiPhong(){
+  const ten = S.name, buoi = S.session;
+  donMay();
+  try { const u = new URL(location.href); ["buoi", "tiep", "tu", "ten"].forEach(k => u.searchParams.delete(k)); history.replaceState(null, "", u); } catch(e) {}   /* bấm F5 không vào lại buổi cũ */
+  document.querySelectorAll(".tiep-nen").forEach(x => x.remove());
+  revEvt(); renderAll(); setSync("Đã rời buổi " + buoi + ".");
+  const box = el("div", {class: "tiep-nen", role: "dialog", "aria-modal": "true", "aria-label": "Đã rời phòng học"});
+  box.innerHTML = '<div class="tiep-hop"><h2>🚪 Buổi học đã kết thúc</h2><p>Thầy cô đã cho cả lớp rời phòng. Máy đã đóng bài của <b>' + esc(ten || "em") + "</b> (buổi <b>" + esc(buoi) + '</b>).</p><p>Lớp sau: mở link mới của thầy cô, hoặc bấm nút dưới rồi nhập tên và mã buổi mới.</p><div class="row"><button class="btn primary" type="button">Vào buổi học mới</button></div></div>';
+  document.body.appendChild(box);
+  const b = box.querySelector("button"); b.onclick = () => { box.remove(); window.scrollTo({top: 0}); nm.focus(); }; b.focus();
+  setTimeout(guiNot, Math.random() * 3000);   /* rải ra để cả lớp không gửi cùng một lúc */
+}
+/* Khoá "roi.<thời điểm>" mới → rời phòng. Vừa tự bấm vào buổi (mã cũ dùng lại cho tiết sau) thì khoá đang có là của tiết trước: chỉ ghi nhớ. */
+function xemRoi(rev){
+  if (LAN || !dangOBuoi()) return false;
+  const k = Object.keys(rev || {}).filter(x => /^roi\.\d+$/.test(x) && rev[x]).sort().pop() || "";
+  if (S.vaoMoi) { if (k) S.roiDa = k; if (Date.now() - (S.vaoLuc || 0) > 30000) S.vaoMoi = false; saveLocal(); return false; }
+  if (!k || k <= (S.roiDa || "")) return false;
+  roiPhong(); return true;
+}
+
 let pollTimer = null, hot = false;
 /* Dấu của câu trả lời (giống dauBai trong cham-nhanh.js): lời mời sửa chỉ áp dụng cho đúng câu trả lời thầy cô đã chấm, nhóm đã sửa thì bỏ qua */
 function dauBai(id, d){
@@ -632,6 +696,7 @@ function dauBai(id, d){
 }
 function moiSua(id, nx){ const v = String((nx || NX)["lai." + id] || ""); if (!v) return false; const dau = v.split(".")[1]; return !dau || dau === dauBai(id, S); }
 function applyStatus(rev, nx, ban){
+  if (xemRoi(rev)) return;
   const banNew = JSON.stringify(ban || {}) !== JSON.stringify(BAN);
   const fresh = banNew || JSON.stringify(rev) !== JSON.stringify(REV) || JSON.stringify(nx) !== JSON.stringify(NX);
   if (!fresh) return;
@@ -681,16 +746,19 @@ function fastOff(){ FAST.subs.forEach(x => x.close()); FAST.subs = []; FAST.key 
 document.addEventListener("visibilitychange", () => { if (!document.hidden && mode === "online" && S.session) pollReveal(); });
 async function pollReveal(){
   if (mode !== "online") return;
+  const ses = S.session, cid = S.clientId;
   try {
-    const st = await API.getStatus(window.LESSON.id, S.session, S.clientId);
+    const st = await API.getStatus(window.LESSON.id, ses, cid);
+    if (mode !== "online" || S.session !== ses || S.clientId !== cid) return;   /* đã rời / đổi buổi trong lúc chờ */
     hot = !!st.hot;
     /* tin đẩy tức thì mới hơn máy chủ (thầy cô vừa bấm, Sheet chưa ghi xong): giữ tin đẩy 20 giây để không nháy đi nháy lại */
     if (FAST.nx && Date.now() - FAST.nxT < 20000) st.nx = FAST.nx;
     /* phần chốt / dẫn dắt: tin tức thì luôn là bản mới nhất thầy cô gửi; Sheet lưu chậm nên không được ghi đè (tránh nhảy ngược hoạt động) */
     if (FAST.rev) st.rev = FAST.rev;
     applyStatus(st.rev, st.nx, st.ban || {});
-  } catch(e) { setSync("Chưa nhận được phần chốt (" + e.message + ")."); }
+  } catch(e) { if (mode === "online") setSync("Chưa nhận được phần chốt (" + e.message + ")."); }
   clearTimeout(pollTimer);
+  if (mode !== "online") return;
   /* thầy cô đang khen / nhận xét / chốt (máy chủ báo "hot" trong 3 phút): hỏi mỗi 2–5 giây; còn lại 6–9 giây.
      Có kênh tức thì thì tin đã đẩy tới ngay, chỉ hỏi thưa (6–9 / 12–15 giây) để dành sức máy chủ cho việc nộp bài */
   pollTimer = setTimeout(pollReveal, (FAST.subs.length ? (hot ? 6000 : 12000) : (hot ? 2000 : 6000)) + Math.random() * 3000);
@@ -730,6 +798,7 @@ function joinSession(){
   S.active = k;
   GF.forEach(f => S[f] = clone(g[f]));
   S.name = name; nm.value = name;
+  S.vaoMoi = true; S.vaoLuc = Date.now(); S.roiDa = ""; S.daGui = "";
   REV = {}; NX = {}; BAN = {}; applyStatus.da = false; revEvt();
   goOnline();
 }
@@ -752,10 +821,16 @@ async function vaoBuoi(){
 }
 $("join-go").addEventListener("click", vaoBuoi);
 $("buoi").addEventListener("keydown", e => { if (e.key === "Enter") vaoBuoi(); });
-$("leave").addEventListener("click", leaveSession);
+/* Tự bấm "Rời buổi học": gửi nốt phần chưa gửi, bỏ tên cũ để bạn ngồi sau không vào nhầm tên */
+$("leave").addEventListener("click", () => {
+  catGuiNot(); leaveSession();
+  S.name = "Nhóm " + gNum(S.active); nm.value = ""; delete nm.dataset.touched; $("buoi").value = ""; saveLocal(); renderAll(); guiNot();
+});
 
 /* Link có ?buoi=MÃ thì điền sẵn mã buổi học */
 const qBuoi = API.normSession(new URLSearchParams(location.search).get("buoi") || "");
+/* Mã trên link luôn được ưu tiên: máy còn ở buổi khác (lớp trước chưa thoát) thì tự rời buổi đó, không vào lại nữa */
+if (qBuoi && !LAN && !API.demo && dangOBuoi() && S.session !== qBuoi) donMay();
 if (qBuoi) $("buoi").value = qBuoi;
 /* Link có ?ten=… (phần mềm Quản lý phòng máy mở bài cho từng máy) thì điền sẵn tên học sinh */
 const qTen = (new URLSearchParams(location.search).get("ten") || "").replace(/[<>]/g, "").trim().slice(0, 60);
@@ -783,11 +858,12 @@ function hocTiep(){
   const ds = box.querySelector(".tiep-ds"), msg = box.querySelector(".tiep-msg");
   const dong = () => box.remove();
   box.querySelector("[data-moi]").onclick = () => { dong(); $("buoi").value = qBuoi; setSync("Nhập tên nhóm rồi bấm Vào buổi học."); nm.focus(); };
+  const khoa = x => x.claimed && x.cid !== S.clientId && (S.daNhan || []).indexOf(x.cid) < 0;
   const ve = async () => {
     try { const L = await API.roster(window.LESSON.id, qTu);
       L.sort((a, b) => String(a.group).localeCompare(String(b.group), "vi", {numeric: true}));
-      ds.innerHTML = L.length ? L.map(x => '<button type="button" class="tiep-ten" data-cid="' + esc(x.cid) + '"' + (x.claimed && x.cid !== S.clientId ? " disabled" : "") + "><b>" + esc(x.group || "(chưa có tên)") + "</b><span>"
-        + (x.claimed && x.cid !== S.clientId ? "đang dùng ở máy khác" : "đã nộp " + x.n + "/" + TASK_IDS.length + " câu") + "</span></button>").join("") : "<p>Buổi này chưa có nhóm nào làm. Em vào như bạn mới nhé.</p>";
+      ds.innerHTML = L.length ? L.map(x => '<button type="button" class="tiep-ten" data-cid="' + esc(x.cid) + '"' + (khoa(x) ? " disabled" : "") + "><b>" + esc(x.group || "(chưa có tên)") + "</b><span>"
+        + (khoa(x) ? "đang dùng ở máy khác" : "đã nộp " + x.n + "/" + TASK_IDS.length + " câu") + "</span></button>").join("") : "<p>Buổi này chưa có nhóm nào làm. Em vào như bạn mới nhé.</p>";
       ds.querySelectorAll("[data-cid]").forEach(b => b.onclick = () => chon(b.dataset.cid, b));
     } catch (e) { ds.textContent = "Chưa tải được danh sách: " + e.message; } };
   const chon = async (cid, b) => {
@@ -796,6 +872,7 @@ function hocTiep(){
     try {
       const j = await API.claim(window.LESSON.id, qTu, cid, S.mayId);
       if (S.session && String(S.active).indexOf("on:") === 0) leaveSession();
+      S.daNhan = (S.daNhan || []).filter(x => x !== cid).concat([cid]).slice(-60);   /* tên máy này đã nhận: tiết sau vẫn mở lại được */
       S.clientId = cid; S.name = (j && j.group) || b.querySelector("b").textContent; nm.value = S.name; nm.dataset.touched = "1";
       RESUME = (j && j.found && j.data) || null; S.laiDa = {};
       $("buoi").value = qBuoi; joinSession(); dong();
@@ -818,7 +895,15 @@ else if (qTen && qBuoi && !API.demo && !(S.session === qBuoi && String(S.active)
 }
 else if (S.session && String(S.active).indexOf("on:") === 0) {
   if (API.demo) leaveSession();
-  else { $("buoi").value = S.session; goOnline(); }
+  else {
+    const vao = () => { $("buoi").value = S.session; goOnline(); }, cuoi = Math.max(S.t || 0, S.vaoLuc || 0);
+    /* để lâu không dùng (đã sang tiết khác): hỏi có đúng nhóm không rồi mới vào lại */
+    if (cuoi && Date.now() - cuoi > 40 * 60000) xacNhan(S.name + " (buổi " + S.session + ")").then(ok => {
+      if (ok) { S.vaoLuc = Date.now(); saveLocal(); vao(); return; }
+      donMay(); if (qBuoi) $("buoi").value = qBuoi; renderAll(); guiNot(); if (qTiep) hocTiep(); else { setSync("Nhập tên nhóm và mã buổi rồi bấm Vào buổi học."); nm.focus(); } });
+    else vao();
+  }
 }
 else if (qBuoi && !API.demo) setSync("Nhập tên nhóm rồi bấm Vào buổi học.");
+if (S.guiNot && S.guiNot.length && !API.demo) setTimeout(guiNot, Math.random() * 3000);
 })();

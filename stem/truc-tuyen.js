@@ -46,6 +46,7 @@
   var ON = S.on && S.on.cid ? S.on : null;          // {buoi, cid, ten, luc: lần lưu lên lớp gần nhất, hd: lần sửa gần nhất}
   var choXacNhan = false, dangLuu = false, loiLuu = "", chuKy = "", henLuu = null;
 
+  function dau32(t) { var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + "." + t.length; }   // dấu của bản đã lưu lên lớp
   function banSao() { var o = {}; Object.keys(S).forEach(function (k) { if (k !== "on") o[k] = S[k]; }); return JSON.parse(JSON.stringify(o)); }
   function goi() {
     var htc = null; try { htc = G.cham ? G.cham() : null; } catch (e) {}   // chấm lại trước khi lấy bản sao bài làm
@@ -79,7 +80,7 @@
     dangLuu = true; veDau();
     return API.submit({ bai: BAI, buoi: ON.buoi, clientId: ON.cid, group: ON.ten, sub: 1, data: g.data, cols: g.cols })
       .then(function () {
-        chuKy = g.sig; ON.luc = ON.hd = Date.now(); ON.chuaLuu = JSON.stringify(banSao()) !== g.sig; loiLuu = ""; G.luu();
+        chuKy = g.sig; ON.dau = dau32(g.sig); ON.luc = ON.hd = Date.now(); ON.chuaLuu = JSON.stringify(banSao()) !== g.sig; loiLuu = ""; G.luu();
         if (baoNhom && T) T.send(T.path(BAI, ON.buoi, "nop"), Date.now());
         if (baoNhom) bao("☁️ Đã lưu bài của nhóm lên lớp.");
         return true;
@@ -104,7 +105,7 @@
   function moBai(r, buoi, cid, ten) {
     var st = r.data && r.data.luu;
     if (!st) { bao("Bài trên lớp chưa có dữ liệu để mở lại."); return; }
-    st.on = { buoi: buoi, cid: cid, ten: ten, luc: r.t || Date.now(), hd: Date.now() };
+    st.on = { buoi: buoi, cid: cid, ten: ten, luc: r.t || Date.now(), hd: Date.now(), vaoMoi: true, vao: Date.now(), roiDa: "" };
     st.nhom = st.nhom || {}; st.nhom.ten = ten;
     try { localStorage.setItem(G.KHOA, JSON.stringify(st)); sessionStorage.setItem("stem-vua-mo", gio(r.t, true)); } catch (e) { bao("Máy này không lưu được dữ liệu trình duyệt."); return; }
     location.reload();
@@ -112,6 +113,40 @@
   function boBaiTrenMay(thongBao) {
     try { localStorage.removeItem(G.KHOA); if (thongBao) sessionStorage.setItem("stem-thong-bao", thongBao); } catch (e) {}
     location.reload();
+  }
+
+  /* ---------- RỜI PHÒNG: hết tiết hoặc mở link có mã buổi khác ----------
+     Phần chưa lưu cất vào hàng chờ "stem-gui-not", gửi nốt ở nền (kể cả sau khi tải lại trang), rồi xoá bài của nhóm cũ khỏi máy. */
+  var HANG = "stem-gui-not", daRoi = false;
+  function docHang() { try { return JSON.parse(localStorage.getItem(HANG) || "[]") || []; } catch (e) { return []; } }
+  function catGuiNot(luc) {     // trả về false nếu không cất được (khi đó không được xoá bài)
+    if (!ON || (chuKy && JSON.stringify(banSao()) === chuKy)) return true;
+    try {
+      var g = goi(), h = docHang();
+      h.push({ luc: luc || Math.max(ON.hd || 0, ON.luc || 0) + 2000, p: { bai: BAI, buoi: ON.buoi, clientId: ON.cid, group: ON.ten, sub: 1, data: g.data, cols: g.cols } });
+      localStorage.setItem(HANG, JSON.stringify(h)); return true;
+    } catch (e) { loiLuu = e.message; return false; }
+  }
+  function guiNot(lan) {
+    var h = docHang(), x = h[0]; if (!x || lan > 15) return;
+    API.load(x.p.bai, x.p.buoi, x.p.clientId).then(function (r) {
+      if (r.found && (r.t || 0) >= x.luc) return;      // trên lớp đã có bản mới hơn: không ghi đè
+      return API.submit(x.p).then(function () { if (T) T.send(T.path(x.p.bai, x.p.buoi, "nop"), Date.now()); });
+    }).then(function () {
+      var c = docHang(); c.shift(); localStorage.setItem(HANG, JSON.stringify(c)); guiNot(0);
+    }).catch(function () { setTimeout(function () { guiNot(lan + 1); }, Math.min(60000, 3000 * Math.pow(2, lan)) + Math.random() * 4000); });
+  }
+  /* khoá "roi.<thời điểm>" thầy cô gửi. Vừa bấm vào lớp thì khoá đang có là của tiết trước: chỉ ghi nhớ */
+  function xemRoi(rev) {
+    if (daRoi) return true;
+    var k = Object.keys(rev).filter(function (x) { return /^roi\.\d+$/.test(x) && rev[x]; }).sort().pop() || "";
+    if (ON.vaoMoi) { if (k) ON.roiDa = k; if (Date.now() - (ON.vao || 0) > 30000) ON.vaoMoi = false; G.luu(); return false; }
+    if (!k || k <= (ON.roiDa || "")) return false;
+    if (!catGuiNot(Date.now())) { bao("Chưa cất được bài của nhóm: " + loiLuu); return false; }
+    daRoi = true; var ten = ON.ten; ON = null;
+    try { var u = new URL(location.href); ["buoi", "tiep", "tu"].forEach(function (q) { u.searchParams.delete(q); }); history.replaceState(null, "", u); } catch (e) {}
+    boBaiTrenMay("🚪 Thầy cô đã cho cả lớp rời phòng. Bài của " + ten + " đã đóng.");
+    return true;
   }
 
   /* ---------- giao diện đầu trang ---------- */
@@ -167,7 +202,7 @@
     }).then(function () { if (nut.isConnected) { nut.disabled = false; nut.textContent = "Vào lớp"; } });
   }
   function ganNhom(buoi, cid, ten, luuNgay) {
-    ON = S.on = { buoi: buoi, cid: cid, ten: ten, luc: 0, hd: Date.now() };
+    ON = S.on = { buoi: buoi, cid: cid, ten: ten, luc: 0, hd: Date.now(), vaoMoi: true, vao: Date.now(), roiDa: "" };
     G.luu(); chuKy = ""; veDau(); batDauLop();
     if (luuNgay) luuLop(true);
   }
@@ -225,7 +260,9 @@
 
   function taiTrangThai() {
     if (!ON || choXacNhan) return;
+    var cua = ON;
     API.getStatus(BAI, ON.buoi, ON.cid).then(function (st) {
+      if (ON !== cua || xemRoi(st.rev || {})) return;
       apKhoa(st.rev || {});
       var moi = VONG.filter(function (v) { return st.rev["ban." + v.task]; }).pop();   // vòng mở sau cùng trong danh sách
       var mo = !!moi, doi = moi && moi.task !== TASK;
@@ -370,9 +407,17 @@
     if (vm) setTimeout(function () { bao("📂 Đã mở bài của nhóm (lưu lúc " + vm + "). Làm tiếp nhé!"); }, 300);
     if (tb) setTimeout(function () { bao(tb); }, 300);
   } catch (e) {}
-  if (ON) chuKy = ON.luc && !ON.chuaLuu ? JSON.stringify(banSao()) : "";   // đã lưu hết: bài trên máy trùng bản trên lớp
+  if (ON) {
+    var sigMo = JSON.stringify(banSao());
+    if (!ON.dau && ON.luc && !ON.chuaLuu) { ON.dau = dau32(sigMo); G.luu(); }
+    chuKy = ON.luc && ON.dau === dau32(sigMo) ? sigMo : "";
+  }   // đã lưu hết: bài trên máy trùng bản trên lớp
+  /* Mã trên link luôn được ưu tiên: máy còn giữ bài của buổi khác (lớp trước chưa thoát) thì cất, xoá rồi mở lại trang cho nhóm mới */
+  var maLink = API.normSession(new URLSearchParams(location.search).get("buoi") || "");
+  if (ON && maLink && ON.buoi !== maLink && catGuiNot()) { ON = null; boBaiTrenMay(""); return; }
   veDau(); batDauLop(); kiemTraKhiMo();
   setInterval(kiemTraThayDoi, 15000);
+  if (docHang().length) setTimeout(function () { guiNot(0); }, Math.random() * 3000);
 
   /* ================= 3. CỔNG VÀO: Học sinh / Giáo viên · HỌC TIẾP ================= */
   var QS = new URLSearchParams(location.search);
@@ -383,6 +428,8 @@
     var m = document.createElement("div"); m.className = "ln-man"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", nhan);
     m.innerHTML = '<div class="ln-hop cong">' + html + "</div>"; document.body.appendChild(m); return m;
   }
+  /* tên máy này đã nhận ở tiết trước: tiết sau vẫn mở lại được */
+  function daNhan() { try { return JSON.parse(localStorage.getItem("stem-da-nhan") || "[]") || []; } catch (e) { return []; } }
   function datTen(ten) { var n = document.getElementById("n-ten"); if (n) { n.value = ten; n.dispatchEvent(new Event("input", { bubbles: true })); } S.nhom.ten = ten; G.luu(); }
 
   function congVao() {
@@ -423,7 +470,7 @@
       API.roster(BAI, qTu).then(function (L) {
         L.sort(function (a, b) { return String(a.group).localeCompare(String(b.group), "vi", { numeric: true }); });
         ds.innerHTML = L.length ? L.map(function (x) {
-          var khoa = x.claimed && !(ON && ON.cid === x.cid);
+          var khoa = x.claimed && !(ON && ON.cid === x.cid) && daNhan().indexOf(BAI + "|" + x.cid) < 0;
           return '<button type="button" class="tiep-ten" data-cid="' + esc(x.cid) + '"' + (khoa ? " disabled" : "") + "><b>" + esc(x.group || "(chưa có tên)") + "</b><span>" + (khoa ? "đang mở ở máy khác" : "bấm để làm tiếp") + "</span></button>";
         }).join("") : "<p>Buổi " + esc(qTu) + " chưa có nhóm nào. Vào như nhóm mới nhé.</p>";
         ds.querySelectorAll("[data-cid]").forEach(function (b) { b.onclick = function () { chon(b.dataset.cid, b.querySelector("b").textContent); }; });
@@ -433,7 +480,7 @@
       if (!confirm("Nhóm em là “" + ten + "”, đúng không?")) return;
       msg.style.color = "#475569"; msg.textContent = "Đang lấy lại bài…";
       m.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
-      API.claim(BAI, qTu, cid, mayId()).catch(function () {}).then(function () { return API.load(BAI, qTu, cid); }).then(function (r) {
+      API.claim(BAI, qTu, cid, mayId()).then(function () { try { localStorage.setItem("stem-da-nhan", JSON.stringify(daNhan().concat([BAI + "|" + cid]).slice(-60))); } catch (e) {} }).catch(function () {}).then(function () { return API.load(BAI, qTu, cid); }).then(function (r) {
         m.remove();
         if (r && r.found && r.data && r.data.luu) moBai(r, qBuoi, cid, r.group || ten);
         else { datTen(ten); ganNhom(qBuoi, cid, ten, true); }

@@ -105,6 +105,7 @@ pan.innerHTML = `<h4>🧭 Dẫn dắt lớp <span><button class="btn" type="butt
  </div>
  <div class="row"><button class="btn" type="button" data-rep2>📊 Báo cáo kết quả học sinh</button></div>
  <div class="row"><button class="btn" type="button" data-tiep2>📂 Mời học tiếp buổi này</button></div>
+ <div class="row"${(window.APP_CONFIG || {}).LAN ? " hidden" : ""}><button class="btn" type="button" data-roi>🚪 Cho cả lớp rời phòng</button></div>
 </div>`;
 (document.getElementById("app") || document.body).prepend(pan);
 const q = s => pan.querySelector(s);
@@ -117,6 +118,7 @@ function draw(){
     q("[data-prev]").disabled = m <= 1; q("[data-next]").disabled = m >= N; }
 }
 pan.querySelectorAll('input[name="dd-m"]').forEach(r => r.addEventListener("change", () => setMo(r.value === "gv" ? 1 : 0)));
+q("[data-roi]").onclick = e => GV.roiPhong(e.currentTarget);
 q("[data-tiep2]").onclick = () => window.ChamNhanh && ChamNhanh.moiHocTiep();
 q("[data-prev]").onclick = () => setMo(Math.max(1, mo() - 1));
 q("[data-next]").onclick = () => setMo(Math.min(N, mo() + 1));

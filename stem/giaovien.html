@@ -85,6 +85,7 @@ table.xh tr.chon td { background: var(--lam-nhat); }
       <p class="lk" style="margin:0">Đường link cho học sinh (đã điền sẵn mã buổi): <a id="lk-hs" target="_blank" rel="noopener"></a> <button class="btn nho" id="chep">📋 Chép</button></p>
       <p class="lk" style="margin:6px 0 0">📂 <b>Link học tiếp</b> (tiết 2 trở đi – nhóm chọn đúng tên đã làm tiết trước để làm tiếp): <a id="lk-tiep" target="_blank" rel="noopener"></a> <button class="btn nho" id="chep-tiep">📋 Chép</button></p>
       <p class="goi-y" style="margin:6px 0 0">Đầu tiết, mỗi nhóm ghi <b>Tên nhóm</b> và <b>Mã buổi</b> ở đầu trang rồi bấm <b>Vào lớp</b>; bài tự lưu lên lớp mỗi phút. <b>Dự án học nhiều tuần: giữ nguyên mã buổi này cho cả dự án</b> (mỗi lớp một mã); tuần sau nhóm nhập lại đúng mã buổi và tên nhóm là mở được bài cũ trên máy bất kì. Nhắc nhóm bấm “💾 Lưu ngay” trước khi hết tiết.</p>
+      <p style="margin:8px 0 0"><button class="btn chinh" id="roi-phong">🚪 Cho cả lớp rời phòng</button> <span class="goi-y">Hết tiết bấm một lần: mọi máy tự lưu bài, thoát ra và sẵn sàng cho lớp sau.</span></p>
     </div>
 
     <div class="the" data-loai="lam"><h3>Điều khiển các bước</h3>
@@ -221,6 +222,13 @@ table.xh tr.chon td { background: var(--lam-nhat); }
   }
   var REV = {};   // toàn bộ phần mở/khoá của buổi (máy chủ ghi đè cả gói, nên luôn gửi đủ)
   function guiRev() { return API.setReveal(BAI, BUOI, PIN, REV).then(function () { if (window.TucThi) TucThi.send(TucThi.path(BAI, BUOI, "rev"), { t: Date.now(), rev: REV }); }); }
+  $("#roi-phong").addEventListener("click", function () {
+    if (!confirm("Kết thúc buổi " + BUOI + " và cho cả lớp rời phòng?\nBài đã làm vẫn được giữ, tiết sau mở lại bằng link học tiếp.")) return;
+    var b = this, moi = {}; moi["roi." + Date.now()] = true;
+    Object.keys(REV).forEach(function (k) { if (k.indexOf("roi.") !== 0) moi[k] = REV[k]; }); REV = moi; b.disabled = true;
+    guiRev().then(function () { if (ls("stem-gv-buoi") === BUOI) ls("stem-gv-buoi", null); bao("🚪 Đã cho cả lớp rời phòng."); })
+      .catch(function (e) { bao("Chưa gửi được: " + e.message + ". Bấm lại nhé."); }).then(function () { b.disabled = false; });
+  });
   function taiMo() { return API.getReveal(BAI, BUOI).then(function (r) { REV = r || {}; MO = !!REV["ban." + TASK]; veMo(); veBuoc(); }).catch(function () {}); }
   /* ---------- điều khiển các bước (giống trang bài học): bật "dk" thì học sinh chỉ làm được các bước thầy cô mở ---------- */
   var TEN_BUOC = ["Xác định vấn đề", "Nghiên cứu kiến thức", "Đề xuất và chọn giải pháp", "Chế tạo và thử nghiệm", "Chia sẻ và điều chỉnh"];

@@ -486,13 +486,30 @@ async function pushRev(){
   /* báo tức thì cho học sinh qua Firebase ngay, không chờ Google Sheet lưu xong */
   if (TT) { try { TT.send(TT.path(BAI, BUOI, "rev"), {t: Date.now(), rev: REV}); } catch(e) {} }
   if (saving) { again = true; return; }
-  saving = true; setSync("Đang lưu phần chốt…");
+  saving = true; setSync("Đang lưu phần chốt…"); let ok = true;
   try { await API.setReveal(BAI, BUOI, PIN, REV); setSync("Đã lưu phần chốt lúc " + stamp()); }
-  catch(e) { setSync("Chưa lưu được phần chốt: " + e.message + ". Bấm lại để thử."); }
-  saving = false; if (again) { again = false; pushRev(); }
+  catch(e) { setSync("Chưa lưu được phần chốt: " + e.message + ". Bấm lại để thử."); ok = false; }
+  saving = false; if (again) { again = false; return pushRev(); }
+  return ok;
+}
+/* 🚪 Cho cả lớp rời phòng: khoá "roi.<thời điểm>" → mọi máy trong buổi gửi nốt bài, xoá tên + bài khỏi máy và thoát (kể cả máy đang tắt trang: mở lại là thoát) */
+async function roiPhong(btn){
+  if (!confirm("Kết thúc buổi " + BUOI + " và cho cả lớp rời phòng?\nBài đã làm vẫn được giữ. Các máy tự thoát, sẵn sàng cho lớp sau.")) return;
+  const moi = {["roi." + Date.now()]: true}; Object.keys(REV).forEach(k => { if (k.indexOf("roi.") !== 0) moi[k] = REV[k]; }); REV = moi;
+  if (btn) btn.disabled = true;
+  const ok = await pushRev();
+  if (btn) btn.disabled = false;
+  if (ok === false) { alert("Chưa lưu được lệnh rời phòng lên máy chủ. Thầy cô bấm lại một lần nữa nhé."); return; }
+  if (ls("gv-buoi") === BUOI) ls("gv-buoi", null);   /* lần sau mở trang không tự vào lại buổi đã kết thúc */
+  setSync("🚪 Đã cho cả lớp rời phòng lúc " + stamp() + ". Dạy lớp khác: bấm Đổi buổi học.");
+  if (btn) { const cu = btn.textContent; btn.textContent = "✓ Cả lớp đã được cho rời phòng"; setTimeout(() => { btn.textContent = cu; }, 6000); }
+}
+if (!API.demo && !(window.APP_CONFIG || {}).LAN && $("switch")) {
+  const b = el("button", {class: "btn keybtn", id: "roi-phong", type: "button", title: "Hết tiết: mọi máy học sinh tự thoát buổi này"}, "🚪 Cho cả lớp rời phòng");
+  b.addEventListener("click", () => roiPhong(b)); $("switch").before(b);
 }
 function toggleRev(id){ REV = Object.assign({}, REV, {[id]: !REV[id]}); TASK_IDS.forEach(renderPanel); renderConcepts(); if (outline) outline.update(); pushRev(); }
-function setAll(v){ const n = {}; Object.keys(REV).forEach(k => { if (k.indexOf("ban.") === 0 || k.indexOf("mo.") === 0) n[k] = REV[k]; }); ALL_REV.forEach(k => n[k] = v); REV = n; TASK_IDS.forEach(renderPanel); renderConcepts(); if (outline) outline.update(); pushRev(); }
+function setAll(v){ const n = {}; Object.keys(REV).forEach(k => { if (/^(ban|mo|roi)\./.test(k)) n[k] = REV[k]; }); ALL_REV.forEach(k => n[k] = v); REV = n; TASK_IDS.forEach(renderPanel); renderConcepts(); if (outline) outline.update(); pushRev(); }
 $("rev-all").addEventListener("click", () => setAll(true));
 /* Chiếu ghi bài: phần nào được chiếu thì chốt luôn cho cả lớp */
 function chotGhi(k){ if (!REV[k]) toggleRev(k); }
@@ -569,7 +586,7 @@ window.GV = {
   keys: () => Object.assign({}, REV),
   setKeys: o => { REV = Object.assign({}, REV, o); Object.keys(REV).forEach(k => { if (REV[k] === null) delete REV[k]; }); pushRev(); gvChanged(); },
   ctx: () => ({bai: BAI, buoi: BUOI}),
-  commentMany: gvMany,
+  commentMany: gvMany, roiPhong,
   /* 📂 Học tiếp buổi trước */
   roster: () => API.roster(BAI, (tietOf() && tuOf()) || BUOI),   /* nối tiếp mã cũ: danh sách tên lấy từ buổi cũ */
   release: cid => API.release(BAI, (tietOf() && tuOf()) || BUOI, PIN, cid),
